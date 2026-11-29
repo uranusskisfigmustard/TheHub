@@ -35,7 +35,7 @@ Use Internal Warden Notes only for a concrete canon dependency, deliberate misin
 
 ## Connected date-gated publication
 
-- **Hub News Date Publisher is active**. It runs daily at 7:00 PM America/New_York using connected Google Drive and GitHub tools. The prior weekly task was paused on 18 October 2026 after a repository-write restriction; direct GitHub write capability was verified restored on 27 October 2026. It is date-gated: a run with no newly due approved material makes no content change.
+- **Mothership Daily Maintenance** includes the date-gated News publisher, scheduled daily at approximately noon America/New_York using connected Google Drive and GitHub tools. The former standalone Hub News Date Publisher is disabled. Consult the saved task and private Source Manifest & Deployment Audit for current execution status; configuration does not prove execution. A run with no newly due approved material or calendar change makes no content change.
 - The publisher calculates the established derived campaign date (in-world year = real-world year + 211; matching ordinal day), checks for a recorded manual time jump, and treats `data/campaign-date.json` only as a derived mirror. GitHub Actions remains test/deployment-only; it does not select or create News content.
 - At each run, read the WARDEN-ONLY editorial Sheet and the current Timeline, Dashboard, Canon Register, and Continuity Tracker; determine the **actual confirmed in-game date**. Apply the established derived calendar rule for ordinary day-to-day progression; a scheduled run never creates a manual time jump, a fictional event, or a mission outcome.
 - Confirm each public entry is already approved and its fictional prerequisites actually occurred. For entries that are **SCHEDULED**, the in-game date must be on or after the post/comment date. Conditional Levent maintenance rumors remain DRAFT until the actual visits are recorded; no date alone establishes a visit, tampering, theft, or outcome.
@@ -54,7 +54,7 @@ The older GitHub Actions private-service-account publishing workflow was retired
 6. Inspect the allowlisted player-visible JSON: each reply has a real YYYY-DDD campaign date and the actual NPC text, never an editorial note. Check spoilers/chronology/source credibility, test on preview and mobile, then commit sanitized JSON.
 7. Preserve older reports as history. Update or add a new report when the world genuinely responds.
 
-**Date-gated publication:** Hub News Date Publisher is the configured routine publisher. It checks the established campaign date daily and publishes only due approved rows through the connected GitHub path. GitHub Actions runs code tests and deployment only, not News selection. No credential or real-world GitHub cron is needed. Never commit future posts, private CSVs, service-account keys, or Warden notes to the public repository.
+**Date-gated publication:** Mothership Daily Maintenance contains the configured routine News publisher. It checks the established campaign date daily and publishes only due approved rows through the connected GitHub path. GitHub Actions runs code tests and deployment only, not News selection. No credential or real-world GitHub cron is needed. Never commit future posts, private CSVs, service-account keys, or Warden notes to the public repository.
 
 The exporter reads fixed public columns only and never publishes Internal Warden Notes, Canon Source, DRAFT, HOLD, or not-yet-due SCHEDULED rows. Publication remains deliberate and never auto-creates story events.
 
