@@ -1,8 +1,65 @@
 {
   "schemaVersion": 1,
-  "asOf": "2237-326",
+  "asOf": "2237-332",
   "publicationMode": "warden-curated",
   "posts": [
+    {
+      "id": "hub-arc-20261126-berth",
+      "visibility": "PUBLIC",
+      "date": "2237-332",
+      "category": "discussion",
+      "typeLabel": "COMMUNITY / DISCUSSION",
+      "title": "Would you leave if you could only take one crate?",
+      "source": "patchwork",
+      "summary": "Residents compare what makes a berth livable.",
+      "body": [
+        "That household accommodation listing got me thinking. Every time somebody talks about moving off-station, it's all about the cost of the ticket.",
+        "What would you actually need to live aboard for months? Not what you can cram in a bag for a weekend."
+      ],
+      "comments": [
+        {
+          "by": "coldhands",
+          "date": "2237-332",
+          "text": "Space to keep whatever medication or food you need. Somewhere to wash. A bit of privacy."
+        },
+        {
+          "by": "bootsonthedeck",
+          "date": "2237-332",
+          "text": "tools. if you're moving somewhere to work, buying everything again could ruin you"
+        }
+      ]
+    },
+    {
+      "id": "hub-arc-20261126-survey",
+      "visibility": "PUBLIC",
+      "date": "2237-331",
+      "category": "discussion",
+      "typeLabel": "JOBS / DISCUSSION",
+      "title": "Two crews on one freight job. Who gets to call it?",
+      "source": "dockrat",
+      "summary": "Workers debate cooperation on shared recovery work.",
+      "body": [
+        "Saw the freight approach recovery listing. Two tenders to deal with, not just a bit of scrap in the way.",
+        "If another crew shows up with better gear, would you split the work or insist everybody follows one plan?"
+      ],
+      "comments": [
+        {
+          "by": "oldhands42",
+          "date": "2237-331",
+          "text": "I'd rather agree who is doing what before anyone goes outside. Better gear doesn't make two conflicting plans safe."
+        },
+        {
+          "by": "quayrunner",
+          "date": "2237-331",
+          "text": "And the operator still has to release the route. A recovery crew doesn't own the lane."
+        },
+        {
+          "by": "dockrat",
+          "date": "2237-332",
+          "text": "yes, but who gets paid if the other crew does the easy bit and leaves you with the ugly part?"
+        }
+      ]
+    },
     {
       "id": "hub-community-20261117-meals",
       "visibility": "PUBLIC",
