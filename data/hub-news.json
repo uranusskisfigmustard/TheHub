@@ -1,8 +1,34 @@
 {
   "schemaVersion": 1,
-  "asOf": "2237-332",
+  "asOf": "2237-333",
   "publicationMode": "warden-curated",
   "posts": [
+    {
+      "id": "hub-arc-20261126-photo",
+      "visibility": "PUBLIC",
+      "date": "2237-333",
+      "category": "discussion",
+      "typeLabel": "LOCAL / DISCUSSION",
+      "title": "A photograph isn't a clearance notice",
+      "source": "packetreader",
+      "summary": "Residents dispute how to interpret a recorded observation.",
+      "body": [
+        "There's an inspection review listing about a disputed recording. I wish people would distinguish what a picture shows from what somebody says it shows.",
+        "If you had to decide whether work could carry on, what else would you want to see besides the picture?"
+      ],
+      "comments": [
+        {
+          "by": "measuretwice",
+          "date": "2237-333",
+          "text": "Where the camera was pointed. When it was recorded. What the equipment was supposed to be measuring."
+        },
+        {
+          "by": "dockrat",
+          "date": "2237-333",
+          "text": "if it shows something in the way, i don't care what you call it. i care whether it's still in the way"
+        }
+      ]
+    },
     {
       "id": "hub-arc-20261126-berth",
       "visibility": "PUBLIC",
@@ -26,6 +52,11 @@
           "by": "bootsonthedeck",
           "date": "2237-332",
           "text": "tools. if you're moving somewhere to work, buying everything again could ruin you"
+        },
+        {
+          "by": "same_hall",
+          "date": "2237-333",
+          "text": "What if one person in the family needs more space than the others? 'One crate each' sounds fair until then."
         }
       ]
     },
@@ -57,6 +88,11 @@
           "by": "dockrat",
           "date": "2237-332",
           "text": "yes, but who gets paid if the other crew does the easy bit and leaves you with the ugly part?"
+        },
+        {
+          "by": "floorledger",
+          "date": "2237-333",
+          "text": "Write down the division before the work. Don't leave payment to an argument after the shift."
         }
       ]
     },
