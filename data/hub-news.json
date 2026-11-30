@@ -1,8 +1,34 @@
 {
   "schemaVersion": 1,
-  "asOf": "2237-333",
+  "asOf": "2237-334",
   "publicationMode": "warden-curated",
   "posts": [
+    {
+      "id": "hub-arc-20261126-maint",
+      "visibility": "PUBLIC",
+      "date": "2237-334",
+      "category": "discussion",
+      "typeLabel": "WORK / DISCUSSION",
+      "title": "The instructions say turn it left. The operator says don't.",
+      "source": "measuretwice",
+      "summary": "A discussion about practical knowledge and maintenance.",
+      "body": [
+        "Question for people who maintain older equipment: if a manual and the person who runs the thing every day disagree, which do you trust?",
+        "I'm not asking which one is always right. How do you find out without making the operator's day worse?"
+      ],
+      "comments": [
+        {
+          "by": "oldhands42",
+          "date": "2237-334",
+          "text": "Ask why. A workaround can be brilliant or it can be hiding a problem. Same goes for a drawing."
+        },
+        {
+          "by": "thirdwatch",
+          "date": "2237-334",
+          "text": "And watch them use it. Instructions written for one shift don't always tell you what the next shift needs."
+        }
+      ]
+    },
     {
       "id": "hub-arc-20261126-photo",
       "visibility": "PUBLIC",
@@ -26,6 +52,11 @@
           "by": "dockrat",
           "date": "2237-333",
           "text": "if it shows something in the way, i don't care what you call it. i care whether it's still in the way"
+        },
+        {
+          "by": "papertrail",
+          "date": "2237-334",
+          "text": "That's two questions though. What happened then, and whether the area is safe now."
         }
       ]
     },
@@ -57,6 +88,11 @@
           "by": "same_hall",
           "date": "2237-333",
           "text": "What if one person in the family needs more space than the others? 'One crate each' sounds fair until then."
+        },
+        {
+          "by": "canteenqueue",
+          "date": "2237-334",
+          "text": "one decent pillow. i am not apologizing for this"
         }
       ]
     },
@@ -93,6 +129,11 @@
           "by": "floorledger",
           "date": "2237-333",
           "text": "Write down the division before the work. Don't leave payment to an argument after the shift."
+        },
+        {
+          "by": "canteenqueue",
+          "date": "2237-334",
+          "text": "imagine doing a perfectly good job and then spending longer dividing the pay than doing it"
         }
       ]
     },
