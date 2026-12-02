@@ -5,9 +5,9 @@
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
 
-  const periodKey = period => {
+  const periodKey = (period, first = false) => {
     const matches = String(period?.dates || period?.dateLabel || '').match(/(\d{4})-(\d{3})/g) || [];
-    const last = matches[matches.length - 1] || '';
+    const last = (first ? matches[0] : matches[matches.length - 1]) || '';
     const [year, day] = last.split('-').map(Number);
     return Number.isFinite(year) && Number.isFinite(day) ? year * 1000 + day : 0;
   };
@@ -16,7 +16,7 @@
     if (!root) throw new Error('Between Sessions root is unavailable.');
     if (root.dataset.rendered === 'true') return;
 
-    const orderedPeriods = Object.entries(periods).sort((a, b) => periodKey(b[1]) - periodKey(a[1]));
+    const orderedPeriods = Object.entries(periods).sort((a, b) => periodKey(b[1]) - periodKey(a[1]) || periodKey(b[1], true) - periodKey(a[1], true));
     const selector = root.querySelector('[data-between-selector]');
     const view = root.querySelector('[data-between-view]');
     const who = root.querySelector('[data-between-who]');
