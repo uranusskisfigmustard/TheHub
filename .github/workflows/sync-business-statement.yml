@@ -1,0 +1,89 @@
+name: Sync business statement
+
+on:
+  repository_dispatch:
+    types: [business-statement-refreshed]
+  workflow_dispatch:
+    inputs:
+      expected_as_of:
+        description: Verified business statement campaign date (YYYY-DDD)
+        required: true
+        type: string
+      expected_sha256:
+        description: SHA-256 of verified sanitized statement text (without leading BOM)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: business-statement-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and validate verified player-safe business statement
+        env:
+          STATEMENTS_URL: https://script.google.com/macros/s/AKfycbzeW8vTooOCNEBia3_EMQ10r7BcbakXIwCD4ZaEOUEBOdCXl09tRHj76oxcUcsOKQK0/exec
+          EXPECTED_AS_OF: ${{ github.event.client_payload.as_of || inputs.expected_as_of }}
+          EXPECTED_SHA256: ${{ github.event.client_payload.sha256 || inputs.expected_sha256 }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, re, urllib.parse, urllib.request
+          from pathlib import Path
+
+          expected_date = os.environ['EXPECTED_AS_OF']
+          expected_hash = os.environ['EXPECTED_SHA256'].lower()
+          if not re.fullmatch(r'\d{4}-\d{3}', expected_date) or not re.fullmatch(r'[0-9a-f]{64}', expected_hash):
+              raise RuntimeError('Missing or invalid verified export date/hash.')
+          callback = '__hubBusinessStatementSync'
+          url = os.environ['STATEMENTS_URL'] + '?' + urllib.parse.urlencode({
+              'action': 'statements', 'callback': callback, 'sync': 'github-business'
+          })
+          request = urllib.request.Request(url, headers={'User-Agent': 'TheHub-BusinessStatementSync/1.0'})
+          with urllib.request.urlopen(request, timeout=30) as response:
+              raw = response.read().decode('utf-8')
+          match = re.fullmatch(r'\s*' + re.escape(callback) + r'\((.*)\);\s*', raw, re.S)
+          if not match:
+              raise RuntimeError('Unexpected statement-feed wrapper.')
+          payload = json.loads(match.group(1))
+          if payload.get('ok') is not True:
+              raise RuntimeError('Statement feed did not succeed.')
+          rows = [r for r in payload.get('statements', []) if r.get('key') == 'business']
+          if len(rows) != 1:
+              raise RuntimeError('Expected one business statement; existing snapshot preserved.')
+          row = rows[0]
+          statement = row.get('statementText', '').removeprefix('\ufeff').removeprefix('\u200b')
+          if row.get('character') != 'JSCTWJC' or row.get('asOf') != expected_date:
+              raise RuntimeError('Business feed differs from verified export date/identity.')
+          if hashlib.sha256(statement.encode('utf-8')).hexdigest() != expected_hash:
+              raise RuntimeError('Business feed differs from verified export content; existing snapshot preserved.')
+          if not statement.startswith('== HUB BUSINESS ACCOUNT / CREDIT ==') or not statement.endswith('> _'):
+              raise RuntimeError('Invalid business statement format.')
+          path = Path('data/business-statement.json')
+          current = json.loads(path.read_text(encoding='utf-8'))
+          if current.get('statement', {}).get('asOf', '') > expected_date:
+              raise RuntimeError('Refusing to replace newer business snapshot.')
+          output = {'ok': True, 'statement': {'key': 'business', 'character': 'JSCTWJC',
+                    'asOf': expected_date, 'statementText': statement}}
+          rendered = json.dumps(output, ensure_ascii=False, indent=2) + '\n'
+          if path.read_text(encoding='utf-8') != rendered:
+              path.write_text(rendered, encoding='utf-8')
+              print('Business snapshot updated.')
+          else:
+              print('Business snapshot already current.')
+          PY
+      - name: Commit business snapshot only
+        run: |
+          if [ -z "$(git status --porcelain -- data/business-statement.json)" ]; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/business-statement.json
+          git commit -m 'Sync verified business statement snapshot'
+          git push
