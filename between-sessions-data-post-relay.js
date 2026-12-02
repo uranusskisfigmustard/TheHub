@@ -1,8 +1,8 @@
 /* Approved player-facing intersession scenes, following the 2237-325 relay-station session. */
 window.BETWEEN_SESSION_PERIODS = window.BETWEEN_SESSION_PERIODS || {};
 window.BETWEEN_SESSION_PERIODS["post-relay-2237-325"] = {
-  "label": "After the Relay Station",
-  "interval": "After the relay station",
+  "label": "M8 → M9",
+  "interval": "M8 to M9",
   "dates": "2237-325 onward",
   "dateLabel": "2237-325 onward",
   "characters": {
