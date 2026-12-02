@@ -2,8 +2,8 @@ window.BETWEEN_SESSION_PERIODS = window.BETWEEN_SESSION_PERIODS || {};
 window.BETWEEN_SESSION_PERIODS["m7-m8"] = {
   "label": "M7 → M8",
   "interval": "M7 to M8",
-  "dates": "2237-312 onward",
-  "dateLabel": "2237-312 onward",
+  "dates": "2237-312 → 2237-325",
+  "dateLabel": "2237-312 → 2237-325",
   "characters": {
     "john": {
       "name": "John Sobieski",
