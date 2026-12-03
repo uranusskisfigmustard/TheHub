@@ -1,8 +1,65 @@
 {
   "schemaVersion": 1,
-  "asOf": "2237-335",
+  "asOf": "2237-337",
   "publicationMode": "warden-curated",
   "posts": [
+    {
+      "id": "hub-arc-20261126-records",
+      "visibility": "PUBLIC",
+      "date": "2237-337",
+      "category": "discussion",
+      "typeLabel": "COMMUNITY / QUESTIONS",
+      "title": "Fixing a record without telling everybody your business",
+      "source": "papertrail",
+      "summary": "People consider errors in records and private corrections.",
+      "body": [
+        "General question. If you think a record about you is wrong, would you rather correct the original wherever it sits or just make sure you have something usable locally?",
+        "I'm thinking about the tradeoff between getting the record right and sending your personal information to places that don't need it."
+      ],
+      "comments": [
+        {
+          "by": "quietbadge",
+          "date": "2237-337",
+          "text": "Ask who can see the correction before you send it. There's a difference between proving something to one person and putting it everywhere."
+        },
+        {
+          "by": "desk_three",
+          "date": "2237-337",
+          "text": "And keep the original correspondence somewhere you control."
+        }
+      ]
+    },
+    {
+      "id": "hub-arc-20261126-grow",
+      "visibility": "PUBLIC",
+      "date": "2237-336",
+      "category": "discussion",
+      "typeLabel": "COMMUNITY / CHAT",
+      "title": "Is a faster harvest always a better harvest?",
+      "source": "fieldjar",
+      "summary": "Growers discuss what makes a useful trial.",
+      "body": [
+        "The growing medium job on the board sounds interesting. Everyone likes talking about faster growth, but what are you giving up to get it?",
+        "If you were comparing media for your own plants, what would you actually measure?"
+      ],
+      "comments": [
+        {
+          "by": "patchwork",
+          "date": "2237-336",
+          "text": "how often i have to mess with it. that's a real cost even if the plant likes it"
+        },
+        {
+          "by": "coldhands",
+          "date": "2237-336",
+          "text": "Water use. And whether the thing is actually healthy at the end, not just taller."
+        },
+        {
+          "by": "fieldjar",
+          "date": "2237-337",
+          "text": "Exactly. Keep the same plant type and light conditions or you won't know what changed."
+        }
+      ]
+    },
     {
       "id": "hub-arc-20261126-mail",
       "visibility": "PUBLIC",
@@ -26,6 +83,16 @@
           "by": "quietbadge",
           "date": "2237-335",
           "text": "Someone might not want to be found. That needs to be allowed too."
+        },
+        {
+          "by": "nightwalk",
+          "date": "2237-336",
+          "text": "sure. but if it's somebody you love, not knowing is awful."
+        },
+        {
+          "by": "same_hall",
+          "date": "2237-337",
+          "text": "I'd settle for them being asked if they're willing to answer. I don't need a location."
         }
       ]
     },
@@ -57,6 +124,16 @@
           "by": "redlamp",
           "date": "2237-335",
           "text": "If the manual says one thing and the supervisor says another, who's getting blamed when it breaks?"
+        },
+        {
+          "by": "measuretwice",
+          "date": "2237-336",
+          "text": "Exactly. I want the reason written down, not just another instruction with someone's name on it."
+        },
+        {
+          "by": "floorledger",
+          "date": "2237-337",
+          "text": "Then budget time to teach it. Documentation is work too."
         }
       ]
     },
@@ -93,6 +170,16 @@
           "by": "coldcoffee77",
           "date": "2237-335",
           "text": "some of you would demand a calibration report before believing a picture of your own lunch"
+        },
+        {
+          "by": "packetreader",
+          "date": "2237-336",
+          "text": "If my lunch could affect somebody else's shift? absolutely."
+        },
+        {
+          "by": "quietbadge",
+          "date": "2237-337",
+          "text": "Also don't post the recording if it identifies people who didn't agree to be part of your argument."
         }
       ]
     },
@@ -134,6 +221,11 @@
           "by": "late_lift",
           "date": "2237-335",
           "text": "Would want to know whether the work they expect you to do is agreed before you get on the ship."
+        },
+        {
+          "by": "patchwork",
+          "date": "2237-336",
+          "text": "Yeah. And whether you can change your mind before leaving. A bed isn't the whole arrangement."
         }
       ]
     },
