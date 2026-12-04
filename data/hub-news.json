@@ -1,8 +1,34 @@
 {
   "schemaVersion": 1,
-  "asOf": "2237-337",
+  "asOf": "2237-338",
   "publicationMode": "warden-curated",
   "posts": [
+    {
+      "id": "hub-arc-20261126-ice",
+      "visibility": "PUBLIC",
+      "date": "2237-338",
+      "category": "discussion",
+      "typeLabel": "SCIENCE / DISCUSSION",
+      "title": "How do you send something cold without ruining the test?",
+      "source": "coldhands",
+      "summary": "Residents discuss cold sample handling and documentation.",
+      "body": [
+        "Question for lab people and freight people. If the temperature history of a sample matters, how do you pack it so the next person can actually trust their results?",
+        "Is keeping it cold enough, or do you need the record of what happened along the way too?"
+      ],
+      "comments": [
+        {
+          "by": "fieldjar",
+          "date": "2237-338",
+          "text": "Depends what you're measuring. 'Cold' covers a lot. I'd ask the receiving lab what conditions matter."
+        },
+        {
+          "by": "quayrunner",
+          "date": "2237-338",
+          "text": "Then make sure the carrier can actually maintain those conditions. Not just agree to a label."
+        }
+      ]
+    },
     {
       "id": "hub-arc-20261126-records",
       "visibility": "PUBLIC",
@@ -26,6 +52,11 @@
           "by": "desk_three",
           "date": "2237-337",
           "text": "And keep the original correspondence somewhere you control."
+        },
+        {
+          "by": "nightwalk",
+          "date": "2237-338",
+          "text": "If the wrong record follows you around, a local answer might not be enough."
         }
       ]
     },
@@ -57,6 +88,11 @@
           "by": "fieldjar",
           "date": "2237-337",
           "text": "Exactly. Keep the same plant type and light conditions or you won't know what changed."
+        },
+        {
+          "by": "canteenqueue",
+          "date": "2237-338",
+          "text": "does the tomato taste better or is this a competition to grow the tallest sad tomato"
         }
       ]
     },
@@ -93,6 +129,11 @@
           "by": "same_hall",
           "date": "2237-337",
           "text": "I'd settle for them being asked if they're willing to answer. I don't need a location."
+        },
+        {
+          "by": "papertrail",
+          "date": "2237-338",
+          "text": "And a returned item doesn't establish why it came back. Don't build a story out of a missing reply."
         }
       ]
     },
@@ -134,6 +175,11 @@
           "by": "floorledger",
           "date": "2237-337",
           "text": "Then budget time to teach it. Documentation is work too."
+        },
+        {
+          "by": "canteenqueue",
+          "date": "2237-338",
+          "text": "the real fault is the page that says 'see previous instructions' when nobody can find them"
         }
       ]
     },
