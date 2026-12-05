@@ -1,8 +1,34 @@
 {
   "schemaVersion": 1,
-  "asOf": "2237-338",
+  "asOf": "2237-339",
   "publicationMode": "warden-curated",
   "posts": [
+    {
+      "id": "hub-arc-20261126-parts",
+      "visibility": "PUBLIC",
+      "date": "2237-339",
+      "category": "discussion",
+      "typeLabel": "WORK / DISCUSSION",
+      "title": "Don't throw it out just because it's old",
+      "source": "oldhands42",
+      "summary": "Residents weigh repair against replacement.",
+      "body": [
+        "Saw the parts sorting listing. I like that somebody's asking which assemblies are worth keeping instead of treating the whole pile as rubbish.",
+        "But there's a big difference between useful stock and something you'd actually trust on a live system."
+      ],
+      "comments": [
+        {
+          "by": "measuretwice",
+          "date": "2237-339",
+          "text": "A part can be in perfect condition and still be wrong for the job."
+        },
+        {
+          "by": "dockrat",
+          "date": "2237-339",
+          "text": "and sometimes a new part is more expensive than the whole machine it goes in"
+        }
+      ]
+    },
     {
       "id": "hub-arc-20261126-ice",
       "visibility": "PUBLIC",
@@ -26,6 +52,11 @@
           "by": "quayrunner",
           "date": "2237-338",
           "text": "Then make sure the carrier can actually maintain those conditions. Not just agree to a label."
+        },
+        {
+          "by": "measuretwice",
+          "date": "2237-339",
+          "text": "Separate the instrument from the thing you're measuring if possible. You want to know if the recorder is drifting."
         }
       ]
     },
@@ -57,6 +88,11 @@
           "by": "nightwalk",
           "date": "2237-338",
           "text": "If the wrong record follows you around, a local answer might not be enough."
+        },
+        {
+          "by": "same_hall",
+          "date": "2237-339",
+          "text": "It might be enough for some people. Not everyone wants a fight with the original record keeper."
         }
       ]
     },
@@ -93,6 +129,11 @@
           "by": "canteenqueue",
           "date": "2237-338",
           "text": "does the tomato taste better or is this a competition to grow the tallest sad tomato"
+        },
+        {
+          "by": "measuretwice",
+          "date": "2237-339",
+          "text": "I'd want to know how much maintenance is needed after the trial finishes."
         }
       ]
     },
@@ -134,6 +175,11 @@
           "by": "papertrail",
           "date": "2237-338",
           "text": "And a returned item doesn't establish why it came back. Don't build a story out of a missing reply."
+        },
+        {
+          "by": "late_lift",
+          "date": "2237-339",
+          "text": "A message that says 'I'm here if you want to talk' is different from one demanding an explanation."
         }
       ]
     },
