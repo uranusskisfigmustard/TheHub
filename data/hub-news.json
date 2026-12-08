@@ -1,8 +1,65 @@
 {
   "schemaVersion": 1,
-  "asOf": "2237-340",
+  "asOf": "2237-342",
   "publicationMode": "warden-curated",
   "posts": [
+    {
+      "id": "hub-arc-20261126-terminal",
+      "visibility": "PUBLIC",
+      "date": "2237-342",
+      "category": "discussion",
+      "typeLabel": "LOCAL / DISCUSSION",
+      "title": "A screen isn't accessible just because it's got big letters",
+      "source": "late_lift",
+      "summary": "Residents consider public terminal use.",
+      "body": [
+        "Saw the accessible terminal request. Can we talk about how frustrating it is when somebody decides the only problem is the size of the font?",
+        "What would make a service counter easier to use without needing somebody else to do it for you?"
+      ],
+      "comments": [
+        {
+          "by": "patchwork",
+          "date": "2237-342",
+          "text": "somewhere to put my bag while i'm trying to use it"
+        },
+        {
+          "by": "desk_three",
+          "date": "2237-342",
+          "text": "Time to finish without the screen starting over. Especially if the person is reading carefully."
+        }
+      ]
+    },
+    {
+      "id": "hub-arc-20261126-labor",
+      "visibility": "PUBLIC",
+      "date": "2237-341",
+      "category": "discussion",
+      "typeLabel": "WORK / DISCUSSION",
+      "title": "Who covers the work when someone gets pulled off shift?",
+      "source": "redlamp",
+      "summary": "Workers discuss duty changes and staffing.",
+      "body": [
+        "When somebody's asked to help with an extra task, does anyone actually check what they were supposed to be doing already?",
+        "I'm not against helping. I'm against acting like the other work has magically disappeared."
+      ],
+      "comments": [
+        {
+          "by": "shiftline",
+          "date": "2237-341",
+          "text": "Ask who's taking over the first assignment. If nobody is, that's a decision too."
+        },
+        {
+          "by": "floorledger",
+          "date": "2237-341",
+          "text": "The person doing two jobs shouldn't be the one responsible for explaining why both aren't finished."
+        },
+        {
+          "by": "dockrat",
+          "date": "2237-342",
+          "text": "but if there's an urgent job and you have five people, you're not going to wait for a perfect plan"
+        }
+      ]
+    },
     {
       "id": "hub-arc-20261126-favors",
       "visibility": "PUBLIC",
@@ -26,6 +83,16 @@
           "by": "quietbadge",
           "date": "2237-340",
           "text": "I don't need somebody's whole life story to carry a parcel. I do need them to tell me if there's a risk."
+        },
+        {
+          "by": "dockrat",
+          "date": "2237-341",
+          "text": "and if i'm doing it as a favor, say that BEFORE i find out i'm apparently doing two more favors"
+        },
+        {
+          "by": "same_hall",
+          "date": "2237-342",
+          "text": "People can ask for something without being owed a yes."
         }
       ]
     },
@@ -57,6 +124,16 @@
           "by": "floorledger",
           "date": "2237-340",
           "text": "Keep the condition and where it came from with the part. Otherwise the next person has to do the same work."
+        },
+        {
+          "by": "oldhands42",
+          "date": "2237-341",
+          "text": "That's the bit nobody wants to pay for. Sorting the useful bits is only half the work."
+        },
+        {
+          "by": "patchwork",
+          "date": "2237-342",
+          "text": "what about something that works fine but nobody knows how to repair it anymore?"
         }
       ]
     },
@@ -93,6 +170,16 @@
           "by": "coldhands",
           "date": "2237-340",
           "text": "So if it arrives at the right temperature, that doesn't necessarily prove nothing went wrong on the trip."
+        },
+        {
+          "by": "fieldjar",
+          "date": "2237-341",
+          "text": "Right. A handling record can be just as useful as a reading at the end."
+        },
+        {
+          "by": "canteenqueue",
+          "date": "2237-342",
+          "text": "this is why my lunch and actual laboratory samples should never share a fridge"
         }
       ]
     },
@@ -134,6 +221,11 @@
           "by": "papertrail",
           "date": "2237-340",
           "text": "True. I think I'd want to know the consequence of leaving it alone before choosing."
+        },
+        {
+          "by": "quietbadge",
+          "date": "2237-341",
+          "text": "Don't put examples with real names or documents here. Please."
         }
       ]
     },
