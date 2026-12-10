@@ -10,8 +10,9 @@ const periods = context.window.BETWEEN_SESSION_PERIODS;
 assert.ok(periods && typeof periods === 'object');
 const period = periods['post-relay-2237-325'];
 assert.ok(period, 'Approved post-relay period must exist');
-assert.equal(period.label, 'After the Relay Station');
-assert.match(period.dates, /2237-325/);
+assert.equal(period.label, 'M8 → M9');
+assert.equal(period.dates, '2237-325 → 2237-340');
+assert.equal(period.dateLabel, period.dates);
 
 const expected = {
   john: ['The Last Step', 'Community, Work, and Equipment', 'Learning to Fly'],
@@ -47,3 +48,30 @@ assert.ok(page.includes('between-sessions-data-post-relay.js'), 'Player page mus
 assert.ok(page.indexOf('between-sessions-data-m7m8.js') < page.indexOf('between-sessions-data-post-relay.js'));
 assert.ok(page.indexOf('between-sessions-data-post-relay.js') < page.indexOf('src="between-sessions.js'));
 console.log('PASS: all seven current approved PC scenes, correct paragraphs, source order, and Warden-only exclusion.');
+
+vm.runInNewContext(fs.readFileSync('between-sessions-data-m9m10.js', 'utf8'), context, { timeout: 2000 });
+const latest = periods['m9-m10-2237-340'];
+assert.ok(latest, 'Approved M9–M10 period must exist');
+assert.equal(latest.label, 'M9 → M10');
+assert.equal(latest.dates, '2237-340 → 2237-353');
+assert.equal(latest.dateLabel, latest.dates);
+assert.deepEqual(Object.keys(latest.characters).sort(), ['cassidy', 'john', 'prue']);
+const shared = latest.characters.john.scenes;
+for (const pc of ['john', 'prue', 'cassidy']) {
+  const scenes = latest.characters[pc].scenes;
+  assert.equal(scenes.length, 1);
+  assert.equal(scenes[0].title, 'Home Again');
+  assert.equal(scenes[0].paragraphs.length, 3);
+  assert.equal(JSON.stringify(scenes), JSON.stringify(shared));
+  for (const paragraph of scenes[0].paragraphs) {
+    assert.ok(paragraph.trim());
+    assert.doesNotMatch(paragraph, /WARDEN-ONLY|WARDEN NOTE|PROV\/|SUPERSEDED|DO NOT PUBLISH|APPROVED REPLACEMENT/i);
+  }
+}
+assert.match(shared[0].paragraphs[0], /Lina Meret, you departed for Kessler 2/);
+assert.match(shared[0].paragraphs[1], /Mara remained stable/);
+assert.match(shared[0].paragraphs[2], /four days of travel/);
+assert.ok(page.indexOf('between-sessions-data-post-relay.js') < page.indexOf('between-sessions-data-m9m10.js'));
+assert.ok(page.includes('between-sessions-data-m9m10.js'));
+assert.ok(page.indexOf('between-sessions-data-m9m10.js') < page.indexOf('src="between-sessions.js'));
+console.log('PASS: closed prior interval and approved shared scene in all three character views.');
