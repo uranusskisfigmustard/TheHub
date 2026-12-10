@@ -56,22 +56,30 @@ assert.equal(latest.label, 'M9 → M10');
 assert.equal(latest.dates, '2237-340 → 2237-353');
 assert.equal(latest.dateLabel, latest.dates);
 assert.deepEqual(Object.keys(latest.characters).sort(), ['cassidy', 'john', 'prue']);
-const shared = latest.characters.john.scenes;
+const shared = latest.characters.john.scenes[0];
 for (const pc of ['john', 'prue', 'cassidy']) {
   const scenes = latest.characters[pc].scenes;
-  assert.equal(scenes.length, 1);
+  assert.equal(scenes.length, pc === 'john' ? 2 : 1);
   assert.equal(scenes[0].title, 'Home Again');
   assert.equal(scenes[0].paragraphs.length, 3);
-  assert.equal(JSON.stringify(scenes), JSON.stringify(shared));
-  for (const paragraph of scenes[0].paragraphs) {
+  assert.equal(JSON.stringify(scenes[0]), JSON.stringify(shared));
+  for (const paragraph of scenes.flatMap(s => s.paragraphs)) {
     assert.ok(paragraph.trim());
     assert.doesNotMatch(paragraph, /WARDEN-ONLY|WARDEN NOTE|PROV\/|SUPERSEDED|DO NOT PUBLISH|APPROVED REPLACEMENT/i);
   }
 }
-assert.match(shared[0].paragraphs[0], /Lina Meret, you departed for Kessler 2/);
-assert.match(shared[0].paragraphs[1], /Mara remained stable/);
-assert.match(shared[0].paragraphs[2], /four days of travel/);
+assert.match(shared.paragraphs[0], /Lina Meret, you departed for Kessler 2/);
+assert.match(shared.paragraphs[1], /Mara remained stable/);
+assert.match(shared.paragraphs[2], /four days of travel/);
 assert.ok(page.indexOf('between-sessions-data-post-relay.js') < page.indexOf('between-sessions-data-m9m10.js'));
 assert.ok(page.includes('between-sessions-data-m9m10.js'));
 assert.ok(page.indexOf('between-sessions-data-m9m10.js') < page.indexOf('src="between-sessions.js'));
 console.log('PASS: closed prior interval and approved shared scene in all three character views.');
+
+const johnNew = latest.characters.john.scenes[1];
+assert.equal(johnNew.title, 'Needing Connections');
+assert.equal(johnNew.paragraphs.length, 4);
+assert.match(johnNew.paragraphs[0], /Bonjour, John/);
+assert.match(johnNew.paragraphs[2], /licenses recognized outside the Hub/);
+assert.match(johnNew.paragraphs[3], /Merci, John/);
+console.log('PASS: approved John-only Needing Connections scene.');
