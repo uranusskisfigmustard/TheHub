@@ -3,8 +3,8 @@ window.BETWEEN_SESSION_PERIODS = window.BETWEEN_SESSION_PERIODS || {};
 window.BETWEEN_SESSION_PERIODS["post-relay-2237-325"] = {
   "label": "M8 → M9",
   "interval": "M8 to M9",
-  "dates": "2237-325 onward",
-  "dateLabel": "2237-325 onward",
+  "dates": "2237-325 → 2237-340",
+  "dateLabel": "2237-325 → 2237-340",
   "characters": {
     "prue": {
       "name": "Prudence Greymore",
