@@ -59,7 +59,7 @@ assert.deepEqual(Object.keys(latest.characters).sort(), ['cassidy', 'john', 'pru
 const shared = latest.characters.john.scenes[0];
 for (const pc of ['john', 'prue', 'cassidy']) {
   const scenes = latest.characters[pc].scenes;
-  assert.equal(scenes.length, pc === 'prue' ? 1 : 2);
+  assert.equal(scenes.length, 2);
   assert.equal(scenes[0].title, 'Home Again');
   assert.equal(scenes[0].paragraphs.length, 3);
   assert.equal(JSON.stringify(scenes[0]), JSON.stringify(shared));
@@ -91,3 +91,11 @@ assert.match(cassidyNew.paragraphs[0], /Carie to discuss your Chemistry training
 assert.match(cassidyNew.paragraphs[1], /watching you or watching one another/);
 assert.match(cassidyNew.paragraphs[2], /Carie offers to help you analyze the samples/);
 console.log('PASS: approved Cassidy-only More Questions Than Answers scene.');
+
+const prueNew = latest.characters.prue.scenes[1];
+assert.equal(prueNew.title, 'We Need to Talk');
+assert.equal(prueNew.paragraphs.length, 3);
+assert.match(prueNew.paragraphs[0], /We'll talk later\. -Pella/);
+assert.match(prueNew.paragraphs[1], /stabbed one of them with a fork/);
+assert.match(prueNew.paragraphs[2], /What made you think that was something you needed to do\?/);
+console.log('PASS: approved Prudence-only We Need to Talk scene; all three PCs have shared and individual scenes.');

@@ -16,6 +16,14 @@ window.BETWEEN_SESSION_PERIODS["m9-m10-2237-340"] = {
             "The two-day journey back from Kessler 2 was largely uneventful. Mara remained stable, though the trip was uncomfortable for her. John periodically helped her reposition herself to alleviate some of the pain. Cassidy had plenty of time to consider what she'd observed on Kessler 2, particularly whether the animals understood any of what they were doing or were simply mimicking the behaviors they'd observed. Prudence had some time to consider her last conversation with Pella and what she might say to her when they next saw one another.",
             "Between the investigation, the four days of travel and the more than a week you spent on Kessler 2, you have little more than a day or two to yourselves before your next assignment."
           ]
+        },
+        {
+          "title": "We Need to Talk",
+          "paragraphs": [
+            "Throughout your time on Kessler 2, your last conversation with Pella has been in the back of your mind. There were plenty of things to keep you occupied while you were on the planet, but whenever you had some time to yourself, you found yourself thinking about what you'd say to her when you got back. The brevity of her last message certainly didn't help matters. “We'll talk later. -Pella”",
+            "Shortly after returning to the Hub, you get a message from Pella asking if the two of you can get together. When you see her, she wastes little time bringing up what happened. “Prue, what happened? We'd talked about how delicate the situation was and how important it was that these women trusted you. The next thing I hear is that you've stabbed one of them with a fork and you're asking me not to let her leave the clinic.”",
+            "She takes a moment before continuing. “I know you've been struggling with some of the things you've encountered, but I need to understand what was going through your head. What made you think that was something you needed to do?”"
+          ]
         }
       ]
     },
