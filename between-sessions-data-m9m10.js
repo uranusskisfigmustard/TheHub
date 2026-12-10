@@ -51,6 +51,14 @@ window.BETWEEN_SESSION_PERIODS["m9-m10-2237-340"] = {
             "The two-day journey back from Kessler 2 was largely uneventful. Mara remained stable, though the trip was uncomfortable for her. John periodically helped her reposition herself to alleviate some of the pain. Cassidy had plenty of time to consider what she'd observed on Kessler 2, particularly whether the animals understood any of what they were doing or were simply mimicking the behaviors they'd observed. Prudence had some time to consider her last conversation with Pella and what she might say to her when they next saw one another.",
             "Between the investigation, the four days of travel and the more than a week you spent on Kessler 2, you have little more than a day or two to yourselves before your next assignment."
           ]
+        },
+        {
+          "title": "More Questions Than Answers",
+          "paragraphs": [
+            "You get in touch with Carie to discuss your Chemistry training. During your conversation, you tell them about your recent expedition to Kessler 2 and some of the more unusual things you observed.",
+            "Carie is particularly interested in the animals' behavior. “It's one thing for an animal to learn to mimic something, but you've got several different species exhibiting the same behaviors. And some of them would ordinarily be eating one another?” The two of you discuss the experiments you conducted and whether the animals were learning from watching you or watching one another. “I'd be curious to see if an animal that's never encountered a human exhibits the same behaviors.”",
+            "Given what you'd observed of the plant life on Kessler 2, you also discuss whether something in their environment might be influencing their behavior. “If you ever get an opportunity to go back, I'd be interested in comparing tissue samples from animals exhibiting these behaviors with those that aren't. Assuming you can find any that aren't.” Carie offers to help you analyze the samples should you ever have the opportunity to collect them."
+          ]
         }
       ]
     }
