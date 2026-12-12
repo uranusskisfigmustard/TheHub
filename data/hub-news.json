@@ -1,8 +1,111 @@
 {
   "schemaVersion": 1,
-  "asOf": "2237-342",
+  "asOf": "2237-346",
   "publicationMode": "warden-curated",
   "posts": [
+    {
+      "id": "hub-arc-20261126-clocks",
+      "visibility": "PUBLIC",
+      "date": "2237-346",
+      "category": "discussion",
+      "typeLabel": "SCIENCE / CHAT",
+      "title": "Which clock are you trusting?",
+      "source": "measuretwice",
+      "summary": "People discuss timestamps and independent records.",
+      "body": [
+        "You have two instruments recording the same operation, but the timestamps disagree. What's your first check?",
+        "I know 'synchronize the clocks' is the easy answer. How do you tell which record was wrong afterward?"
+      ],
+      "comments": [
+        {
+          "by": "packetreader",
+          "date": "2237-346",
+          "text": "Keep the raw records before changing either clock."
+        },
+        {
+          "by": "fieldjar",
+          "date": "2237-346",
+          "text": "Find an event both instruments observed, if there is one. See how far apart they place it."
+        }
+      ]
+    },
+    {
+      "id": "hub-arc-20261126-passage",
+      "visibility": "PUBLIC",
+      "date": "2237-344",
+      "category": "discussion",
+      "typeLabel": "TRAVEL / DISCUSSION",
+      "title": "Would you work for a berth instead of paying?",
+      "source": "bootsonthedeck",
+      "summary": "Residents compare passenger and work arrangements.",
+      "body": [
+        "If an expedition needed extra hands and offered passage instead of some of the pay, would that be a good deal?",
+        "I'd want to know what happens if the destination changes or the work turns out to be more than expected."
+      ],
+      "comments": [
+        {
+          "by": "quayrunner",
+          "date": "2237-344",
+          "text": "Get the return arrangement in writing too. Reaching a place is only half of your transport problem."
+        },
+        {
+          "by": "floorledger",
+          "date": "2237-344",
+          "text": "I'd want to know what a paid passenger receives that a working passenger doesn't."
+        },
+        {
+          "by": "dockrat",
+          "date": "2237-345",
+          "text": "I'd take it if the work was something I wanted to do anyway. Better than paying to sit in a bunk."
+        },
+        {
+          "by": "same_hall",
+          "date": "2237-346",
+          "text": "Depends whether you can say no to extra work without losing the berth."
+        }
+      ]
+    },
+    {
+      "id": "hub-arc-20261126-ecology",
+      "visibility": "PUBLIC",
+      "date": "2237-343",
+      "category": "discussion",
+      "typeLabel": "SCIENCE / CHAT",
+      "title": "When do you stop trying to make a plant behave like the guide?",
+      "source": "fieldjar",
+      "summary": "Growers debate changing cultivation practices.",
+      "body": [
+        "If a growing guide describes ideal conditions, but a plant seems healthier under something different, when would you trust what you see over the book?",
+        "Not talking about a specific crop. Just curious how people decide whether to adjust the care or revise the guide."
+      ],
+      "comments": [
+        {
+          "by": "coldhands",
+          "date": "2237-343",
+          "text": "First check that you're comparing the same things. An apparently healthy plant can have problems you won't notice immediately."
+        },
+        {
+          "by": "patchwork",
+          "date": "2237-343",
+          "text": "a guide written for somebody with better lights than me isn't necessarily wrong. it's just not my setup"
+        },
+        {
+          "by": "measuretwice",
+          "date": "2237-344",
+          "text": "Try one change at a time if you can. Saves a lot of arguing about what worked."
+        },
+        {
+          "by": "fieldjar",
+          "date": "2237-345",
+          "text": "And keep the original conditions written down. Otherwise you can't go back."
+        },
+        {
+          "by": "canteenqueue",
+          "date": "2237-346",
+          "text": "my plants seem to prefer the condition called leave me alone"
+        }
+      ]
+    },
     {
       "id": "hub-arc-20261126-terminal",
       "visibility": "PUBLIC",
@@ -26,6 +129,46 @@
           "by": "desk_three",
           "date": "2237-342",
           "text": "Time to finish without the screen starting over. Especially if the person is reading carefully."
+        },
+        {
+          "by": "quietbadge",
+          "date": "2237-343",
+          "text": "Privacy. If the only solution is asking a stranger to read your information aloud, it's not much of a solution."
+        },
+        {
+          "by": "canteenqueue",
+          "date": "2237-344",
+          "text": "a back button that goes back one step instead of destroying my whole afternoon"
+        },
+        {
+          "by": "late_lift",
+          "date": "2237-345",
+          "text": "that last one is personal isn't it"
+        },
+        {
+          "by": "desk_three",
+          "date": "2237-346",
+          "text": "Ask actual users before changing it. The person who designed the menu already knows where everything is."
+        }
+      ]
+    },
+    {
+      "id": "hub-disc-20261209-jobs",
+      "visibility": "PUBLIC",
+      "date": "2237-345",
+      "category": "discussion",
+      "typeLabel": "WORK / CHAT",
+      "title": "What's the worst job you've ever taken?",
+      "source": "dockrat",
+      "summary": "What's the worst job you've ever taken?",
+      "body": [
+        "Not asking for employer names. Just the job you would never agree to do again."
+      ],
+      "comments": [
+        {
+          "by": "patchwork",
+          "date": "2237-345",
+          "text": "anything where they say 'should only take an hour'"
         }
       ]
     },
@@ -57,6 +200,21 @@
           "by": "dockrat",
           "date": "2237-342",
           "text": "but if there's an urgent job and you have five people, you're not going to wait for a perfect plan"
+        },
+        {
+          "by": "bootsonthedeck",
+          "date": "2237-343",
+          "text": "No. You do need to know which thing you're leaving undone. Especially when someone's safety depends on it."
+        },
+        {
+          "by": "redlamp",
+          "date": "2237-344",
+          "text": "I'd just like to be allowed to say 'which one do you want done first?' without it becoming an argument."
+        },
+        {
+          "by": "thirdwatch",
+          "date": "2237-345",
+          "text": "Could be worth raising that as a general shift practice rather than naming a particular supervisor here."
         }
       ]
     },
@@ -93,6 +251,16 @@
           "by": "same_hall",
           "date": "2237-342",
           "text": "People can ask for something without being owed a yes."
+        },
+        {
+          "by": "quayrunner",
+          "date": "2237-343",
+          "text": "Exactly. The trouble is when somebody changes the terms after you've already agreed."
+        },
+        {
+          "by": "papertrail",
+          "date": "2237-344",
+          "text": "If the terms change, it's reasonable to ask again. No need to turn that into a feud."
         }
       ]
     },
@@ -134,6 +302,11 @@
           "by": "patchwork",
           "date": "2237-342",
           "text": "what about something that works fine but nobody knows how to repair it anymore?"
+        },
+        {
+          "by": "measuretwice",
+          "date": "2237-343",
+          "text": "Then you've got to decide whether its useful life is worth the support you can realistically give it."
         }
       ]
     },
