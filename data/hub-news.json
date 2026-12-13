@@ -1,8 +1,22 @@
 {
   "schemaVersion": 1,
-  "asOf": "2237-346",
+  "asOf": "2237-347",
   "publicationMode": "warden-curated",
   "posts": [
+    {
+      "id": "hub-disc-20261209-thunder",
+      "visibility": "PUBLIC",
+      "date": "2237-347",
+      "category": "discussion",
+      "typeLabel": "COMMUNITY / CHAT",
+      "title": "Does anybody else miss thunderstorms?",
+      "source": "nightwalk",
+      "summary": "Does anybody else miss thunderstorms?",
+      "body": [
+        "Rain's one thing. I miss hearing thunder from indoors, knowing I don't have to do anything about it."
+      ],
+      "comments": []
+    },
     {
       "id": "hub-arc-20261126-clocks",
       "visibility": "PUBLIC",
@@ -26,6 +40,36 @@
           "by": "fieldjar",
           "date": "2237-346",
           "text": "Find an event both instruments observed, if there is one. See how far apart they place it."
+        },
+        {
+          "by": "oldhands42",
+          "date": "2237-347",
+          "text": "And check whether one measures the event and the other measures when somebody received the report."
+        }
+      ]
+    },
+    {
+      "id": "hub-disc-20261209-jobs",
+      "visibility": "PUBLIC",
+      "date": "2237-345",
+      "category": "discussion",
+      "typeLabel": "WORK / CHAT",
+      "title": "What's the worst job you've ever taken?",
+      "source": "dockrat",
+      "summary": "What's the worst job you've ever taken?",
+      "body": [
+        "Not asking for employer names. Just the job you would never agree to do again."
+      ],
+      "comments": [
+        {
+          "by": "patchwork",
+          "date": "2237-345",
+          "text": "anything where they say 'should only take an hour'"
+        },
+        {
+          "by": "redlamp",
+          "date": "2237-347",
+          "text": "Cleaning someone else's cleaning equipment. Somehow worse than the original job."
         }
       ]
     },
@@ -62,6 +106,11 @@
           "by": "same_hall",
           "date": "2237-346",
           "text": "Depends whether you can say no to extra work without losing the berth."
+        },
+        {
+          "by": "bootsonthedeck",
+          "date": "2237-347",
+          "text": "and who's responsible for gear and food. a 'free' ticket could get expensive fast"
         }
       ]
     },
@@ -103,6 +152,11 @@
           "by": "canteenqueue",
           "date": "2237-346",
           "text": "my plants seem to prefer the condition called leave me alone"
+        },
+        {
+          "by": "patchwork",
+          "date": "2237-347",
+          "text": "Sometimes the best care is not trying to force the thing into a schedule it doesn't need."
         }
       ]
     },
@@ -149,26 +203,6 @@
           "by": "desk_three",
           "date": "2237-346",
           "text": "Ask actual users before changing it. The person who designed the menu already knows where everything is."
-        }
-      ]
-    },
-    {
-      "id": "hub-disc-20261209-jobs",
-      "visibility": "PUBLIC",
-      "date": "2237-345",
-      "category": "discussion",
-      "typeLabel": "WORK / CHAT",
-      "title": "What's the worst job you've ever taken?",
-      "source": "dockrat",
-      "summary": "What's the worst job you've ever taken?",
-      "body": [
-        "Not asking for employer names. Just the job you would never agree to do again."
-      ],
-      "comments": [
-        {
-          "by": "patchwork",
-          "date": "2237-345",
-          "text": "anything where they say 'should only take an hour'"
         }
       ]
     },
