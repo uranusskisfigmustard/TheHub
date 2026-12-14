@@ -21,8 +21,19 @@ jobs:
               payload = urllib.parse.urlencode({'action':action,'requestId':'ship-repairs-smoke'}).encode()
               with urllib.request.urlopen(urllib.request.Request(os.environ['SERVICE_URL'],data=payload),timeout=30) as response:
                   html=response.read().decode()
-              match=re.search(r'window\.top\.postMessage\((\{.*?\}),\s*"\*"\s*\)',html,re.S)
-              if not match: raise RuntimeError('Service envelope missing')
+              import html as html_lib
+              candidates=[html]
+              for _ in range(3):
+                  for v in candidates[:]:
+                      decoded=html_lib.unescape(v)
+                      decoded=re.sub(r'\\x([0-9a-fA-F]{2})',lambda m:chr(int(m.group(1),16)),decoded)
+                      decoded=re.sub(r'\\u([0-9a-fA-F]{4})',lambda m:chr(int(m.group(1),16)),decoded)
+                      decoded=decoded.replace(r'\"','"').replace(r"\'","'").replace(r'\/','/').replace(r'\\','\\')
+                      if decoded not in candidates: candidates.append(decoded)
+              match=next((m for v in candidates if (m:=re.search(r'window\.top\.postMessage\((\{.*?\}),\s*"\*"\s*\)',v,re.S))),None)
+              if not match:
+                  title=re.search(r'<title>(.*?)</title>',html,re.I|re.S)
+                  raise RuntimeError('Service envelope missing; response bytes='+str(len(html))+'; title='+str(title.group(1)[:100] if title else '(none)'))
               envelope=json.loads(match.group(1))
               assert envelope['requestId']=='ship-repairs-smoke'
               return envelope['payload']
