@@ -1,12 +1,13 @@
 (() => {
   'use strict';
 
-  const BUILD = '20261117-remove-business-statement-link1';
+  const BUILD = '20261213-ship-repairs1';
   const groups = [
     {
       id: 'board', label: 'BOARD', defaultPage: 'contracts', pages: [
         { id: 'contracts', label: 'CONTRACTS', href: './', summary: 'Formal Mission Board work and contract opportunities.' },
-        { id: 'news', label: 'NEWS & DISCUSSIONS', href: 'news.html', summary: 'Public local reporting, ship-carried outside news, and read-only discussions.' }
+        { id: 'news', label: 'NEWS & DISCUSSIONS', href: 'news.html', summary: 'Public local reporting, ship-carried outside news, and read-only discussions.' },
+        { id: 'ship-repairs', label: 'SHIP REPAIRS', href: 'ship-repairs.html', summary: 'Crew vessel restoration estimates, progress, and operating limitations.' }
       ]
     },
     {
