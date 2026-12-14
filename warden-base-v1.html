@@ -47,7 +47,7 @@ main{max-width:1180px;margin:auto;padding:18px}.panel{border:1px solid var(--lin
 </style>
 </head>
 <body>
-<header><div class="top"><div><h1>The Hub // Warden Console</h1><div class="sub">Private campaign administration — closeout v1.2 // audited progression rewards</div></div><div class="actions"><button id="playerPage" class="btn return">RETURN TO PLAYER PAGE</button><button id="refresh" class="btn hidden">REFRESH</button><a id="shipbreakersCup" class="btn hidden" href="warden-shipbreakers-cup.html" style="text-decoration:none">SHIPBREAKERS’ CUP</a><button id="lock" class="btn danger hidden">LOCK</button></div></div></header>
+<header><div class="top"><div><h1>The Hub // Warden Console</h1><div class="sub">Private campaign administration — closeout v1.2 // audited progression rewards</div></div><div class="actions"><button id="playerPage" class="btn return">RETURN TO PLAYER PAGE</button><button id="refresh" class="btn hidden">REFRESH</button><a id="shipbreakersCup" class="btn hidden" href="warden-shipbreakers-cup.html" style="text-decoration:none">SHIPBREAKERS’ CUP</a><a id="shipRepairEditor" class="btn hidden" href="warden-ship-repairs.html" style="text-decoration:none">SHIP REPAIRS</a><button id="lock" class="btn danger hidden">LOCK</button></div></div></header>
 <div class="statusbar"><div class="statusin"><span id="status">WARDEN AUTHENTICATION REQUIRED</span><span id="date"></span></div></div>
 <main>
 <section id="auth" class="panel auth"><h2>Warden Authentication</h2><form id="authForm"><label class="label">WARDEN ACCESS CODE</label><input id="pin" class="field" type="password" autocomplete="current-password" required><button id="authBtn" class="btn primary" style="margin-top:10px">UNLOCK WARDEN CONSOLE</button></form><div id="authResult" class="notice hidden"></div></section>
@@ -137,7 +137,7 @@ if(loadSession())enter().catch(()=>lock());else lock();
 })();
 </script>
 <script>
-(()=>{const link=document.getElementById('shipbreakersCup'),consolePanel=document.getElementById('console');if(!link||!consolePanel)return;function sync(){link.classList.toggle('hidden',consolePanel.classList.contains('hidden'));}new MutationObserver(sync).observe(consolePanel,{attributes:true,attributeFilter:['class']});sync();})();
+(()=>{const links=['shipbreakersCup','shipRepairEditor'].map(id=>document.getElementById(id)).filter(Boolean),consolePanel=document.getElementById('console');if(!links.length||!consolePanel)return;function sync(){links.forEach(link=>link.classList.toggle('hidden',consolePanel.classList.contains('hidden')));}new MutationObserver(sync).observe(consolePanel,{attributes:true,attributeFilter:['class']});sync();})();
 </script>
 </body>
 </html>
