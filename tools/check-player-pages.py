@@ -33,6 +33,7 @@ NON_PLAYER_HTML = {
     "warden-base-v1.html",
     "warden-v11.html",
     "warden-audio.html",
+    "warden-shipbreakers-cup.html",  # Warden-only local planning tool
 }
 ROUTE_RE = re.compile(
     r"\{\s*id:\s*'([^']+)',\s*label:\s*'[^']+',\s*href:\s*'([^']+)'",
