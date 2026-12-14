@@ -43,6 +43,7 @@
 <noscript><div class="hub-shell-fatal">JavaScript is required for the ship repair tracker.</div></noscript>
 <script src="player-routes.js?v=20261213-ship-repairs1"></script>
 <script src="player-shell.js?v=20261014-warden-shortcut1"></script>
+<script src="warden-api.js?v=20260923b"></script>
 <script type="application/json" id="repairData">{
   "asOf": "2237-347",
   "items": [
@@ -89,7 +90,7 @@
   ]
 }</script>
 <script>
-(() => {
+(async () => {
   'use strict';
   const root = document.getElementById('repairRoot');
   const el = (tag,cls,txt) => { const n=document.createElement(tag); if(cls)n.className=cls; if(txt!==undefined)n.textContent=txt; return n; };
@@ -97,7 +98,11 @@
   const bar = (value,label) => { const track=el('div','ship-track'); track.setAttribute('role','progressbar'); track.setAttribute('aria-label',label); track.setAttribute('aria-valuemin','0'); track.setAttribute('aria-valuemax','100'); track.setAttribute('aria-valuenow',String(value)); const fill=el('div','ship-fill');fill.style.width=value+'%';track.append(fill);return track; };
   const metric=(label,value)=>{const n=el('div','ship-metric');n.append(el('span','ship-label',label),el('strong','',value));return n;};
   try{
-    const data=JSON.parse(document.getElementById('repairData').textContent);
+    let data=JSON.parse(document.getElementById('repairData').textContent), live=false;
+    root.textContent='Loading ship repair record…';
+    try {const response=await window.HubWardenApi.request('shiprepairsfeed',{}, {timeoutMs:8000}); if(response?.ok&&Array.isArray(response.data?.items)){data=response.data;live=true;}}catch(_){}
+    root.replaceChildren();
+    if(!live)root.append(el('p','ship-note','CACHED SNAPSHOT — live repair feed unavailable. Values may be outdated.'));
     const items=data.items;
     if(!Array.isArray(items)||!items.length||new Set(items.map(r=>r.id)).size!==items.length||items.some(r=>!r.system||!r.status||!r.effect||!Number.isFinite(r.estimate)||r.estimate<=0||!Number.isFinite(r.completion)||r.completion<0||r.completion>100)) throw new Error('Invalid repair data');
     const total=items.reduce((s,r)=>s+r.estimate,0);
@@ -112,7 +117,7 @@
       const effect=el('div','ship-effect');effect.append(el('div','ship-label','Current operational limitation'),el('p','',r.effect));
       item.append(heading,costs,progress,bar(r.completion,r.system+' completion'),effect);root.append(item);
     }
-    root.append(el('p','ship-note','As of '+data.asOf+' · 0% means no recorded completion. Remaining value is an estimate, not a bill. Status and limitations change only when confirmed by the Warden. Warp Core tracks initial acquisition, not recurring fuel consumption.'));
+    root.append(el('p','ship-note',(live?'Current record as of ':'Cached record as of ')+data.asOf+' · 0% means no recorded completion. Remaining value is an estimate, not a bill. Status and limitations change only when confirmed by the Warden. Warp Core tracks initial acquisition, not recurring fuel consumption.'));
   }catch(error){root.replaceChildren(el('div','hub-shell-fatal','SHIP REPAIR RECORD UNAVAILABLE'));}
 })();
 </script>
