@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Hub — Ship Repairs</title>
+<link rel="stylesheet" href="player-shell.css?v=20261014-warden-shortcut1">
+<style>
+.ship-head{border-bottom:1px solid var(--line);padding:0 0 16px;margin-bottom:16px}
+.ship-kicker,.ship-label{font-size:.73rem;color:var(--muted);letter-spacing:.09em;text-transform:uppercase;font-weight:700}
+.ship-head h1{font-size:clamp(1.45rem,4vw,2.2rem);line-height:1.15;margin:8px 0;color:var(--text)}
+.ship-head p,.ship-note{color:var(--muted);font-size:.85rem;margin:7px 0}
+.ship-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.ship-metric,.ship-item{background:var(--panel);border:1px solid var(--line);padding:14px}
+.ship-metric strong{display:block;font-size:clamp(1rem,2.7vw,1.55rem);color:var(--accent);margin-top:5px;overflow-wrap:anywhere}
+.ship-overall{border:1px solid var(--line);padding:14px;margin-bottom:20px}
+.ship-track{height:9px;background:var(--panel-2);border:1px solid var(--line);overflow:hidden}
+.ship-fill{height:100%;background:var(--ok)}
+.ship-item{margin-bottom:10px}
+.ship-item-title{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ship-item h2{font-size:1rem;line-height:1.35;margin:0}
+.ship-status{font-size:.73rem;font-weight:700;letter-spacing:.05em;color:var(--accent);border:1px solid currentColor;padding:3px 7px;text-transform:uppercase}
+.ship-status[data-state="offline"],.ship-status[data-state="missing"]{color:var(--danger)}
+.ship-status[data-state="operational"],.ship-status[data-state="repaired"]{color:var(--ok)}
+.ship-costs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:13px 0}
+.ship-costs strong{display:block;margin-top:3px}
+.ship-progress{display:flex;justify-content:space-between;gap:8px;margin-bottom:5px;font-size:.8rem;color:var(--muted)}
+.ship-effect{border-top:1px solid var(--line);padding-top:10px;margin-top:13px;color:var(--text);font-size:.87rem}
+.ship-effect p{margin:4px 0 0}
+@media(max-width:600px){.ship-metrics{grid-template-columns:1fr}.ship-costs{gap:6px}.ship-item,.ship-metric{padding:11px}}
+</style>
+</head>
+<body data-page="ship-repairs">
+<div id="playerShell"></div>
+<main class="player-main">
+<section aria-labelledby="shipTitle">
+<header class="ship-head"><div class="ship-kicker">Board / Crew vessel / Repair tracker</div>
+<h1 id="shipTitle">CONSEQUENCES OF OUR ACTIONS</h1>
+<p>Raider · The Skill Issue</p>
+<p>Restoration record · Read only · Warden-updated</p></header>
+<div id="repairRoot" aria-live="polite"></div>
+</section></main>
+<noscript><div class="hub-shell-fatal">JavaScript is required for the ship repair tracker.</div></noscript>
+<script src="player-routes.js?v=20261213-ship-repairs1"></script>
+<script src="player-shell.js?v=20261014-warden-shortcut1"></script>
+<script type="application/json" id="repairData">{
+  "asOf": "2237-347",
+  "items": [
+    {
+      "id": "life-support",
+      "system": "Life support & heating",
+      "estimate": 4000000,
+      "completion": 0,
+      "status": "Offline",
+      "effect": "Air lasts 26⅔ days from a full refill for three crew at rest; exertion reduces endurance. No heating; warm clothing required. Current air remaining unknown."
+    },
+    {
+      "id": "thruster-vector",
+      "system": "Thruster-vector controls",
+      "estimate": 500000,
+      "completion": 0,
+      "status": "Impaired",
+      "effect": "[--] on maneuvering Checks."
+    },
+    {
+      "id": "long-range-sensors",
+      "system": "Long-range sensors",
+      "estimate": 200000,
+      "completion": 0,
+      "status": "Impaired",
+      "effect": "Impaired long-range sensors; no further mechanical penalty established."
+    },
+    {
+      "id": "cargo-handling",
+      "system": "Cargo handling",
+      "estimate": 250000,
+      "completion": 0,
+      "status": "Impaired",
+      "effect": "Impaired cargo handling; no further mechanical penalty established."
+    },
+    {
+      "id": "warp-core",
+      "system": "Warp Core",
+      "estimate": 1000000,
+      "completion": 0,
+      "status": "Missing",
+      "effect": "In-system travel only; interstellar travel unavailable."
+    }
+  ]
+}</script>
+<script>
+(() => {
+  'use strict';
+  const root = document.getElementById('repairRoot');
+  const el = (tag,cls,txt) => { const n=document.createElement(tag); if(cls)n.className=cls; if(txt!==undefined)n.textContent=txt; return n; };
+  const fmt = n => Math.round(n).toLocaleString('en-US')+' cr';
+  const bar = (value,label) => { const track=el('div','ship-track'); track.setAttribute('role','progressbar'); track.setAttribute('aria-label',label); track.setAttribute('aria-valuemin','0'); track.setAttribute('aria-valuemax','100'); track.setAttribute('aria-valuenow',String(value)); const fill=el('div','ship-fill');fill.style.width=value+'%';track.append(fill);return track; };
+  const metric=(label,value)=>{const n=el('div','ship-metric');n.append(el('span','ship-label',label),el('strong','',value));return n;};
+  try{
+    const data=JSON.parse(document.getElementById('repairData').textContent);
+    const items=data.items;
+    if(!Array.isArray(items)||!items.length||new Set(items.map(r=>r.id)).size!==items.length||items.some(r=>!r.system||!r.status||!r.effect||!Number.isFinite(r.estimate)||r.estimate<=0||!Number.isFinite(r.completion)||r.completion<0||r.completion>100)) throw new Error('Invalid repair data');
+    const total=items.reduce((s,r)=>s+r.estimate,0);
+    const done=items.reduce((s,r)=>s+r.estimate*r.completion/100,0);
+    const percent=done/total*100;
+    const metrics=el('div','ship-metrics'); metrics.append(metric('Restoration estimate',fmt(total)),metric('Remaining repair value',fmt(total-done)),metric('Overall completion',Number(percent.toFixed(1))+'%'));root.append(metrics);
+    const overall=el('div','ship-overall');overall.append(el('div','ship-progress',items.filter(r=>r.completion===100).length+' of '+items.length+' items complete · Cost-weighted progress'),bar(percent,'Overall restoration completion'));root.append(overall);
+    for(const r of items){
+      const item=el('article','ship-item');const heading=el('div','ship-item-title');const status=el('span','ship-status',r.status);status.dataset.state=r.status.toLowerCase();heading.append(el('h2','',r.system),status);
+      const costs=el('div','ship-costs');const estimate=el('div');estimate.append(el('span','ship-label','Estimated value'),el('strong','',fmt(r.estimate)));const remaining=el('div');remaining.append(el('span','ship-label','Remaining value'),el('strong','',fmt(r.estimate*(1-r.completion/100))));costs.append(estimate,remaining);
+      const progress=el('div','ship-progress');progress.append(el('span','','Completion'),el('strong','',r.completion+'%'));
+      const effect=el('div','ship-effect');effect.append(el('div','ship-label','Current operational limitation'),el('p','',r.effect));
+      item.append(heading,costs,progress,bar(r.completion,r.system+' completion'),effect);root.append(item);
+    }
+    root.append(el('p','ship-note','As of '+data.asOf+' · 0% means no recorded completion. Remaining value is an estimate, not a bill. Status and limitations change only when confirmed by the Warden. Warp Core tracks initial acquisition, not recurring fuel consumption.'));
+  }catch(error){root.replaceChildren(el('div','hub-shell-fatal','SHIP REPAIR RECORD UNAVAILABLE'));}
+})();
+</script>
+</body>
+</html>
