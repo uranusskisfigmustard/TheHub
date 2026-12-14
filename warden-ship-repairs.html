@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Hub — Warden Ship Repairs</title>
+<link rel="stylesheet" href="player-shell.css?v=20261014-warden-shortcut1">
+<style>
+main{max-width:1000px;width:calc(100% - 28px);margin:24px auto}
+h1{font-size:clamp(1.35rem,3vw,2rem);margin:12px 0}h2{font-size:1rem;margin:0 0 12px}
+p{margin:8px 0}.muted{color:var(--muted);font-size:.85rem}
+.panel{border:1px solid var(--line);background:var(--panel);padding:14px;margin:12px 0}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,.button{font:inherit;font-weight:bold;border:1px solid var(--line);background:var(--panel-2);color:var(--text);padding:10px 12px;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}button:hover,.button:hover{border-color:var(--accent)}
+.primary{border-color:var(--accent);color:var(--accent)}.warning{color:var(--accent)}.error{color:var(--danger)}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.metric{border:1px solid var(--line);padding:12px}.metric strong{display:block;color:var(--accent);font-size:1.2rem;overflow-wrap:anywhere}
+label{display:block;color:var(--muted);font-size:.8rem;margin:8px 0}input,select,textarea{display:block;width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);font:inherit;padding:8px;margin-top:5px}textarea{min-height:62px;resize:vertical}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}progress{width:100%;height:12px;accent-color:var(--ok)}
+[hidden]{display:none!important}
+@media(max-width:600px){.metrics,.fields{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+<div class="controls"><a class="button" href="warden.html">← WARDEN CONSOLE</a><a class="button" href="ship-repairs.html">PLAYER BOARD</a></div>
+<h1>SHIP REPAIRS // WARDEN</h1><p class="muted">Consequences of Our Actions · Restoration management</p>
+<section id="gate" class="panel" role="status">Verifying Warden session…</section>
+<section id="editor" hidden>
+<div class="panel warning"><strong>LOCAL DRAFT — NOT PUBLISHED</strong><p>Set physical completion, current status and operating limitations. Saving a draft does not update the campaign record or player board. Export the publication request and submit it to the campaign assistant for owner-first publication. No financial transaction or automatic penalty change.</p></div>
+<div class="metrics" id="metrics"></div><div id="draftStatus" class="muted" role="status"></div>
+<div id="items"></div>
+<div class="panel"><h2>Publication request</h2><p class="muted">Use player-safe limitations only. The export contains the published baseline and your proposed changes; stale edits must be reconciled against the authoritative record before publication.</p>
+<div class="controls"><button class="primary" id="copy" type="button">COPY UPDATE REQUEST</button><button id="download" type="button">DOWNLOAD REQUEST</button><button id="reset" type="button">RESET TO PUBLISHED</button></div>
+<label>Update request (copy manually if clipboard unavailable)<textarea id="request" readonly rows="6"></textarea></label><p id="message" role="status" class="muted"></p></div>
+</section></main>
+<noscript><div class="hub-shell-fatal">JavaScript required.</div></noscript>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),SK='mothership_hub_warden_session_v1',EK='mothership_hub_warden_session_expiry_v1',KEY='thehub_ship_repairs_draft_v1';
+const API='https://script.google.com/macros/s/AKfycbzeW8vTooOCNEBia3_EMQ10r7BcbakXIwCD4ZaEOUEBOdCXl09tRHj76oxcUcsOKQK0/exec';
+const statuses=['Offline','Impaired','Missing','Operational','Repaired'];
+const money=n=>Math.round(n).toLocaleString('en-US')+' cr';
+const node=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
+const clone=x=>JSON.parse(JSON.stringify(x));
+let baseline, draft, fingerprint, active=false, verifiedSession='';
+function session(){try{const token=localStorage.getItem(SK)||'';return token&&Number(localStorage.getItem(EK))>Date.now()+1000?token:''}catch(_){return ''}}
+function lock(text){active=false;$('editor').hidden=true;$('gate').hidden=false;$('gate').textContent=text;}
+function ensure(){if(!active||!verifiedSession||session()!==verifiedSession){lock('Warden session locked or expired. Return to the Warden console and unlock.');return false}return true}
+function checkSession(token){return new Promise((resolve,reject)=>{const cb='__repairAuth'+Date.now()+Math.random().toString(36).slice(2),sc=document.createElement('script');const timer=setTimeout(()=>finish(new Error('Warden service timed out')),30000);function finish(err,result){clearTimeout(timer);delete window[cb];sc.remove();err?reject(err):resolve(result)}window[cb]=r=>finish(null,!!r?.ok);sc.onerror=()=>finish(new Error('Warden service unavailable'));sc.src=API+'?'+new URLSearchParams({action:'wardenfeed',callback:cb,session:token});document.head.append(sc)})}
+function validate(items){if(!Array.isArray(items)||!items.length||new Set(items.map(r=>r.id)).size!==items.length||items.some(r=>typeof r.id!=='string'||!r.system||!Number.isFinite(r.estimate)||r.estimate<=0||!Number.isFinite(r.completion)||r.completion<0||r.completion>100||!statuses.includes(r.status)||typeof r.effect!=='string'||!r.effect.trim()||r.effect.length>600))throw Error('Invalid restoration record');return items}
+function restore(){try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved?.fingerprint!==fingerprint){if(saved)$('draftStatus').textContent='Published baseline changed. Prior local draft retained separately until reset or a new edit; current editor uses published values.';return clone(baseline.items)}const rows=validate(saved.items);if(rows.length!==baseline.items.length||rows.some((r,i)=>r.id!==baseline.items[i].id||r.system!==baseline.items[i].system||r.estimate!==baseline.items[i].estimate))return clone(baseline.items);return clone(rows)}catch(_){return clone(baseline.items)}}
+function diff(){return draft.filter((r,i)=>r.completion!==baseline.items[i].completion||r.status!==baseline.items[i].status||r.effect!==baseline.items[i].effect).map(r=>({id:r.id,completion:r.completion,status:r.status,effect:r.effect}))}
+function request(){return 'Publish the following Warden ship repair changes owner-first. Check the current owner against this baseline before writing; stop on conflicts. No expenditure, repair clock, or other mechanical change is authorized.\n'+JSON.stringify({ship:'Consequences of Our Actions',baselineAsOf:baseline.asOf,baseline:baseline.items,changes:diff()},null,2)}
+function summary(){const total=draft.reduce((a,r)=>a+r.estimate,0),done=draft.reduce((a,r)=>a+r.estimate*r.completion/100,0);$('metrics').replaceChildren(...[['Estimate',money(total)],['Remaining value',money(total-done)],['Weighted completion',Number((100*done/total).toFixed(1))+'%']].map(([label,value])=>{const n=node('div','metric');n.append(node('span','muted',label),node('strong','',value));return n}));$('request').value=request();$('copy').disabled=$('download').disabled=!diff().length}
+function persist(){if(!ensure())return;try{localStorage.setItem(KEY,JSON.stringify({fingerprint,items:draft}));$('draftStatus').textContent=diff().length+' changed item(s) · Draft saved in this browser only.'}catch(_){$('draftStatus').textContent='Browser save unavailable. Copy or download the request before leaving.'}summary()}
+function render(){const root=$('items');root.replaceChildren();for(const r of draft){const card=node('article','panel'),h=node('h2','',r.system),estimate=node('p','muted','Estimated value: '+money(r.estimate)),grid=node('div','fields'),pctLabel=node('label','','Physical completion (%)'),pct=node('input'),statusLabel=node('label','','Current status'),status=node('select'),effectLabel=node('label','','Current operational limitation (player-safe)'),effect=node('textarea'),bar=node('progress'),remain=node('p','muted');pct.type='number';pct.min='0';pct.max='100';pct.step='any';pct.value=String(r.completion);pct.required=true;for(const s of statuses){const o=node('option','',s);o.value=s;status.append(o)}status.value=r.status;effect.value=r.effect;effect.maxLength=600;effect.required=true;bar.max=100;bar.value=r.completion;bar.setAttribute('aria-label',r.system+' completion');const refresh=()=>{bar.value=r.completion;remain.textContent='Remaining estimated value: '+money(r.estimate*(1-r.completion/100))};refresh();
+pct.addEventListener('change',()=>{if(!ensure())return;const v=pct.valueAsNumber;if(!Number.isFinite(v)||v<0||v>100){pct.value=r.completion;$('message').textContent='Completion must be between 0 and 100.';return}r.completion=v;refresh();persist()});status.addEventListener('change',()=>{if(!ensure())return;r.status=status.value;persist()});effect.addEventListener('change',()=>{if(!ensure())return;const v=effect.value.trim();if(!v){effect.value=r.effect;$('message').textContent='Enter a current limitation, or explicitly state none.';return}r.effect=v;persist()});pctLabel.append(pct);statusLabel.append(status);grid.append(pctLabel,statusLabel);effectLabel.append(effect);card.append(h,estimate,grid,bar,remain,effectLabel);root.append(card)}summary()}
+$('copy').addEventListener('click',async()=>{if(!ensure()||!diff().length)return;try{await navigator.clipboard.writeText(request());$('message').textContent='Copied. Submit the update request to the campaign assistant.'}catch(_){$('request').focus();$('request').select();$('message').textContent='Clipboard unavailable. Copy the selected request manually.'}});
+$('download').addEventListener('click',()=>{if(!ensure()||!diff().length)return;const u=URL.createObjectURL(new Blob([request()],{type:'text/plain'})),a=node('a');a.href=u;a.download='ship-repairs-update.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)});
+$('reset').addEventListener('click',()=>{if(!ensure()||!confirm('Discard the local repair draft and restore published values?'))return;draft=clone(baseline.items);persist();render()});
+window.addEventListener('storage',e=>{if(e.key===SK||e.key===EK||e.key===null)ensure()});window.addEventListener('focus',()=>{if(active)ensure()});setInterval(()=>{if(active)ensure()},1000);
+(async()=>{try{const token=session();if(!token){lock('Warden authentication required. Return to the console and unlock.');return}if(!await checkSession(token)||session()!==token){lock('Warden session rejected. Return to the console and unlock.');return}const r=await fetch('ship-repairs.html',{cache:'no-store'});if(!r.ok)throw Error('Player board unavailable');const parsed=new DOMParser().parseFromString(await r.text(),'text/html');baseline=JSON.parse(parsed.getElementById('repairData').textContent);validate(baseline.items);fingerprint=JSON.stringify(baseline);draft=restore();verifiedSession=token;active=true;if(!ensure())return;$('gate').hidden=true;$('editor').hidden=false;if(!$('draftStatus').textContent)$('draftStatus').textContent=diff().length+' changed item(s) · Baseline '+baseline.asOf;render()}catch(e){lock('EDITOR UNAVAILABLE — '+String(e.message||e))}})();
+})();
+</script></body></html>
