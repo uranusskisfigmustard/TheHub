@@ -1,0 +1,42 @@
+name: Ship repair service smoke check
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/ship-repairs-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  read-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify public feed and reject unauthenticated Warden read
+        env:
+          SERVICE_URL: 'https://script.google.com/macros/s/AKfycbzeW8vTooOCNEBia3_EMQ10r7BcbakXIwCD4ZaEOUEBOdCXl09tRHj76oxcUcsOKQK0/exec'
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.parse, json, re, os
+          def request(action):
+              payload = urllib.parse.urlencode({'action':action,'requestId':'ship-repairs-smoke'}).encode()
+              with urllib.request.urlopen(urllib.request.Request(os.environ['SERVICE_URL'],data=payload),timeout=30) as response:
+                  html=response.read().decode()
+              match=re.search(r'window\.top\.postMessage\((\{.*?\}),\s*"\*"\s*\)',html,re.S)
+              if not match: raise RuntimeError('Service envelope missing')
+              envelope=json.loads(match.group(1))
+              assert envelope['requestId']=='ship-repairs-smoke'
+              return envelope['payload']
+          p=request('shiprepairsfeed')
+          assert p.get('ok') is True, 'Public repair feed not available'
+          data=p['data']
+          assert set(data)=={'asOf','items'}
+          ids={'life-support','thruster-vector','long-range-sensors','cargo-handling','warp-core'}
+          assert len(data['items'])==5 and {x['id'] for x in data['items']}==ids
+          assert all(set(x)=={'id','system','estimate','completion','status','effect'} for x in data['items'])
+          assert sum(x['estimate'] for x in data['items'])==5950000
+          assert all(0<=x['completion']<=100 for x in data['items'])
+          print('Public feed: five allowlisted rows, expected estimate, valid percentages.')
+          q=request('wardenshiprepairsget')
+          assert q.get('ok') is False and 'data' not in q, 'Unauthenticated read was not rejected'
+          print('Unauthenticated Warden read rejected. No write action called.')
+          PY
