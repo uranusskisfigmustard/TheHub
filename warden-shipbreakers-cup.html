@@ -1,52 +1,52 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Hub // Shipbreakers' Cup</title>
 <style>:root{color-scheme:dark;--bg:#111315;--panel:#191c1f;--line:#3a3f43;--text:#e7e4dc;--muted:#aaa79f;--accent:#d4a84b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 ui-monospace,Consolas,monospace}header{border-bottom:2px solid var(--accent);padding:18px}main,header>div{max-width:1200px;margin:auto}main{padding:16px}h1{font-size:1.45rem;margin:8px 0}h2{font-size:1.1rem;margin:0 0 10px}p{margin:8px 0}.muted,small{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);padding:16px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.metric{border:1px solid var(--line);padding:12px}.metric strong{display:block;font-size:1.35rem;color:var(--accent)}label{display:block}input,select,textarea,button,.btn{font:inherit;background:#15191c;color:var(--text);border:1px solid var(--line);border-radius:3px;padding:8px}input[type=number]{width:112px}input[type=checkbox]{accent-color:var(--accent)}button,.btn{cursor:pointer;text-decoration:none;display:inline-block}button:hover,.btn:hover{border-color:var(--accent)}button:disabled{opacity:.5;cursor:not-allowed}textarea{width:100%;min-height:60px}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{padding:8px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:.75rem;color:var(--muted);text-transform:uppercase}td.num{text-align:right;white-space:nowrap}.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.notice{border-left:3px solid var(--accent);padding:8px 12px;background:#22211a}[hidden]{display:none!important}.phase{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.phase summary{cursor:pointer;color:var(--accent)}pre{white-space:pre-wrap;overflow-wrap:anywhere}a{color:var(--accent)}@media(max-width:700px){main{padding:8px}.panel{padding:10px}th,td{padding:6px}}
-#fieldGuide{scroll-margin-top:10px}
-#fieldGuide h2,#fieldGuide h3,.pcCard h4{margin:0 0 6px}
-#fieldGuide h3{font-size:1.08rem}
-.guideFilters{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:10px;margin:12px 0}
-.guideFilters select{display:block;width:100%;min-width:0;margin-top:4px}
-.guideFilters label,.pcCard,.guideFilters>*{min-width:0}
-.guideFilters label,.pcCard h4,.guideLink,.pcCard b{color:var(--accent)}
-.pcGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px;margin:12px 0}
-.pcCard{border:1px solid var(--line);background:var(--bg);padding:12px;overflow-wrap:anywhere}
-.pcCard h4{font-size:1rem}
-.pcCard p:last-child{margin-bottom:0}
-.pcRoll{font-weight:bold;display:block;color:var(--text)}
-.pcCard .free{color:#a7c7b3;font-weight:normal}
-.guideLink{padding:4px 8px;margin:6px 0;font-size:.85rem}
-#fieldGuide summary{cursor:pointer;color:var(--accent);padding:5px 0}
-#fieldGuide select:focus-visible,.guideLink:focus-visible,#fieldGuide summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-@media(max-width:760px){.guideFilters{grid-template-columns:1fr}.pcGrid{grid-template-columns:1fr}}
+.salvage{border:1px solid var(--line);margin:16px 0;background:var(--bg);border-radius:4px;overflow-wrap:anywhere}
+.salvage h3{font-size:1.03rem;margin:0;color:var(--accent)}
+.salvage header{padding:12px;border:0}
+.salvage header small{display:block;margin-top:3px}
+.itemFields,.stageLine{display:grid;align-items:center;gap:12px;padding:8px 12px}
+.itemFields{grid-template-columns:minmax(95px,1fr) minmax(205px,2fr) minmax(85px,1fr) minmax(105px,1.2fr) auto;background:#22262a}
+.itemFields label,.itemFields div{color:var(--muted);font-size:.85rem;min-width:0}
+.itemFields input[type=number],.itemFields select,.itemFields strong{display:block;width:100%;margin-top:3px;color:var(--text);font-size:.9rem}
+.itemFields strong{font-size:1.04rem}
+.itemFields .purchase{display:flex;align-items:center;gap:4px;padding:8px 0;cursor:pointer}
+.itemFields .purchase input{height:18px;width:18px}
+.stageList{padding:0;margin:0;list-style:none}
+.stageLine{border-top:1px solid var(--line);grid-template-columns:12.5rem 15rem minmax(0,1fr);align-items:baseline}
+.stageLine b{font-size:.85rem}
+.stageLine .roll{color:var(--accent);font-size:.85rem}
+.stageLine .free{color:var(--muted);font-size:.85rem}
+.stageLine small{display:block;margin-top:3px}
+.stageLine small strong{color:var(--accent)}
+@media(max-width:900px){
+  .stageLine{grid-template-columns:1fr 1fr;gap:3px 10px}
+  .stageLine .finding{grid-column:1/-1}
+  .stageLine .roll,.stageLine .free{text-align:right}
+  .itemFields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .itemFields label:nth-child(2){grid-column:1/-1;grid-row:2}
+}
+@media(max-width:520px){
+  .stageLine{grid-template-columns:1fr auto;padding:10px}
+  .stageLine .roll{grid-column:1/-1;text-align:left}
+  .stageLine .free{white-space:nowrap}
+  .itemFields{padding:10px}
+}
 </style></head>
 <body><header><div><a class="btn" href="warden.html">← WARDEN CONSOLE</a><h1>THE SHIPBREAKERS' CUP // SALVAGE TRACKER</h1><p class="muted">OPTION · WARDEN-ONLY · UNPLAYED · v0.7 guide</p></div></header><main>
 <section id="locked" class="panel" hidden><h2>Warden console access required</h2><p>Unlock the Warden console before opening this planning tool.</p><a class="btn" href="warden.html">Return to Warden console</a></section>
 <div id="app" hidden><p class="notice">Local planning/session aid only. Appraisals and terms are editable proposals. No ledger, inventory, contract or ship state is changed. Equipment remains the organizer's property until an agreed purchase. Do not enter sensitive information.</p>
-<section id="fieldGuide" class="panel" aria-labelledby="guideTitle">
-<h2 id="guideTitle" tabindex="-1">Rolls &amp; findings</h2>
-<p class="muted">Warden options • Choose a stage and item in any order. Use the card that fits the declared action. Skip work already done.</p>
-<div class="guideFilters">
-<label>Stage<select id="guideStage"></select></label>
-<label>Life Support item<select id="guideItem"></select></label>
-<label>PC<select id="guidePC"></select></label>
-</div>
-<div id="guideResult" aria-live="polite" aria-atomic="true"></div>
-<details><summary>When to roll, criticals and a two-PC crew</summary>
-<p>Give ordinary observations freely. Warn about the immediate risk first. Roll only for meaningful uncertainty. A sound method can remove a Check or give Advantage. Use the acting PC’s current Stat and one applicable Skill. The bonus shown is included once.</p>
-<p>Failed Stat Check or Save → gain 1 Stress. Failed doubles → also make a Panic Check and apply a consequence that fits the danger. Successful doubles → use the listed critical benefit or a stronger result suited to the action. 00 always critically succeeds. 99 always critically fails.</p>
-<p>Call for a Body Save only for immediate physical exposure with an established consequence. A failed work Check alone does not cause injury. Human strength cannot replace rated heavy gear.</p>
-<p>With two PCs, take fewer targets, verify slowly, use yard safety and handling support or skip the water unit. Anyone can compare the evidence. Use only what that PC could see or was told. The crew still performs and verifies the recovery.</p>
-</details>
-</section>
 <section class="panel"><h2>Competition terms</h2><div class="grid"><label>Commission (%) <input id="rate" type="number" min="0" max="100" step=".1"></label><label>Purchase discount (%) <input id="discount" type="number" min="0" max="100" step=".1"></label><label>Assembly premium (%) <input id="premiumRate" type="number" min="0" max="100" step=".1"></label><label>First place (cr) <input id="first" type="number" min="0" step="1"></label><label>Second place (cr) <input id="second" type="number" min="0" step="1"></label><label>Third place (cr) <input id="third" type="number" min="0" step="1"></label></div><p class="muted">1 point per 1,000cr credited accepted value. Prizes are crew totals; ties require Warden resolution.</p></section>
-<section class="panel"><h2>PCs — Life Support</h2><p class="muted">Edit intact appraisals. Select accepted condition only after recovery and inspection. PC share means credited value and commission, not ownership. A purchase request is for the whole item.</p><div class="tablewrap"><table><thead><tr><th>Item / initial condition</th><th>Intact cr</th><th>Accepted condition</th><th>PC share %</th><th>Accepted cr</th><th>Buy?</th></tr></thead><tbody id="items"></tbody></table></div><div class="controls"><label><input type="checkbox" id="bonus"> Complete assembly premium approved</label><label>PC share of premium (%) <input id="bonusShare" type="number" min="0" max="100" step=".1"></label></div><p id="bonusInfo" class="muted"></p><p class="muted">Assembly requires LS03–LS08 at repairable or intact condition and verified compatibility. The premium is counted once. Purchasing all six includes the premium; purchasing a subset does not.</p></section>
+<section class="panel"><h2>Life Support — Rolls &amp; findings</h2><p class="muted">Edit intact appraisals. Select accepted condition only after recovery and inspection. PC share means credited value and commission, not ownership. A purchase request is for the whole item.</p><p class="notice">Use the current stage under each item. Roll only for a real risk. Add the acting PC’s Skill bonus once. On success, give the finding shown. Skip resolved steps.</p>
+<div id="items"></div>
+<div class="controls"><label><input type="checkbox" id="bonus"> Complete assembly premium approved</label><label>PC share of premium (%) <input id="bonusShare" type="number" min="0" max="100" step=".1"></label></div><p id="bonusInfo" class="muted"></p><p class="muted">Assembly requires LS03–LS08 at repairable or intact condition and verified compatibility. The premium is counted once. Purchasing all six includes the premium; purchasing a subset does not.</p></section>
 <section class="panel"><h2>Rival recoveries / scoreboard</h2><p class="muted">Enter each rival's total credited value, including any negotiated share of joint recoveries. Do not count the same value twice.</p><div class="grid"><label>Old Hands — Engineering (cr)<input id="old" type="number" min="0" step="1"></label><label>Magnificent Bastards — Cargo (cr)<input id="magnificent" type="number" min="0" step="1"></label></div><div id="standings"></div><p id="allocation" class="muted"></p></section>
 <section class="panel"><h2>Settlement preview</h2><label>Confirmed prize <select id="prize"><option value="none">None / not confirmed</option><option value="first">First</option><option value="second">Second</option><option value="third">Third</option></select></label><div class="grid" id="metrics" aria-live="polite"></div><p id="warning" class="notice" hidden></p><p class="muted">No automatic payout or ownership transfer. Confirm agreed terms, compatibility, funds and approved accounting separately.</p></section>
 <section class="panel"><h2>Phase and recovery notes</h2><div id="phases"></div></section><section class="panel"><h2>Session draft</h2><div class="controls"><button id="copy" type="button">Copy summary</button><button id="download" type="button">Download summary</button><button id="reset" type="button">Reset tracker</button><span id="saveStatus" class="muted" role="status"></span></div><pre id="summary" hidden></pre><p class="muted">Saved in this browser only. Nothing is sent to campaign services.</p></section></div></main>
 <script>
 'use strict';
 const KEY='thehub_shipbreakers_cup_draft_v1';
-const items=[['LS01','Atmospheric sensor set',15000,'Intact; fragile connectors','Easy'],['LS02','Air circulation fan set',25000,'One seized fan; duct access','Easy'],['LS03','CO₂ scrubber',100000,'Intact; awkward mountings','Moderate'],['LS04','Oxygen generation unit',220000,'Intact, untested; residual pressure','Difficult'],['LS05','Water reclamation unit',90000,'Contaminated, recoverable','Moderate'],['LS06','Thermal regulation unit',180000,'Intact; coolant and obstructed exit','Difficult'],['LS07','Environmental control computer',60000,'Intact, unpowered; network links','Easy'],['LS08','Environmental distribution manifold',40000,'Intact; connected systems','Moderate']];
+const items=[['LS01','Atmospheric sensor set',15000,'Intact; fragile connectors','Easy'],['LS02','Air circulation fan set',25000,'One seized fan; duct access','Easy'],['LS03','CO₂ scrubber',100000,'Intact; awkward mountings','Moderate'],['LS04','Oxygen generation unit',220000,'Intact casing; untested, residual pressure','Difficult'],['LS05','Water reclamation unit',90000,'Ordinary biofilm; cleanable housing','Moderate'],['LS06','Thermal regulation unit',180000,'Intact; coolant, blocked exit and alternate service rails','Difficult'],['LS07','Environmental control computer',60000,'Intact, unpowered; service diagram links LS03–LS08','Easy'],['LS08','Environmental distribution manifold',40000,'Intact; connected systems','Moderate']];
 const phases=[['Opening','Inspect systems and select targets. Rivals survey engineering and cargo. Observe residue and unverified conditions.'],['Early recovery','Recover sensors, fans, computer or scrubber. Isolate ducts and residual liquid; use service rails. Rivals target controllers, switches and restraints.'],['Developing competition','Choose oxygen, water or thermal unit. Assess pressure, contamination and routes. Rivals target converters, pumps, batteries, winch and platform.'],['Assembly discovery','Investigate LS03–LS08 shared controls and mountings. Decide independent or joint recovery, test supports and negotiate terms. Rival targets: generator, crane and manipulator.'],['Closing','Secure and inspect actual recoveries; confirm accepted values, points and agreed splits. Record prize and purchase requests, not live transactions.']];
 const $=id=>document.getElementById(id);
 const clamp=(v,min,max,d=0)=>v!==null&&v!==''&&Number.isFinite(Number(v))?Math.min(max,Math.max(min,Number(v))):d;
@@ -60,235 +60,90 @@ function calculate(s){const accepted=s.rows.map(r=>Math.round(r.value*Number(r.c
 let state=defaults();
 function load(){try{return normalize(JSON.parse(localStorage.getItem(KEY)||'null'));}catch(_){return defaults();}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));$('saveStatus').textContent='Saved locally';}catch(_){$('saveStatus').textContent='Local save unavailable; export your draft.';}}
-// Cup v0.7. Rows follow the inventory; columns follow the crew.
-// Plain text = no roll. A check lists trigger, success, failure and any special critical.
-const crew = ['John','Prue','Cassidy'];
-const checks = {
-  z:'Speed + Zero-G (+10)', a:'Strength + Athletics (+10)',
-  m:'Intellect + Mechanical Repair (+15)', c:'Intellect + Computers (+10)',
-  i:'Intellect + Industrial Equipment (+10)', j:'Intellect + Jury-Rigging (+10)',
-  p:'Intellect + Pathology (+15)'
-};
-const cues = [
-  ['What do you inspect first?', 'Show the labels, rails, service corridor, platform and approximate values. Any PC comparing the diagram, identifiers and connections can confirm LS03–LS08 belong together. Offer separate recovery, the complete plant or limited help immediately.',
-   'Choose one preparation benefit per successful investigation. John can also see Cargo Operations will need the heavy winch and platform. Negotiate freely. Repeated entries describe the same choice. Keep the finding on a miss and allow slower verification.'],
-  ['What holds it when the last fastening comes free?', 'Show any strain, loose connection or liquid before commitment. Ask how they isolate, support, disconnect and secure the target. A sound plan can finish the whole recovery here.',
-   'Old Hands favor the controller and switches. The Bastards may start with restraints or their computer. Announce only accepted recoveries.'],
-  ['Who needs the winch or platform next?', 'Show actual demand and progress. Crews can trade help or agree times freely. Agree shares before joint work. Skip resolved problems and use the recovery card if this is a fresh target.',
-   'Old Hands may take the converter, pumps or batteries. The Bastards may need the winch or platform. No fixed results or forced delay.'],
-  ['Move the plant together or in sections?', 'Show the common controller and transport mounts. The deployed plant will not fit the ordinary exit. Confirm clearance and rated support for a service opening, intact modules or a folded plant. Earlier recoveries still count after verification.',
-   'One plan can cover several items. Other crews can lend power or gear. The PCs direct and verify the work. Keep accepted items if they stop.'],
-  ['What is secured and ready for inspection?', 'Close at the agreed point. The yard inspects goods secured on the platform. Routine scoring, conversation and purchases need no roll. A rushed attempt that fails can leave an item unrecovered. Keep earlier accepted work.',
-   'Confirm condition, credited shares and the single verified plant premium. Resolve ties by agreement. Record the actual prize and purchase requests separately.']
-];
-const routeCrit = 'Prepare both the LS02 edge and LS06 rail turn. With isolation and rated support, skip further Checks for that route or position.';
-const systemsCrit = 'Save the controller map, firmware and manual sequence. Skip further Computers Checks for plant configuration. Physical work remains.';
-const waterCrit = 'Establish the full containment and treatment sequence. After treatment and yard verification, LS05 can qualify as intact without another Pathology Check.';
-const manual = ['c','The diagram shows a manual option. If mapping it under pressure is uncertain, trace the service sequence.','Map the manual sequence for separating or folding the plant. Automatic mode is optional.','Keep the diagram and verify the sequence step by step.',systemsCrit];
-const cards = [
-  [ // Opening
-    ['The sensor heads are exposed. Pick a supported path that keeps the harness clear.',
-     'The labels pair each sensor head with its lead. Protect those connectors before releasing the mounts.',
-     'Look over the heads and connectors for damage. An intact housing alone tells you little about the contacts.'],
-    [['z','The split duct can cut a suit. Roll only for a risky reach to protect the edge.','Clear and sheath the edge. Remove that suit risk.','Recover on the tether and approach the edge slowly.',routeCrit],
-     'One fan is seized. The service panel or the duct section gives access. Clearing the edge will not repair the fan.',
-     'The torn edge is the immediate exposure risk. Point it out before anyone reaches through.'],
-    ['The ducts crowd the mounts. Plan support for two workers or a small winch before release.',
-     'The mountings and duct labels match the plant diagram. Identify the joints to free before moving it.',
-     'Trace the air connections. These are the scrubber ducts. Check the water unit separately for residue.'],
-    ['The casing needs heavy support. Identify a clear path to the platform before reserving the winch.',
-     'The casing looks intact. Read the gauge and service record. Neither proves operation. Get isolation verified.',
-     'The gauge warns of residual pressure. Flag the exposure risk before anyone disturbs the line.'],
-    ['Allow room for waste collection before moving the reservoir. Two workers or the small winch can support the unit.',
-     'Trace the drain and linked lines to LS08. Identify what must be isolated before disconnecting.',
-     ['p','The buildup is ordinary biofilm. The filters and reservoir are affected. Roll only if judging the spread under pressure is uncertain.','Isolate filters and reservoir and contain the residue. Remove spread within LS05 as a complication.','Keep it isolated for a slower check. The housing is still cleanable.',waterCrit]],
-    [['z','The main exit is blocked. The service rails lead to another opening. Roll only for a risky maneuver to prepare the turn.','Prepare the rail route. The main exit no longer blocks extraction.','Regain position by tether and verify the turn from support.',routeCrit],
-     'The exchanger looks intact. Trace the coolant connections and check isolation before movement.',
-     'The coolant line still needs verification. Keep the crew clear of any release and ask for a pressure check.'],
-    ['The controller can travel separately. Plan a supported move that leaves its leads free.',
-     ['c','The controller is unpowered. The service diagram identifies the plant. Roll for uncertain data access under pressure.','Preserve the matching firmware and service data. Lost configuration no longer threatens condition.','Keep the identifiers and inspect manually. The plant match remains clear.',systemsCrit],
-     'Compare the diagram with the water lines. It identifies the LS05 connection to trace at the manifold.'],
-    ['The connected lines can pull on the manifold. Plan separate support before freeing any coupling.',
-     manual,
-     ['p','Trace the water connections from LS05. Roll only if uncertain residue spread makes a rushed containment decision risky.','Prepare caps and labels on the linked lines. Water work no longer risks contaminating LS08.','Keep the lines connected and isolated while you verify where to cap.',waterCrit]]
+// Each item follows the five stages in phases. An empty Check means ordinary observation.
+const routeCrit = 'Prepare both LS02 and LS06. With isolation and rated support, skip the rail turn Check.';
+const waterCrit = 'Plan containment and treatment. After treatment, LS05 can qualify as intact at yard inspection without another Pathology Check.';
+const systemCrit = 'Save the map, firmware and manual sequence. Skip further Computers Checks for plant configuration.';
+const findings = {
+  LS01: [
+    ['', 'The harness labels match the exposed sensor heads. The connectors are fragile.'],
+    ['Intellect + Computers', 'If diagnostic access is uncertain, you recover the available readings before disconnecting.'],
+    ['', 'The set can move without the heavy winch. Keep the leads clear of the load.'],
+    ['', 'The sensors are separate from the six plant modules. They can travel independently.'],
+    ['', 'Check for bent connectors and missing heads before presenting the set.']
   ],
-  [ // Early recovery
-    ['Support the set by the mount and move it clear of the harness. Keep the heads together.',
-     ['c','Only if diagnostic access is uncertain after safe isolation.','Recover the available sensor diagnostics before disconnecting.','Use the harness labels and inspect the connectors by hand.'],
-     'Inspect each head as it comes free. Flag any connector still under tension before movement.'],
-    [['z','Only for a risky passage past the exposed edge. Skip the edge risk if already sheathed.','Guide the set clear of the duct. The seized fan remains.','Stop on the tether. Clear or cover the edge before continuing.'],
-     ['m','Use the panel or remove the duct segment. Roll only if a damaged mount might bind.','Free the mounting without forcing it.','The mount jams. Support the set and use the other access.'],
-     'Check that the edge is covered and the crew has space to withdraw. Keep all fans together for appraisal.'],
-    [['z','Only if the supported scrubber could lodge in the narrow passage.','Guide the scrubber past the ductwork.','Secure it where it catches and change the angle.'],
-     ['m','Only if an attachment is damaged and still under load.','Release the supported mount and free the ducts.','The attachment binds. Take the load off it and reassess.'],
-     'Trace the duct run before release. Point out any connection that still links the scrubber to the plant.'],
-    ['Stage the rated support. Wait for verified isolation and a safe vent path before directing movement.',
-     ['m','Only if a damaged isolation fitting or mount prevents safe release.','Free the affected connection with the unit supported. Verify pressure separately.','Stop and have the isolation checked before another approach.'],
-     'Read the gauge with the yard operator. Keep the area clear until pressure and the vent path are verified.'],
-    ['Support the housing and leave access for the waste container. Keep the unit steady during draining.',
-     ['m','Only if the drain is damaged and normal draining is uncertain.','Drain into yard collection with the unit isolated.','Leave it isolated and choose another controlled drain method.'],
-     'Separate affected filters and reservoir from the cleanable housing. Use the prepared containment if available.'],
-    ['Confirm the rails, turn and rated support. Use the prepared path if available. Keep the exchanger supported.',
-     ['m','Only if a damaged mounting resists after coolant isolation.','Release the supported exchanger from that mount.','It stays attached. Stabilize and change the approach.'],
-     'Check where residual coolant could escape. Wait for verified isolation before anyone opens a connection.'],
-    ['Support the case before the last fastening comes out. Keep its identifiers with the unit.',
-     ['c','Only if service data remains at risk and access is uncertain. Skip work already covered by preparation.','Save matching service data before disconnecting power and network leads.','Preserve the identifiers and proceed by manual inspection.'],
-     'Compare the water and manifold entries with the physical labels while the diagram is available.'],
-    ['Support the manifold independently. Confirm the lines are slack before releasing the last mount.',
-     ['m','Only if a damaged coupling resists after isolation.','Release the coupling while keeping the other lines supported.','It binds. Secure the manifold and contain any actual leak.'],
-     'Match caps and labels to the isolated lines. If LS08 was prepared, the LS05 work cannot spread residue here.']
+  LS02: [
+    ['Speed + Zero-G', 'On a risky reach, you find a safe angle to cover the torn duct edge. The edge no longer threatens suits.', routeCrit],
+    ['Intellect + Mechanical Repair', 'If the mount binds, you spot where to relieve the strain and free it through the service panel.'],
+    ['Intellect + Mechanical Repair', 'If attempting repair, you free the seized fan for testing. The yard still verifies it.'],
+    ['', 'The seized fan affects this set alone. It cannot cost the crew the plant premium.'],
+    ['', 'Count the fans as one set. The set stays repairable unless the repair is verified.']
   ],
-  [ // Competition
-    ['The set needs no heavy slot. Move it under support while the winch is occupied if the platform is clear.',
-     'Check the protected connectors against their labels. If diagnostics failed, the labels still identify the set.',
-     'Look for actual damage to the heads before packing. Set them apart from wet equipment.'],
-    [['a','Only for a manageable push to shift a freed duct section with secure footing.','Clear access for the set without using the heavy winch.','Stop and support the section. Use the panel or a small winch.'],
-     ['m','Only if attempting an uncertain repair of the seized fan under pressure.','Free the fan for verification. The yard still has to confirm condition.','It stays seized. The set can still go forward as repairable.'],
-     'Check the cut edge before the next pass. If already sheathed, move on. A seized fan affects the appraisal of the set.'],
-    ['Use the small winch or two workers if the heavy gear is busy. Confirm the passage is clear.',
-     ['j','Only if testing an improvised fixture for the awkward scrubber mounts.','The unloaded test holds. Verify capacity before use.','It shifts before loading. Redesign or use rated yard gear.'],
-     'Check that the freed ducts can travel separately from the wet unit without disturbing containment.'],
-    [['z','Only if guiding the supported unit puts you at risk of losing position.','Hold position and guide the operator through the available clearance.','Withdraw on the tether. Stabilize and reposition.'],
-     ['c','Only for uncertain diagnostics on a verified safe circuit. If the problem is heavy alignment, use Industrial Equipment instead.','Recover the diagnostic record. Report exactly what the test showed.','The test remains unavailable. Inspect manually and mark function unverified.'],
-     'Call out residual pressure or oxygen enrichment risk before movement. Yard verification and a safe vent path settle it.'],
-    ['Check the path from drain to yard collection. Keep the supported housing clear of contained waste.',
-     'Check the drain and labels after isolation. Use the damaged-drain Check only if that problem is still unresolved.',
-     ['p','Only for unresolved biological risk under time pressure. Honor prior containment and treatment work.','Distinguish affected filters and reservoir from cleanable housing. Contain the affected parts.','Keep the unit isolated for controlled verification. Other work can continue.']],
-    [['z','Only for exposed maneuvering. Skip a turn already covered by critical preparation once isolated and supported.','Guide the exchanger along the rail through the service opening.','Recover by tether. Secure the unit before changing position.'],
-     ['i','Only if heavy alignment is still uncertain after support and isolation.','Align the exchanger with the verified opening.','Stop the lift and realign under support.'],
-     'Verify coolant isolation before the turn. If anyone sees pressure or escaping liquid, call a stop before movement.'],
-    ['The controller can wait secured while another crew uses the winch. Keep its records with it.',
-     'Compare any saved firmware and map with the module identifiers. A manual sequence remains possible without automatic control.',
-     'Read which lines serve the reservoir. Compare with the cap labels before the water team moves on.'],
-    ['Stage the manifold with the small winch or a second worker. Keep capped lines clear of the load.',
-     'Trace each isolated connection against the diagram. A resistant fitting uses the coupling Check only if still unresolved.',
-     ['p','Only if actual uncertain residue at a water connection demands a rapid assessment. Skip if protected by preparation.','Identify the affected connection and contain it separately.','Keep the suspect connection isolated until it can be checked.']]
+  LS03: [
+    ['', 'The ducts crowd the mounts. Two workers or a small winch can support the scrubber.'],
+    ['Intellect + Mechanical Repair', 'If an attachment binds, you identify which mount is taking the load and free it under support.'],
+    ['Intellect + Jury-Rigging', 'If improvising a fixture, the unloaded test shows it holds position. Confirm capacity before loading.'],
+    ['Speed + Zero-G', 'On a risky turn, you find the angle that clears the duct ends and guide the supported unit through.'],
+    ['', 'The identifier matches the plant. An earlier separate recovery can still count toward the set.']
   ],
-  [ // Assembly
-    ['Move the sensor set separately. It does not have to fit through with the plant.',
-     'The sensor identifiers fall outside LS03–LS08. No change to the controller sequence is required for this set.',
-     'Keep the protected heads with LS01. Their condition does not decide plant completeness.'],
-    ['Keep the set clear of the assembly route. The prepared edge stays safe.',
-     'The fan set is independent. A seized fan cannot disqualify the six plant modules.',
-     'Identify the duct edge if the assembly passes nearby. Use the protection already in place.'],
-    [['z','Only if moving the supported scrubber creates a new risk at the opening.','Guide the separated scrubber through with the duct ends clear.','Secure it and change position before continuing.'],
-     ['m','Only if a modular attachment binds during separation.','Separate the scrubber intact and retain its matching connections.','It stays attached. Secure it and assess a different route.'],
-     'Match the scrubber ducts to the environmental lines. Point out any connection that would pull as the plant folds.'],
-    ['Confirm rated support and clearance for the generator as a module or part of the folded load.',
-     ['i','Only if aligning the generator under heavy support remains uncertain.','Set the supported module in line with the chosen route.','Stop and realign. Separate the module if easier.'],
-     'Confirm the pressure check still applies to the chosen move. The casing and matching record cannot establish function.'],
-    ['Move the drained unit under support. Allow clearance for the capped reservoir or separate it intact.',
-     'Match the drain and controller identifiers to the manifold. A previously recovered LS05 can rejoin the verified set.',
-     'Check that the reservoir and filters stay contained during the fold. Preserve any verified treatment result.'],
-    [['z','Only for a new exposed maneuver. Honor the prepared route and critical turn.','Guide the supported exchanger through the opening.','Tether back and stabilize. Try a different angle or move modules separately.'],
-     ['i','Only for unresolved alignment of the combined load. Skip if the plan already handles it.','Align the supported assembly for the service opening.','Stop and realign or split the load into intact modules.'],
-     'Check that the fold leaves the isolated coolant connections clear. Warn if movement would strain a line.'],
-    ['Keep the case secure and compare module labels as each part passes. The controller can travel separately.',
-     ['c','Only for uncertain automatic reconfiguration. Skip for a verified manual plan or complete configuration package.','Use the service controls to put the plant in transport configuration.','Automatic mode is unavailable. Follow the manual sequence or separate the modules.'],
-     'Compare the service map with the capped water lines. Flag any connected line before the crew changes the plant’s shape.'],
-    ['Give the manifold independent support so no module hangs from its lines.',
-     ['j','Only if the crew proposes an improvised support for the manifold. Test it unloaded.','The fixture holds its position in the test. Confirm capacity before moving.','It shifts while unloaded. Redesign it or use the lifting frame.'],
-     'Check the cap labels against LS05. Isolate the water branch before folding. Reuse completed containment work.']
+  LS04: [
+    ['', 'The gauge shows residual pressure. The casing looks intact, but function is untested.'],
+    ['Intellect + Mechanical Repair', 'If a fitting resists, you locate the bind and free it under support. Have the yard verify isolation.'],
+    ['Intellect + Computers', 'On a safe circuit, you retrieve the diagnostic record. It shows only what was tested.'],
+    ['Intellect + Industrial Equipment', 'If clearance is tight, you find the angle that lets the supported generator clear the opening.'],
+    ['', 'Check what the tests actually verified. Without a functional result, report operation as unverified.']
   ],
-  [ // Closing
-    ['Secure the sensor set together on the platform. Check for loose heads.',
-     'Show the harness labels and available test results. Flag damaged connectors for yard inspection.',
-     'Look over the exposed contacts and report any actual damage. The yard decides condition.'],
-    ['Present the fans as a single set. Separate spares do not earn a second credit.',
-     ['m','Only for a last uncertain demonstration after repair. Skip a verified test.','Show the repaired fan working for yard inspection.','The repair remains unverified. Present the set as repairable.'],
-     'Distinguish the seized fan from the working ones. Clearing the duct leaves the fan’s condition unchanged.'],
-    ['Verify the scrubber is restrained and the ducts are clear of the platform edge.',
-     'Present the mountings and matching identifier. Count this module once even if it arrived early.',
-     'Check the duct ends for actual damage or residue before inspection. Report what you see.'],
-    ['Confirm the heavy unit is secured on the platform. Staging it at the exit alone earns no credit.',
-     ['c','Only for a still-uncertain functional demonstration on verified safe equipment.','Provide the actual test result to the yard.','Function stays unverified. Present the casing and records for appraisal.'],
-     'Separate evidence of safe isolation from evidence of operation. Report which checks the yard actually verified.'],
-    ['Secure the drained housing and keep collected waste separate for inspection.',
-     'Match the reclaimed housing to its plant identifier. Show the isolated connections to the inspector.',
-     ['p','Only if the yard still needs a rushed assessment of uncertain residue. Skip after critical prep and completed treatment.','Show which areas were treated for yard verification. Intact appraisal remains possible.','Keep it isolated pending verification. The yard may downgrade or reject unresolved contamination.']],
-    ['Confirm the exchanger is restrained before releasing the shared gear.',
-     ['i','Only for an awkward, unresolved final securing maneuver.','Stabilize the exchanger on the platform for inspection.','Stop and stabilize under support. An unsecured item is still pending.'],
-     'Report the verified coolant state. If containment is unresolved, keep the unit isolated for inspection.'],
-    ['Present the case and its identifiers together, even if delivered separately.',
-     ['c','Only for an uncertain demonstration of damaged controls. Never retest configuration already secured.','Show the working functions and preserved data.','Leave untested functions unverified and submit the available records.'],
-     'Compare water-line labels with the service map. This corroborates the set even if the computer remains unpowered.'],
-    ['Verify the manifold is secured without loading its capped lines.',
-     'Match the labeled connections to the other five modules. The yard confirms compatibility and condition.',
-     'Inspect the caps for actual leakage or residue and show the containment work. Keep any unresolved contamination isolated.']
+  LS05: [
+    ['Intellect + Pathology', 'If the extent is uncertain, you isolate the affected filters and reservoir. This stops the residue spreading.', waterCrit],
+    ['Intellect + Mechanical Repair', 'If the drain sticks, you find how to release it and drain into yard collection.'],
+    ['Intellect + Pathology', 'If contamination remains uncertain, you distinguish affected parts from the cleanable housing.'],
+    ['', 'Trace the capped lines back to LS08. The drained unit can travel separately.'],
+    ['', 'Show which parts were treated. The yard can accept the cleaned unit as intact after verification.']
+  ],
+  LS06: [
+    ['Speed + Zero-G', 'On a risky approach, you line up the service rails with the alternate opening. The blocked exit no longer matters.', routeCrit],
+    ['Intellect + Mechanical Repair', 'If the mount sticks after coolant isolation, you find the loaded attachment and free the supported exchanger.'],
+    ['Intellect + Industrial Equipment', 'If alignment remains uncertain, you find the angle for an intact move along the rails.'],
+    ['Speed + Zero-G', 'On a new exposed turn, you spot the clearance and guide the exchanger through without losing position.'],
+    ['', 'Check the restraints and coolant isolation before releasing the shared winch.']
+  ],
+  LS07: [
+    ['Intellect + Computers', 'If access is uncertain, preserve matching firmware and service data or map the manual folding sequence. Choose one.', systemCrit],
+    ['Intellect + Computers', 'If data is still at risk, you recover the matching service records before disconnecting.'],
+    ['', 'The diagram pairs the controller with LS03–LS08. The case can travel separately.'],
+    ['Intellect + Computers', 'If automatic mode is uncertain, you find the transport setting and fold the plant. A verified manual plan skips this roll.'],
+    ['', 'Match the controller ID to the saved records. Flag functions that remain untested.']
+  ],
+  LS08: [
+    ['Intellect + Pathology', 'If residue spread is uncertain, you identify which water connections to cap and label. This protects LS08 during LS05 work.', waterCrit],
+    ['Intellect + Mechanical Repair', 'If an isolated coupling binds, you find where it catches and free it without pulling on the other lines.'],
+    ['', 'Compare the caps with the water labels. Earlier containment protects this branch.'],
+    ['Intellect + Jury-Rigging', 'If improvising support, the unloaded test shows the manifold stays aligned without hanging from its lines.'],
+    ['', 'The labels link all six modules. Check the caps for leakage before yard inspection.']
   ]
-];
-const extraChecks = {
-  '0-6-1': manual,
-  '0-7-1': cards[0][6][1],
-  '2-3-1': ['i','If moving the heavy unit instead, roll only for unresolved alignment under rated support.','Bring the generator into line with the verified route.','Stop the lift and realign under support.']
 };
-function renderGuide(){
-  const stage = Number($('guideStage').value), item = Number($('guideItem').value);
-  const who = Number($('guidePC').value), cue = cues[stage];
-  const result = $('guideResult');
-  result.replaceChildren();
-  function line(parent,tag,content,style){
-    const node = document.createElement(tag);
-    if(style) node.className = style;
-    node.textContent = content;
-    parent.appendChild(node);
-    return node;
-  }
-  function outcome(box,label,body){
-    const row = line(box,'p','');
-    line(row,'b',label+' ');
-    row.append(body);
-  }
-  function showMove(box,entry){
-    if(typeof entry === 'string'){
-      line(box,'span','No roll','pcRoll free');
-      line(box,'p',entry);
-      return;
-    }
-    const [skill,trigger,success,miss,crit] = entry;
-    line(box,'span',checks[skill],'pcRoll');
-    line(box,'p',trigger);
-    outcome(box,'Success',success);
-    outcome(box,'Failure',miss);
-    if(crit) outcome(box,'Critical success',crit);
-  }
-  line(result,'h3',cue[0]);
-  line(result,'p',cue[1]);
-  line(result,'p',cue[2],stage===0?'notice':'muted');
-  line(result,'h3',items[item][0]+' — '+items[item][1]);
-  const grid = line(result,'div','','pcGrid');
-  crew.forEach((name,pc)=>{
-    if(who!==-1 && who!==pc) return;
-    const box = line(grid,'article','','pcCard');
-    line(box,'h4',name);
-    showMove(box,cards[stage][item][pc]);
-    const other = extraChecks[[stage,item,pc].join('-')];
-    if(other){
-      const alt = line(box,'details','');
-      line(alt,'summary',stage===0?(item===6?'Or map the manual route':'Or preserve LS07 data'):'Or align the heavy load');
-      showMove(alt,other);
-    }
-  });
-}
-function mountGuide(){
-  const stage = $('guideStage'), item = $('guideItem'), who = $('guidePC');
-  phases.forEach(([name],i)=>stage.add(new Option((i+1)+'. '+name,String(i))));
-  items.forEach(([id,name],i)=>item.add(new Option(id+' — '+name,String(i))));
-  who.add(new Option('All three PCs','-1'));
-  crew.forEach((name,i)=>who.add(new Option(name,String(i))));
-  [stage,item,who].forEach(el=>el.addEventListener('change',renderGuide));
-  document.querySelectorAll('.guideLink').forEach(button=>button.addEventListener('click',()=>{
-    if(button.dataset.itemIndex!==undefined) item.value=button.dataset.itemIndex;
-    if(button.dataset.stageIndex!==undefined) stage.value=button.dataset.stageIndex;
-    renderGuide();
-    $('guideTitle').focus({preventScroll:true});
-    $('fieldGuide').scrollIntoView({block:'start'});
-  }));
-  renderGuide();
+function renderItem([id,name,,condition,difficulty],i){
+  const rows = findings[id].map(([roll,result,critical],stage) => `
+    <li class="stageLine">
+      <b>${stage+1}. ${phases[stage][0]}</b>
+      <span class="${roll?'roll':'free'}">${roll||'No roll'}</span>
+      <span class="finding">${result}${critical?'<small><strong>Critical success</strong> '+critical+'</small>':''}</span>
+    </li>`).join('');
+  return `<article class="salvage" aria-labelledby="title-${id}">
+    <header><h3 id="title-${id}">${id} — ${name}</h3><small>${difficulty} · ${condition}</small></header>
+    <div class="itemFields">
+      <label>Intact cr<input aria-label="${id} intact appraisal" data-i="${i}" data-field="value" type="number" min="0" step="1"></label>
+      <label>Accepted condition<select aria-label="${id} accepted condition" data-i="${i}" data-field="condition">${conditions.map(([v,label])=>'<option value="'+v+'">'+label+'</option>').join('')}</select></label>
+      <label>PC share %<input aria-label="${id} PC credited share" type="number" min="0" max="100" step=".1" data-i="${i}" data-field="share"></label>
+      <div>Accepted cr<strong id="accepted${i}"></strong></div>
+      <label class="purchase"><input aria-label="Request purchase ${id}" type="checkbox" data-i="${i}" data-field="buy"> Buy?</label>
+    </div>
+    <ol class="stageList" aria-label="${id} rolls and findings">${rows}</ol>
+  </article>`;
 }
 function mount(){
-$('items').innerHTML=items.map((x,i)=>'<tr><td><strong>'+x[0]+' · '+x[1]+'</strong><br><small>'+x[3]+' · '+x[4]+'</small><br><button type="button" class="guideLink" data-item-index="'+i+'" aria-label="Rolls and findings for '+x[0]+'">Rolls &amp; findings</button></td><td><input aria-label="'+x[0]+' intact appraisal" data-i="'+i+'" data-field="value" type="number" min="0" step="1"></td><td><select aria-label="'+x[0]+' accepted condition" data-i="'+i+'" data-field="condition">'+conditions.map(c=>'<option value="'+c[0]+'">'+c[1]+'</option>').join('')+'</select></td><td><input aria-label="'+x[0]+' PC credited share" type="number" min="0" max="100" step=".1" data-i="'+i+'" data-field="share"></td><td class="num" id="accepted'+i+'"></td><td><input aria-label="Request purchase '+x[0]+'" type="checkbox" data-i="'+i+'" data-field="buy"></td></tr>').join('');
-$('phases').innerHTML=phases.map((p,i)=>'<div class="phase"><label><input type="checkbox" data-phase="'+i+'" data-phase-field="done"> '+(i+1)+'. '+p[0]+'</label><button type="button" class="guideLink" data-stage-index="'+i+'" aria-label="Rolls and findings for stage '+(i+1)+'">Stage '+(i+1)+' rolls</button><details><summary>Warden guidance</summary><p>'+p[1]+'</p></details><textarea aria-label="'+p[0]+' notes" data-phase="'+i+'" data-phase-field="note" placeholder="Actions, hazards, discoveries and rival progress"></textarea></div>').join('');
+$('items').innerHTML=items.map(renderItem).join('');
+$('phases').innerHTML=phases.map((p,i)=>'<div class="phase"><label><input type="checkbox" data-phase="'+i+'" data-phase-field="done"> '+(i+1)+'. '+p[0]+'</label><details><summary>Warden guidance</summary><p>'+p[1]+'</p></details><textarea aria-label="'+p[0]+' notes" data-phase="'+i+'" data-phase-field="note" placeholder="Actions, hazards, discoveries and rival progress"></textarea></div>').join('');
 document.querySelectorAll('[data-i]').forEach(el=>el.addEventListener('change',()=>{const r=state.rows[Number(el.dataset.i)],f=el.dataset.field;r[f]=f==='buy'?el.checked:f==='condition'?el.value:clamp(el.value,0,f==='share'?100:1e12,r[f]);if(r.condition==='0')r.buy=false;update();sync();save();}));
 document.querySelectorAll('[data-phase]').forEach(el=>el.addEventListener('input',()=>{state.phases[Number(el.dataset.phase)][el.dataset.phaseField]=el.type==='checkbox'?el.checked:el.value;save();}));
 for(const id of [...percent,...amounts])$(id).addEventListener('change',()=>{state[id]=clamp($(id).value,0,percent.includes(id)?100:1e12,state[id]);update();sync();save();});
@@ -304,5 +159,5 @@ function update(){let c=calculate(state);if(!c.eligible&&state.bonus){state.bonu
 function summary(){const c=calculate(state);return ["THE SHIPBREAKERS' CUP — DRAFT ONLY","No transaction or ownership authorized.",...items.map((x,i)=>x[0]+' '+x[1]+': '+money(c.accepted[i])+' accepted; '+state.rows[i].share+'% PC share'+(state.rows[i].buy?' — purchase requested':'')),'Assembly premium: '+money(c.premium),'Gross accepted: '+money(c.gross),'PC credited: '+money(c.pcValue),'Other crew credited share: '+money(c.other),...ranks(c).map(t=>t.n+': '+point(t.v)+' points'),'Commission: '+money(c.commission),'Prize: '+money(c.prize),'Purchases: '+money(c.purchase),'Net settlement: '+money(c.net),...phases.map((p,i)=>(state.phases[i].done?'DONE':'OPEN')+' — '+p[0]+'\n'+state.phases[i].note)].join('\n');}
 function unlocked(){try{return Boolean(localStorage.getItem('mothership_hub_warden_session_v1'))&&Number(localStorage.getItem('mothership_hub_warden_session_expiry_v1'))>Date.now();}catch(_){return false;}}
 function showAccess(){const ok=unlocked();$('locked').hidden=ok;$('app').hidden=!ok;return ok;}
-if(showAccess()){state=load();mount();update();sync();mountGuide();}window.addEventListener('storage',e=>{if(e.key==='mothership_hub_warden_session_v1'||e.key==='mothership_hub_warden_session_expiry_v1')location.reload();});setInterval(()=>{if(!unlocked())showAccess();},5000);
+if(showAccess()){state=load();mount();update();sync();}window.addEventListener('storage',e=>{if(e.key==='mothership_hub_warden_session_v1'||e.key==='mothership_hub_warden_session_expiry_v1')location.reload();});setInterval(()=>{if(!unlocked())showAccess();},5000);
 </script></body></html>
