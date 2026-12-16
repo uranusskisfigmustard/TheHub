@@ -1,21 +1,94 @@
 {
   "schemaVersion": 1,
-  "asOf": "2237-347",
+  "asOf": "2237-350",
   "publicationMode": "warden-curated",
   "posts": [
     {
-      "id": "hub-disc-20261209-thunder",
+      "id": "hub-arc-20261126-meeting",
       "visibility": "PUBLIC",
-      "date": "2237-347",
+      "date": "2237-350",
       "category": "discussion",
-      "typeLabel": "COMMUNITY / CHAT",
-      "title": "Does anybody else miss thunderstorms?",
-      "source": "nightwalk",
-      "summary": "Does anybody else miss thunderstorms?",
+      "typeLabel": "COMMUNITY / DISCUSSION",
+      "title": "Who speaks for a group of people who don't agree?",
+      "source": "hall_shift",
+      "summary": "Residents debate representation and shared decisions.",
       "body": [
-        "Rain's one thing. I miss hearing thunder from indoors, knowing I don't have to do anything about it."
+        "If a group is trying to arrange something together, like transport or shared facilities, does it make sense for one person to negotiate for everybody?",
+        "It seems useful until they agree to something one of the other people can't actually accept."
       ],
-      "comments": []
+      "comments": [
+        {
+          "by": "floorledger",
+          "date": "2237-350",
+          "text": "They can negotiate an offer without being authorized to accept it. Make that distinction clear."
+        },
+        {
+          "by": "same_hall",
+          "date": "2237-350",
+          "text": "And ask the people who aren't at the meeting. They might have a perfectly good reason for not being there."
+        }
+      ]
+    },
+    {
+      "id": "hub-disc-20261209-mine",
+      "visibility": "PUBLIC",
+      "date": "2237-349",
+      "category": "discussion",
+      "typeLabel": "WORK / DISCUSSION",
+      "title": "Would you buy a stake in a mine?",
+      "source": "quayrunner",
+      "summary": "Would you buy a stake in a mine?",
+      "body": [
+        "Suppose somebody offered you a small share in a mining operation instead of paying you for your work. How would you even begin to figure out whether that's a good deal?"
+      ],
+      "comments": [
+        {
+          "by": "oldhands42",
+          "date": "2237-349",
+          "text": "I'd want to see what it costs them to get the ore somewhere it can be sold."
+        },
+        {
+          "by": "dockrat",
+          "date": "2237-350",
+          "text": "Cash first. Shares with what's left, if there's anything left."
+        }
+      ]
+    },
+    {
+      "id": "hub-arc-20261126-old-service",
+      "visibility": "PUBLIC",
+      "date": "2237-348",
+      "category": "discussion",
+      "typeLabel": "WORK / DISCUSSION",
+      "title": "When a machine is cheaper to keep than replace",
+      "source": "patchwork",
+      "summary": "Residents discuss reliance on aging equipment.",
+      "body": [
+        "If a workshop has something old that still works, but replacement parts are hard to find, how long should they keep using it?",
+        "I can see the argument for replacing it early. I can also see why somebody who needs it every day wouldn't want to risk losing it."
+      ],
+      "comments": [
+        {
+          "by": "oldhands42",
+          "date": "2237-348",
+          "text": "Depends how it fails and how you know it's getting close to failure."
+        },
+        {
+          "by": "measuretwice",
+          "date": "2237-348",
+          "text": "Also whether a replacement can actually do the same work. New doesn't automatically mean compatible."
+        },
+        {
+          "by": "floorledger",
+          "date": "2237-349",
+          "text": "Who uses it and what does downtime cost them? That should be part of the decision."
+        },
+        {
+          "by": "patchwork",
+          "date": "2237-350",
+          "text": "Yes. 'Just replace it' sounds very different when the thing you need won't be available for a week."
+        }
+      ]
     },
     {
       "id": "hub-arc-20261126-clocks",
@@ -45,31 +118,46 @@
           "by": "oldhands42",
           "date": "2237-347",
           "text": "And check whether one measures the event and the other measures when somebody received the report."
+        },
+        {
+          "by": "coldcoffee77",
+          "date": "2237-348",
+          "text": "the answer is whichever clock says my shift is over"
+        },
+        {
+          "by": "measuretwice",
+          "date": "2237-349",
+          "text": "That's actually a good distinction between a record being wrong and two records measuring different things."
+        },
+        {
+          "by": "papertrail",
+          "date": "2237-350",
+          "text": "If you can't resolve it, label the uncertainty. Better than making the times match by guessing."
         }
       ]
     },
     {
-      "id": "hub-disc-20261209-jobs",
+      "id": "hub-disc-20261209-thunder",
       "visibility": "PUBLIC",
-      "date": "2237-345",
+      "date": "2237-347",
       "category": "discussion",
-      "typeLabel": "WORK / CHAT",
-      "title": "What's the worst job you've ever taken?",
-      "source": "dockrat",
-      "summary": "What's the worst job you've ever taken?",
+      "typeLabel": "COMMUNITY / CHAT",
+      "title": "Does anybody else miss thunderstorms?",
+      "source": "nightwalk",
+      "summary": "Does anybody else miss thunderstorms?",
       "body": [
-        "Not asking for employer names. Just the job you would never agree to do again."
+        "Rain's one thing. I miss hearing thunder from indoors, knowing I don't have to do anything about it."
       ],
       "comments": [
         {
-          "by": "patchwork",
-          "date": "2237-345",
-          "text": "anything where they say 'should only take an hour'"
+          "by": "coldhands",
+          "date": "2237-348",
+          "text": "Not the power outages though."
         },
         {
-          "by": "redlamp",
-          "date": "2237-347",
-          "text": "Cleaning someone else's cleaning equipment. Somehow worse than the original job."
+          "by": "canteenqueue",
+          "date": "2237-349",
+          "text": "I miss the smell afterwards more."
         }
       ]
     },
@@ -111,6 +199,36 @@
           "by": "bootsonthedeck",
           "date": "2237-347",
           "text": "and who's responsible for gear and food. a 'free' ticket could get expensive fast"
+        },
+        {
+          "by": "canteenqueue",
+          "date": "2237-348",
+          "text": "if they say 'help out wherever needed' i want a very long conversation before i get on"
+        }
+      ]
+    },
+    {
+      "id": "hub-disc-20261209-jobs",
+      "visibility": "PUBLIC",
+      "date": "2237-345",
+      "category": "discussion",
+      "typeLabel": "WORK / CHAT",
+      "title": "What's the worst job you've ever taken?",
+      "source": "dockrat",
+      "summary": "What's the worst job you've ever taken?",
+      "body": [
+        "Not asking for employer names. Just the job you would never agree to do again."
+      ],
+      "comments": [
+        {
+          "by": "patchwork",
+          "date": "2237-345",
+          "text": "anything where they say 'should only take an hour'"
+        },
+        {
+          "by": "redlamp",
+          "date": "2237-347",
+          "text": "Cleaning someone else's cleaning equipment. Somehow worse than the original job."
         }
       ]
     },
