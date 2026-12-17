@@ -1,8 +1,90 @@
 {
   "schemaVersion": 1,
-  "asOf": "2237-350",
+  "asOf": "2237-351",
   "publicationMode": "warden-curated",
   "posts": [
+    {
+      "id": "hub-ghost-20261217-sighting",
+      "visibility": "PUBLIC",
+      "date": "2237-351",
+      "category": "discussion",
+      "typeLabel": "FREIGHT / DISCUSSION",
+      "title": "Anyone else seen the ship off Kestrel?",
+      "source": "tenderwatch",
+      "summary": "A freight worker asks about an unidentified ship.",
+      "body": [
+        "Pilot I work with swears there was a ship out past the approach lights. Looked like an older freighter, no lights he could make out. By the time he called the other watch over it was gone.",
+        "Has anyone else heard about this? He's not normally one for ghost stories."
+      ],
+      "comments": [
+        {
+          "by": "dockrat",
+          "date": "2237-351",
+          "text": "could've been a tug with its lights off. did he get a picture?"
+        },
+        {
+          "by": "packetreader",
+          "date": "2237-351",
+          "text": "If there is a recording, keep the original. Not a cropped still somebody sent around."
+        },
+        {
+          "by": "tenderwatch",
+          "date": "2237-351",
+          "text": "no picture that i've seen. just asking if anyone else heard it."
+        }
+      ]
+    },
+    {
+      "id": "hub-ghost-20261217-old-story",
+      "visibility": "PUBLIC",
+      "date": "2237-351",
+      "category": "discussion",
+      "typeLabel": "LOCAL / CHAT",
+      "title": "That old ghost ship story again",
+      "source": "longwatchrelay",
+      "summary": "Residents trade stories about an unidentified vessel.",
+      "body": [
+        "All this talk about a ship off Kestrel reminded me of an old deckhand who used to tell a story about a freighter nobody could put a name to. Said two crews argued about where they'd seen it.",
+        "Probably the same story getting passed around. Anybody remember what people used to call it?"
+      ],
+      "comments": [
+        {
+          "by": "oldhands42",
+          "date": "2237-351",
+          "text": "Every port I've worked at has a story about a ship that isn't there when you look twice."
+        },
+        {
+          "by": "coldcoffee77",
+          "date": "2237-351",
+          "text": "great now i'm going to spend the whole night shift looking out the window"
+        },
+        {
+          "by": "measuretwice",
+          "date": "2237-351",
+          "text": "Two people telling the same story doesn't mean they saw the same ship."
+        }
+      ]
+    },
+    {
+      "id": "hub-disc-20261209-rations",
+      "visibility": "PUBLIC",
+      "date": "2237-351",
+      "category": "discussion",
+      "typeLabel": "COMMUNITY / CHAT",
+      "title": "Best meal from basic rations?",
+      "source": "canteenqueue",
+      "summary": "Best meal from basic rations?",
+      "body": [
+        "Tell me what you do with yours when you're sick of the usual taste. Bonus points if it doesn't need another appliance."
+      ],
+      "comments": [
+        {
+          "by": "fieldjar",
+          "date": "2237-351",
+          "text": "Toasting the dry stuff makes it less depressing."
+        }
+      ]
+    },
     {
       "id": "hub-arc-20261126-meeting",
       "visibility": "PUBLIC",
@@ -26,31 +108,11 @@
           "by": "same_hall",
           "date": "2237-350",
           "text": "And ask the people who aren't at the meeting. They might have a perfectly good reason for not being there."
-        }
-      ]
-    },
-    {
-      "id": "hub-disc-20261209-mine",
-      "visibility": "PUBLIC",
-      "date": "2237-349",
-      "category": "discussion",
-      "typeLabel": "WORK / DISCUSSION",
-      "title": "Would you buy a stake in a mine?",
-      "source": "quayrunner",
-      "summary": "Would you buy a stake in a mine?",
-      "body": [
-        "Suppose somebody offered you a small share in a mining operation instead of paying you for your work. How would you even begin to figure out whether that's a good deal?"
-      ],
-      "comments": [
-        {
-          "by": "oldhands42",
-          "date": "2237-349",
-          "text": "I'd want to see what it costs them to get the ore somewhere it can be sold."
         },
         {
           "by": "dockrat",
-          "date": "2237-350",
-          "text": "Cash first. Shares with what's left, if there's anything left."
+          "date": "2237-351",
+          "text": "If you need everybody in the room for every decision you'll never finish anything."
         }
       ]
     },
@@ -87,6 +149,66 @@
           "by": "patchwork",
           "date": "2237-350",
           "text": "Yes. 'Just replace it' sounds very different when the thing you need won't be available for a week."
+        },
+        {
+          "by": "shiftline",
+          "date": "2237-351",
+          "text": "If somebody wants a trial replacement, ask what happens if it doesn't work. Don't throw away the original on day one."
+        }
+      ]
+    },
+    {
+      "id": "hub-disc-20261209-thunder",
+      "visibility": "PUBLIC",
+      "date": "2237-347",
+      "category": "discussion",
+      "typeLabel": "COMMUNITY / CHAT",
+      "title": "Does anybody else miss thunderstorms?",
+      "source": "nightwalk",
+      "summary": "Does anybody else miss thunderstorms?",
+      "body": [
+        "Rain's one thing. I miss hearing thunder from indoors, knowing I don't have to do anything about it."
+      ],
+      "comments": [
+        {
+          "by": "coldhands",
+          "date": "2237-348",
+          "text": "Not the power outages though."
+        },
+        {
+          "by": "canteenqueue",
+          "date": "2237-349",
+          "text": "I miss the smell afterwards more."
+        },
+        {
+          "by": "nightwalk",
+          "date": "2237-351",
+          "text": "yes! hard to explain that smell to someone who's never been outside in rain."
+        }
+      ]
+    },
+    {
+      "id": "hub-disc-20261209-mine",
+      "visibility": "PUBLIC",
+      "date": "2237-349",
+      "category": "discussion",
+      "typeLabel": "WORK / DISCUSSION",
+      "title": "Would you buy a stake in a mine?",
+      "source": "quayrunner",
+      "summary": "Would you buy a stake in a mine?",
+      "body": [
+        "Suppose somebody offered you a small share in a mining operation instead of paying you for your work. How would you even begin to figure out whether that's a good deal?"
+      ],
+      "comments": [
+        {
+          "by": "oldhands42",
+          "date": "2237-349",
+          "text": "I'd want to see what it costs them to get the ore somewhere it can be sold."
+        },
+        {
+          "by": "dockrat",
+          "date": "2237-350",
+          "text": "Cash first. Shares with what's left, if there's anything left."
         }
       ]
     },
@@ -133,31 +255,6 @@
           "by": "papertrail",
           "date": "2237-350",
           "text": "If you can't resolve it, label the uncertainty. Better than making the times match by guessing."
-        }
-      ]
-    },
-    {
-      "id": "hub-disc-20261209-thunder",
-      "visibility": "PUBLIC",
-      "date": "2237-347",
-      "category": "discussion",
-      "typeLabel": "COMMUNITY / CHAT",
-      "title": "Does anybody else miss thunderstorms?",
-      "source": "nightwalk",
-      "summary": "Does anybody else miss thunderstorms?",
-      "body": [
-        "Rain's one thing. I miss hearing thunder from indoors, knowing I don't have to do anything about it."
-      ],
-      "comments": [
-        {
-          "by": "coldhands",
-          "date": "2237-348",
-          "text": "Not the power outages though."
-        },
-        {
-          "by": "canteenqueue",
-          "date": "2237-349",
-          "text": "I miss the smell afterwards more."
         }
       ]
     },
