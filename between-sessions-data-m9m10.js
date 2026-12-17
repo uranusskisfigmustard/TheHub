@@ -24,6 +24,15 @@ window.BETWEEN_SESSION_PERIODS["m9-m10-2237-340"] = {
             "Shortly after returning to the Hub, you get a message from Pella asking if the two of you can get together. When you see her, she wastes little time bringing up what happened. “Prue, what happened? We'd talked about how delicate the situation was and how important it was that these women trusted you. The next thing I hear is that you've stabbed one of them with a fork and you're asking me not to let her leave the clinic.”",
             "She takes a moment before continuing. “I know you've been struggling with some of the things you've encountered, but I need to understand what was going through your head. What made you think that was something you needed to do?”"
           ]
+        },
+        {
+          "title": "Growing Concerns",
+          "paragraphs": [
+            "The next time you and Pella get together, she brings up what happened with Lina.",
+            "“Prue, I've been meaning to talk to you about something. I'm getting a little concerned about you. Two days ago you stabbed a woman with a fork and asked me not to let her leave the clinic. Then things got to the point where I felt I needed to ask you to leave the room.”",
+            "“I know you mean well. I've seen you go considerably out of your way to help people, but some of the things you've been doing lately concern me. Is this something you've noticed yourself?”",
+            "Pella admits that she's been struggling with how to bring this up with you. She doesn't want you to think that every time the two of you get together she's evaluating you as a doctor. “I care about you. If something's going on, I'd like to know. And if there's something I can do to help, I'd like to do that.”"
+          ]
         }
       ]
     },
