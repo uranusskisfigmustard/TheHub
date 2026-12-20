@@ -13,7 +13,9 @@ public spreadsheet, backend deployment or player permission is needed.
 - **Pharmaceutical Rules** owns the eight shared player-facing rules.
   The catalog's repeated Mechanics / Campaign Note fields link to those rules.
   Item-specific benefits, downsides, prices and purchase limits stay in the
-  existing catalog. The generated clinic fallback reads Hard Reset's price,
+  existing catalog. The same seven approved CANON listings may share the MEDICAL
+  source category or the historical PHARMACEUTICALS category. Other medical
+  items stay outside this export. The generated clinic fallback reads Hard Reset's price,
   provider and player mechanics from that catalog; it stays appointment-only.
 - Outputs: `data/shared-equipment.json` and `pharmaceuticals.js`.
   `purchases.js` already uses the latter for the visible rules and clinic listing.
@@ -25,7 +27,7 @@ tab bounds. Read these ranges with `get_spreadsheet_range`, rendering
 `UNFORMATTED_VALUE`, and save the returned structured JSON **outside this public
 repository**:
 
-1. `M5 Shared Inventory`, A1:L through its last used row (currently row 37).
+1. `M5 Shared Inventory`, A1:L through its last used row (check the current bounds).
 2. `Pharmaceutical Rules`, A1:C9.
 3. `Hub Purchase Catalog`, A1:N through its current catalog bounds.
 
@@ -41,6 +43,7 @@ python3 tools/build-player-equipment.py \
   --rules /private/rules.json \
   --catalog /private/catalog.json \
   --as-of YYYY-MM-DD --output-dir .
+python3 tools/player_assets.py --write
 python3 -m unittest discover -s tools -p test_player_equipment.py
 node --check pharmaceuticals.js
 ```

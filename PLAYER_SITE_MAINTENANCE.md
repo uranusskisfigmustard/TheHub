@@ -1,5 +1,7 @@
 # Player console page checklist
 
+See [player export sources, synchronization and recovery](PLAYER_DATA_SYNC.md).
+
 For console ownership, tests and recovery see [Warden maintenance](WARDEN_ARCHITECTURE.md).
 
 All player-facing pages in TheHub must expose the unobtrusive bottom-right
@@ -17,7 +19,7 @@ When adding a player page:
    <div id="playerShell"></div>.
 4. Load player-shell.css, player-routes.js, and player-shell.js;
    player-routes.js must load before player-shell.js.
-5. Update script/style cache versions as appropriate, and check mobile layout.
+5. Run `python3 tools/player_assets.py --write` and check mobile layout.
 6. Run: python3 tools/check-player-pages.py
 
 GitHub Actions runs this check on changes to player pages or shared navigation
@@ -85,7 +87,7 @@ in weapon value, and spare ammunition has separate entries. Preserve zero-count
 expended entries in the data for recordkeeping; the page always hides them. Never publish private spreadsheet
 URLs, Warden notes or price-development conversations.
 
-After changing the data, update its `updated` date and asset cache version.
+Use the [equipment exporter](PLAYER_EQUIPMENT_EXPORTS.md) for the approved data and real export date. Refresh script cache keys when generated scripts change.
 Run `python3 tools/check-player-pages.py` and `node --check equipment.js`.
 
 ## Pharmaceuticals
