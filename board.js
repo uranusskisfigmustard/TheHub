@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const BUILD = '20261220-gsc2';
+  const BUILD = '20261220-gsc3';
   const API = 'https://script.google.com/macros/s/AKfycbzeW8vTooOCNEBia3_EMQ10r7BcbakXIwCD4ZaEOUEBOdCXl09tRHj76oxcUcsOKQK0/exec';
   const POST_SOURCE = 'mothership-contract-service-post';
   const JOBS_CACHE = 'mothership_hub_jobs_v5';
@@ -971,7 +971,7 @@ COMPENSATION
         </div>`;
       document.body.appendChild(modal);
       modal.addEventListener('change', event => {
-        if (event.target.matches('[data-accept-character]')) {
+        if (event.target.matches('[data-accept-character]') && state.acceptance && !state.acceptance.completed) {
           modal.querySelector('[data-crew-declined]').checked = false;
           updateGscSelection(modal, event.target);
           updateCrewInvitation(modal);
@@ -1047,7 +1047,10 @@ COMPENSATION
         if (el.matches('[data-accept-close], [data-accept-cancel]')) el.disabled = busy;
         else if (!el.closest('.hidden')) el.disabled = busy;
       });
-      if (!busy && state.acceptance) updateGscSelection(modal);
+      if (!busy && state.acceptance) {
+        updateGscSelection(modal);
+        if (state.acceptance.completed) modal.querySelectorAll('input, select, [data-accept-validate], [data-contractor-submit], [data-authorization-request]').forEach(el => { el.disabled = true; });
+      }
     }
 
     function showAcceptanceAction(kind, message) {
@@ -1106,7 +1109,7 @@ COMPENSATION
 
     async function validateAcceptance(contractorConfirmed, contractorRecord) {
       const modal = ensureAcceptanceModal();
-      if (!state.acceptance || modal.dataset.busy === '1') return;
+      if (!state.acceptance || state.acceptance.completed || modal.dataset.busy === '1') return;
       const participants = acceptanceParticipants(modal);
       if (!participants.length) {
         acceptanceResult('Select at least one participating character.', 'bad');
@@ -1241,6 +1244,7 @@ COMPENSATION
         if (!response || response.ok === false || response.accepted !== true) {
           throw new Error(response?.message || response?.error || 'Contract acceptance failed.');
         }
+        state.acceptance.completed = true;
         acceptanceResult(response.message || 'CONTRACT ACCEPTED', 'ok');
         modal.querySelector('[data-contractor-action]').classList.add('hidden');
         modal.querySelector('[data-authorization-action]').classList.add('hidden');
