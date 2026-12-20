@@ -25,6 +25,20 @@ window.BETWEEN_SESSION_PERIODS["m10-m11-2237-353"] = {
           ]
         }
       ]
+    },
+    "cassidy": {
+      "name": "Cassidy Wright",
+      "scenes": [
+        {
+          "title": "Checking In",
+          "paragraphs": [
+            "You stop by the lab to see how the organism has been doing since your last visit. The researchers have been spending much of their time observing its behavior and documenting some of the changes you noted during your previous experiments.",
+            "There haven't been any particularly significant developments. The eye-like structure is still present, and the researchers have been recording its movements throughout the day. They haven't observed anything that would suggest it's developed a means of hearing.",
+            "One of the researchers brings up the experiment you conducted with the maze. “I'd be interested in seeing how it responds to a different maze. I'm still trying to wrap my head around how that smaller portion knew where it was going.”",
+            "The researchers ask if there are any particular experiments you'd like them to conduct or observations you'd like them to make while you're away. They're also happy to leave some of the testing until you're available to participate."
+          ]
+        }
+      ]
     }
   }
 };
