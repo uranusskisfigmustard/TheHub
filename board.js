@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const BUILD = '20261027-answer-only-board2';
+  const BUILD = '20261220-gsc1';
   const API = 'https://script.google.com/macros/s/AKfycbzeW8vTooOCNEBia3_EMQ10r7BcbakXIwCD4ZaEOUEBOdCXl09tRHj76oxcUcsOKQK0/exec';
   const POST_SOURCE = 'mothership-contract-service-post';
   const JOBS_CACHE = 'mothership_hub_jobs_v5';
@@ -761,6 +761,7 @@ COMPENSATION
           ${details ? `<details class="board-details"><summary>View Details</summary><div>${esc(details)}</div></details>` : ''}
           ${betweenSessionBlock(job)}
           ${action}
+          ${jobId && state.liveReady && !isPersonalRequest(job) ? `<a class="board-action" style="display:block;text-align:center;text-decoration:none" href="gsc-contracts.html?job=${encodeURIComponent(jobId)}">GSC CONTRACTING (WARDEN)</a>` : ''}
         </article>`;
       }).join('');
     }
