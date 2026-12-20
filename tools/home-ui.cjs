@@ -156,8 +156,10 @@ module.exports = async function exerciseHome(browser, width) {
   assert.match(await first.textContent('#headlines'), /Visible post/);
   assert.equal(await first.textContent('#commitments'), 'Fixture work');
   await fit(first);
-  assert.ok((await first.locator('#otherScenes button').count()) === 3);
-  await first.click('#otherScenes button:first-child');
+  const ordered = ['Prudence Greymore', 'John Sobieski', 'Cassidy Wright'];
+  assert.deepEqual(await first.locator('#viewer option:not([value=""])').allTextContents(), ordered);
+  assert.deepEqual(await first.locator('#otherScenes button').allTextContents(), ordered);
+  await first.getByRole('button', { name: 'John Sobieski', exact: true }).click();
   assert.equal(await local(first, pref), 'john');
   assert.deepEqual(await first.evaluate(() => Object.keys(localStorage)), [pref]);
   const saved = await first.context().storageState();
@@ -171,8 +173,19 @@ module.exports = async function exerciseHome(browser, width) {
     await page.click('#statement');
     assert.match(await page.textContent('#reading'), /JOHN SOBIESKI/);
     await page.keyboard.press('Escape');
+    const art = { prue: 'life-support.svg', john: 'sidearm.svg', cassidy: 'microscope.svg' };
+    async function checkDrawing(id) {
+      const image = page.locator('.drawing:visible');
+      assert.equal(await image.count(), 1);
+      assert.equal((await image.getAttribute('src')).split('?')[0], art[id]);
+      await image.evaluate((el) => el.decode());
+      if (id === 'john')
+        assert.equal(await image.evaluate((el) => getComputedStyle(el).objectFit), 'contain');
+    }
+    await checkDrawing('john');
     for (const [id] of people) {
       await page.selectOption('#viewer', id);
+      await checkDrawing(id);
       assert.equal(await page.textContent('#feature'), 'Scene for ' + id);
       await page.click('#openStory');
       assert.equal(await page.textContent('#reading'), 'Private fixture for ' + id);
@@ -261,7 +274,7 @@ module.exports = async function exerciseHome(browser, width) {
     assert.deepEqual(errors, []);
     assert.deepEqual(denied, []);
     console.log(
-      'PASS: restored Home in fresh context, PC scenes, clock and account gates, cross-tab GSC isolation, independent GSC and John purchase previews, cancellation and no submissions',
+      'PASS: surname order, character artwork, restored Home in fresh context, PC scenes, clock and account gates, cross-tab GSC isolation, independent GSC and John purchase previews, cancellation and no submissions',
       width,
     );
   } finally {

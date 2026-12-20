@@ -60,7 +60,7 @@ class ReleaseTests(unittest.TestCase):
         self.assertTrue(set(r.contact_assets(r.ROOT)) <= set(graph))
         self.assertIn("hub-data.js",graph)
         self.assertTrue({"index.html","board.html","home.css","home.js","life-support.svg",
-                         "microscope.svg","news-feed.js"} <= set(graph))
+                         "microscope.svg","sidearm.svg","news-feed.js"} <= set(graph))
         r.validate_snapshots()
 
 if __name__=="__main__":unittest.main()

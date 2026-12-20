@@ -5,7 +5,12 @@
   const key = 'thehub.home.character.v1';
   const $ = (id) => document.getElementById(id);
   const viewer = $('viewer');
-  const names = { john: 'John Sobieski', prue: 'Prudence Greymore', cassidy: 'Cassidy Wright' };
+  // Both pickers follow the surname order in the Home dropdown.
+  const names = Object.fromEntries(
+    Array.from(viewer.options)
+      .filter((option) => option.value)
+      .map((option) => [option.value, option.textContent]),
+  );
   const valid = (id) => Object.hasOwn(names, id);
   const text = (tag, value) => {
     const el = document.createElement(tag);
@@ -66,9 +71,9 @@
             .reverse()
         : [];
     const story = scenes[0];
-    const lab = story?.title === 'Checking In';
-    $('engine').hidden = lab;
-    $('lab').hidden = !lab;
+    for (const image of document.querySelectorAll('.drawing[data-character]')) {
+      image.hidden = image.dataset.character !== (id || 'prue');
+    }
     $('interval').textContent = id
       ? ['Between sessions', period?.label].filter(Boolean).join('  /  ')
       : 'Player console';

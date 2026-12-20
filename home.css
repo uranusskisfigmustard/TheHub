@@ -159,6 +159,11 @@ h2 {
   z-index: -1;
   mask-image: linear-gradient(90deg, transparent, #000 34%);
 }
+/* Keep the muzzle and grip in frame even on a tall, narrow card. */
+.drawing[data-character="john"] {
+  object-fit: contain;
+  object-position: right center;
+}
 .copy {
   padding: calc(var(--pad) + 4px);
   width: 62%;
