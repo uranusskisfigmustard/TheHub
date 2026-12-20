@@ -148,7 +148,8 @@ Warden.define('corporate', (app) => {
       invalidateSettlement();
       const args = paymentArgs();
       const r = await api('gscsettlementprepare', args);
-      settlement = { args, expected: r.expected };
+      if (!r.expected || !r.data) throw Error('Settlement review incomplete. Prepare again.');
+      if (r.settlementEnabled) settlement = { args, expected: r.expected };
       const x = r.data;
       show(
         'settlementResult',

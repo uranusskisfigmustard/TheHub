@@ -389,19 +389,5 @@ Warden.define('evidence', (app) => {
       td.dataset.evidenceLabels = '1';
     });
   }
-  const obs = new MutationObserver(improve);
-  function boot() {
-    const root = document.getElementById('progressionManager') || document.body;
-    obs.observe(root, { childList: true, subtree: true });
-    improve();
-    document.addEventListener(
-      'click',
-      (e) => {
-        if (e.target.closest('#refresh')) setTimeout(improve, 700);
-      },
-      true,
-    );
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
-  else boot();
+  return { improve };
 });

@@ -28,6 +28,7 @@ class ReleaseTests(unittest.TestCase):
         r.check_warden(source)
         for change in (source.replace("warden-api.js","wrong.js"),
                        source.replace("defer","async",1),
+                       source.replace("warden-api.js","https://fixture.invalid/warden-api.js"),
                        source+'<script defer src="warden-api.js"></script>',
                        source+'<script>document.write(1)</script>'):
             with self.assertRaises(ValueError):

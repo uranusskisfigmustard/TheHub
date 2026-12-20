@@ -389,6 +389,7 @@ Warden.define('progression', (app) => {
         ? `BACKEND ${r.serviceVersion} // WARDEN ${r.wardenVersion} // ${r.skillCatalog.length} CANON skills // ${r.credentialCatalog.length} catalog credentials`
         : 'Backend 7.0+ required.';
       render();
+      app.evidence.improve();
     } catch (e) {
       S.ready = false;
       $('progTraining').disabled = true;

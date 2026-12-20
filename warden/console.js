@@ -30,16 +30,8 @@ Warden.define('console', (app) => {
     app.clear();
     app.connection.set('AUTH');
     S.feed = null;
-    S.reviewed = null;
-    S.current = null;
-    S.preview = null;
-    S.mode = 'close';
-    S.transaction = '';
     S.rewardOptions = null;
     S.rewardOptionsError = '';
-    invalidate();
-    $('modal').classList.add('hidden');
-    document.body.style.overflow = '';
     $('console').classList.add('hidden');
     $('auth').classList.remove('hidden');
     $('refresh').classList.add('hidden');
@@ -509,7 +501,8 @@ Warden.define('console', (app) => {
     $('preview').disabled = true;
     show($('result'), amend ? 'COMMITTING AMENDMENT…' : 'COMMITTING CLOSEOUT…', 'warn');
     try {
-      const fields = S.reviewed;
+      const fields = S.reviewed,
+        current = S.current;
       const stress = amend ? null : app.between.plan();
       invalidate();
       const r = await app.request(amend ? 'wardenamend' : 'wardenclose', fields);
@@ -521,8 +514,9 @@ Warden.define('console', (app) => {
         'ok',
       );
       setTimeout(async () => {
-        close();
-        if (app.session() === fields.session) await feed();
+        if (app.session() !== fields.session) return;
+        if (S.current === current) close();
+        await feed();
       }, 650);
     } catch (e) {
       show($('result'), String(e.message || e), 'bad');

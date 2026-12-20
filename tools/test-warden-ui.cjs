@@ -197,9 +197,26 @@ function simulate() {
               ],
             },
           },
+          {
+            ...sample,
+            contractId: 'CT-SIMPLE',
+            basePay: '500cr +1 Stress',
+            audit: { transactionId: 'old-close', canUndo: true },
+          },
         ],
       };
     }
+    if (action === 'wardensubmissions')
+      return { ...base, submissions: [{ contractId: 'CT-0100', submissionId: 'test', text: '<fixture>' }] };
+    if (action === 'wardenclassifiedrequests')
+      return {
+        ...base,
+        pending: [
+          { requestId: 'classified-test', title: 'Test request', personalBalance: 5, numericPrice: 10 },
+        ],
+      };
+    if (action === 'wardenundo' && params.transaction === 'old-close')
+      return { ok: false, error: 'Undo refused' };
     if (action === 'wardenparticipants')
       return {
         ok: true,
@@ -221,6 +238,14 @@ function simulate() {
     if (action === 'wardenadjustfeed')
       return {
         ...base,
+        history: [
+          {
+            canUndo: true,
+            transactionId: 'linked',
+            reason: 'Between-session closeout CT-SIMPLE: fixture',
+            after: { targetId: 'One', value: 4, character: 'One' },
+          },
+        ],
         targets: ['One', 'Two', 'Three'].map((id) => ({
           id,
           label: id,
@@ -291,6 +316,9 @@ async function transactions(page) {
   await click('#wardenPurchaseTestRollback');
   assert.equal((await last('wardenpurchasetestrollback')).stateToken, 'rollback-review');
   await click('[data-wc-group=operations]');
+  assert.equal(await page.textContent('.warden-submission-text'), '<fixture>');
+  await click('[data-decision=deny]');
+  assert.equal((await last('wardenclassifiedresolve')).request, 'classified-test');
   await click('.warden-edit-crew');
   assert.equal((await last('wardenparticipants')).contract, 'CT-0100');
   assert.ok(await page.isDisabled('.warden-crew-editor button.primary'));
@@ -358,6 +386,12 @@ async function transactions(page) {
     'close-receipt',
   ]);
   await click('#cancel');
+  await click('[data-undo="1"]');
+  assert.equal((await last('wardenadjustundo')).transaction, 'linked');
+  assert.equal((await last('wardenundo')).transaction, 'old-close');
+  assert.match((await last('wardenadjustcommit')).reason, /Reapplied/);
+  await click('[data-warden-reject]');
+  assert.equal((await last('wardenreject')).contract, 'CT-0100');
   await click('#openSessionClose');
   assert.equal((await last('wardensessionpreview')).stateChanges, undefined);
   await change('.scStress', '5');
@@ -368,6 +402,9 @@ async function transactions(page) {
     { type: 'STRESS', character: 'One', value: 5 },
     { type: 'TRAINING', row: 7, qualifies: true },
   ]);
+  await change('#scSummary', 'Updated');
+  assert.ok(await page.isDisabled('#sessionCloseCommit'));
+  await click('#sessionClosePreviewBtn');
   await click('#sessionCloseCommit');
   assert.equal((await last('wardensessionclose')).stateToken, 'session-review');
   await click('#sessionCloseCancel');

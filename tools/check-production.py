@@ -64,13 +64,20 @@ def page_roots(root=ROOT):
     require(all(names) and len(set(names))==len(names),"Duplicate or invalid player route")
     return sorted(set(names)|set(WARDEN_ROOTS))
 
-WARDEN_ASSETS = """warden/base.css warden-player-visual.css warden-performance.css warden/components.css warden-api.js warden/runtime.js warden/console.js warden/corporate.js warden/rewards.js warden/session.js warden/progression.js warden/npcs.js warden/factions.js warden/navigation.js warden/managers.js warden/dashboard.js warden/contracts.js warden/reference.js warden/between.js warden/admin.js warden/connection.js warden/start.js""".split()
+WARDEN_ASSETS = """
+warden/base.css warden-player-visual.css warden-performance.css warden/components.css
+warden-api.js warden/runtime.js warden/console.js warden/corporate.js
+warden/rewards.js warden/session.js warden/progression.js warden/npcs.js
+warden/factions.js warden/navigation.js warden/managers.js warden/dashboard.js
+warden/contracts.js warden/reference.js warden/between.js warden/admin.js
+warden/connection.js warden/start.js
+""".split()
 
 def check_warden(source):
     page=Page()
     page.feed(source)
     page.close()
-    assets=[urlsplit(ref).path for ref in page.refs if urlsplit(ref).path.endswith((".css",".js"))]
+    assets=[local_path(ref) for ref in page.refs if urlsplit(ref).path.endswith((".css",".js"))]
     require(assets==WARDEN_ASSETS, "Missing, duplicate or misordered Warden assets")
     require(not page.scripts and "document.write" not in source, "Unexpected inline Warden bootstrap")
     scripts=re.findall(r"<script\b[^>]*>",source,re.I)

@@ -2,7 +2,8 @@ Warden.define('sessionClose', (app) => {
   'use strict';
 
   const STATE = { context: null, preview: null, stateToken: '', mutations: [] };
-  let revision = 0;
+  let revision = 0,
+    contextLoad = 0;
   const $ = (id) => document.getElementById(id);
   const esc = app.esc;
   const money = (v) =>
@@ -71,6 +72,7 @@ Warden.define('sessionClose', (app) => {
   }
 
   function closeSessionClose() {
+    ++contextLoad;
     const m = $('sessionCloseModal');
     if (m) m.classList.add('hidden');
     document.body.style.overflow = '';
@@ -107,13 +109,16 @@ Warden.define('sessionClose', (app) => {
     $('sessionCloseResult').className = 'notice hidden';
     $('sessionCloseModal').classList.remove('hidden');
     document.body.style.overflow = 'hidden';
+    $('scStateControls').replaceChildren();
+    $('sessionClosePreviewBtn').disabled = true;
     $('sessionCloseContext').innerHTML = '<div class="ctx">LOADING SESSION CONTEXT…</div>';
     try {
-      const id = revision;
+      const id = ++contextLoad;
       const c = await app.request('wardensessionpreview', { session: token, contextOnly: 'true' });
       if (!c?.ok) throw new Error(c?.error || 'Session Close context unavailable.');
-      if (id !== revision) return;
+      if (id !== contextLoad) return;
       renderContext(c);
+      $('sessionClosePreviewBtn').disabled = false;
       $('sessionCloseVersion').textContent =
         `BACKEND ${c.serviceVersion || '?'} // WARDEN ${c.wardenVersion || '?'} // SESSION CLOSE READY`;
       $('sessionCloseContext').innerHTML = contextHtml(c);
@@ -161,6 +166,8 @@ Warden.define('sessionClose', (app) => {
       if (id !== revision || JSON.stringify(fields) !== JSON.stringify(params())) return;
       STATE.reviewed = fields;
       if (!r?.ok) throw new Error(r?.error || 'Session Close preview failed.');
+      if (fields.stateChanges !== '[]' && !r.stateToken)
+        throw Error('Session state review token missing. Preview again.');
       STATE.preview = r;
       STATE.stateToken = String(r.stateToken || '');
       renderPreview(r);
