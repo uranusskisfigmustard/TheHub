@@ -221,13 +221,22 @@ module.exports = async function exerciseHome(browser, width) {
         home.on('pageerror', (e) => errors.push(e.message));
         await home.goto(origin);
         assert.equal(await home.inputValue('#viewer'), 'john');
-        await home.selectOption('#viewer', 'cassidy');
-        assert.equal(await local(page, pref), 'cassidy');
+        // The writer is synchronous, but another tab can see the previous value
+        // until Chromium delivers the storage update to its renderer.
+        async function switchHome(id) {
+          await home.selectOption('#viewer', id);
+          assert.equal(await local(home, pref), id);
+          await page.waitForFunction(([key, value]) => localStorage.getItem(key) === value, [pref, id], {
+            polling: 50,
+          });
+          assert.equal(await local(page, pref), id);
+        }
+        await switchHome('cassidy');
         assert.equal(await page.getAttribute('[data-purchase-character="GSC"]', 'aria-pressed'), 'true');
         assert.match(await page.textContent('[data-purchase-modal-body]'), /GSC/);
         assert.equal(await page.textContent('[data-purchase-confirm]'), 'SUBMIT REQUEST');
         assert.match(await page.textContent('[data-purchase-finance]'), /BUSINESS CASH/);
-        await home.selectOption('#viewer', 'john');
+        await switchHome('john');
         await home.close();
       }
       await page.click('[data-purchase-cancel]');
