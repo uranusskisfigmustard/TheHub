@@ -294,7 +294,7 @@ Warden.define('diagnostic', (app) => {
 
   const observer = new MutationObserver(rewrite);
   observer.observe(
-    document.getElementById('wardenPurchaseTestMessage') || document.getElementById('wardenAdjustPanel'),
+    document.getElementById('wardenPurchaseTestPanel'),
     { subtree: true, childList: true, characterData: true },
   );
   rewrite();

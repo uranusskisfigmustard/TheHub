@@ -1,58 +1,360 @@
 // Run in Actions only. Every resource is fulfilled from the checkout or denied.
 // No server, external navigation, forms, service workers or campaign transport.
-const {chromium}=require("playwright-core");
-const assert=require("node:assert/strict");
-const fs=require("node:fs");
-async function exercise(browser,width){
- const context=await browser.newContext({viewport:{width,height:850},serviceWorkers:"block"});
- const page=await context.newPage(), errors=[],denied=[];
- page.setDefaultTimeout(6000);
- page.on('pageerror',e=>errors.push(e.stack));
- page.on('dialog',d=>d.accept());
- await context.route('**/*',route=>{
-  const u=new URL(route.request().url()),file=u.pathname.slice(1);
-  if(u.origin!=='https://fixture.invalid'||route.request().method()!=='GET'||!/^([a-z0-9-]+\/)*[a-z0-9-]+\.(css|js|html)$/.test(file)||!fs.existsSync(file)){
-   denied.push(u.pathname);return route.abort();
+const { chromium } = require('playwright-core');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+async function exercise(browser, width) {
+  const context = await browser.newContext({ viewport: { width, height: 850 }, serviceWorkers: 'block' });
+  const page = await context.newPage(),
+    errors = [],
+    denied = [];
+  page.setDefaultTimeout(6000);
+  page.on('pageerror', (e) => errors.push(e.stack));
+  page.on('dialog', (d) => d.accept());
+  await context.route('**/*', (route) => {
+    const u = new URL(route.request().url()),
+      file = u.pathname.slice(1);
+    if (
+      u.origin !== 'https://fixture.invalid' ||
+      route.request().method() !== 'GET' ||
+      !/^([a-z0-9-]+\/)*[a-z0-9-]+\.(css|js|html)$/.test(file) ||
+      !fs.existsSync(file)
+    ) {
+      denied.push(u.pathname);
+      return route.abort();
+    }
+    const headers = {
+      'Content-Security-Policy':
+        "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; form-action 'none'; frame-src 'none'; connect-src 'self'",
+    };
+    if (file === 'warden-api.js')
+      return route.fulfill({
+        headers,
+        contentType: 'application/javascript',
+        body: '(' + simulate.toString() + ')()',
+      });
+    return route.fulfill({ headers, path: file });
+  });
+  try {
+    await page.goto('https://fixture.invalid/warden.html');
+    await page.waitForSelector('#authBtn:enabled');
+    await page.fill('#pin', 'fixture');
+    await page.click('#authBtn');
+    await page.waitForSelector('body[data-warden-connection=ready]');
+    await page.waitForTimeout(2000);
+    const stats = await page.evaluate(() => ({
+      calls: window.calls.map((x) => x.action),
+      width: document.documentElement.scrollWidth,
+      nav: document.querySelectorAll('[data-wc-group]').length,
+    }));
+    console.log(width, stats);
+    assert.equal(stats.nav, 5);
+    assert.ok(stats.width <= width + 1, 'horizontal overflow');
+    for (const key of ['world', 'campaign', 'admin', 'dashboard', 'operations'])
+      await page.click('[data-wc-group=' + key + ']');
+    await page.click('[data-r="0"]');
+    await page.waitForSelector('#modal:not(.hidden)');
+    assert.equal(await page.inputValue('#outcome'), '');
+    assert.ok(await page.isDisabled('#commit'));
+    await page.evaluate(() => document.getElementById('cancel').click());
+    assert.equal(stats.calls.length, 11);
+    if (width === 1280) await transactions(page);
+    else await page.click('#lock');
+    await page.waitForSelector('body[data-warden-connection=auth]');
+    assert.deepEqual(denied, []);
+    assert.deepEqual(errors, []);
+  } finally {
+    console.log(errors, denied);
+    await context.close();
   }
-  const headers={'Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; form-action 'none'; frame-src 'none'; connect-src 'self'"};
-  if(file==='warden-api.js')return route.fulfill({headers,contentType:'application/javascript',body:'('+simulate.toString()+')()'});
-  return route.fulfill({headers,path:file});
- });
- try{
-  await page.goto("https://fixture.invalid/warden.html");
-  await page.waitForSelector('#authBtn:enabled');
-  await page.fill('#pin','fixture');
-  await page.click('#authBtn');
-  await page.waitForSelector('body[data-warden-connection=ready]');
-  await page.waitForTimeout(2000);
-  const stats=await page.evaluate(()=>({calls:window.calls.map(x=>x.action),width:document.documentElement.scrollWidth,nav:document.querySelectorAll('[data-wc-group]').length}));
-  console.log(width,stats);
-  assert.equal(stats.nav,5);
-  assert.ok(stats.width<=width+1,'horizontal overflow');
-  for(const key of ['world','campaign','admin','dashboard','operations'])await page.click('[data-wc-group='+key+']');
-  await page.click('[data-r="0"]');
-  await page.waitForSelector('#modal:not(.hidden)');
-  assert.equal(await page.inputValue('#outcome'),'');
+}
+function simulate() {
+  window.calls = [];
+  const sample = {
+    title: 'Sample contract',
+    status: 'Accepted',
+    jobId: 'TEST-01',
+    contractId: 'CT-0100',
+    participants: ['Fixture'],
+    basePay: '500cr',
+  };
+  const request = async (action, params) => {
+    calls.push({ action, params });
+    const base = {
+      ok: true,
+      serviceVersion: '9.9',
+      wardenVersion: '9.9',
+      history: [],
+      audit: [],
+      targets: [],
+      skillCatalog: [],
+      credentialCatalog: [],
+      npcs: [],
+      excluded: [],
+      factions: [],
+      restrictions: [],
+      characters: [],
+      requests: [],
+      submissions: [],
+      campaignDate: '2237-010',
+    };
+    if (action === 'wardenauth') return { ...base, session: 'simulation', expiresAt: Date.now() + 600000 };
+    if (action === 'wardenfeed') {
+      if (window.feedError) return { ok: false, error: 'Unavailable' };
+      if (window.delay)
+        return new Promise((resolve) => (window.delayed = () => resolve({ ...base, active: [] })));
+      return {
+        ...base,
+        rewardOptions: { contacts: [{ name: 'Test Contact' }] },
+        active: [
+          sample,
+          {
+            ...sample,
+            title: 'Simple',
+            contractId: 'CT-0200',
+            basePay: '500cr +1 Stress',
+            participants: ['One', 'Two', 'Three'],
+          },
+          { ...sample, title: 'Company', contractId: 'CT-0300', participants: ['GSC'] },
+          {
+            ...sample,
+            title: 'Components',
+            contractId: 'CT-0400',
+            payoutComponents: [
+              { id: 'BASE_PAY', label: 'Base', defaultWhenStatus: ['Completed'], amount: 500 },
+              { id: 'BONUS', label: 'Optional', amount: 200 },
+            ],
+          },
+        ],
+        history: [
+          {
+            ...sample,
+            contractId: 'CT-OLD',
+            status: 'Completed',
+            audit: {
+              transactionId: 'prior',
+              canAmend: true,
+              canUndo: true,
+              grossPayout: 500,
+              contractorName: 'Worker',
+              structuredRewards: [
+                { type: 'CONTACT', name: 'Test Contact', favor: 'Test favor' },
+                { type: 'CONTINUITY', thread: 'Test thread', state: 'Open' },
+              ],
+            },
+          },
+        ],
+      };
+    }
+    if (action === 'wardenparticipants')
+      return {
+        ok: true,
+        contractId: params.contract,
+        roster: ['Fixture', 'Other'],
+        participants: ['Fixture'],
+      };
+    if (action === 'wardenrewardoptions')
+      return {
+        ...base,
+        threads: ['Test thread'],
+        threadStates: ['Open'],
+        reputation: [],
+        equipment: [],
+        ship: [],
+      };
+    if (action === 'wardenclose' || action === 'wardenamend')
+      return window.refuse ? { ok: false, error: 'Refused' } : { ok: true, transactionId: 'close-receipt' };
+    if (action === 'wardenadjustfeed')
+      return {
+        ...base,
+        targets: ['One', 'Two', 'Three'].map((id) => ({
+          id,
+          label: id,
+          domain: 'CHARACTER STATUS',
+          field: 'CURRENT STRESS',
+          currentValue: 3,
+        })),
+      };
+    if (action === 'wardenadjustpreview') return { ok: true, stateToken: 'preview-' + params.target };
+    if (action === 'wardenadjustcommit')
+      return params.target === 'Three'
+        ? { ok: false, error: 'Refused' }
+        : { ok: true, transactionId: 'adjust-' + params.target };
+    if (action === 'wardensessionpreview')
+      return {
+        ...base,
+        characters: [{ name: 'One', currentStress: 3, minimumStress: 2 }],
+        activeTraining: [{ row: 7, canAdvance: true }],
+        record: { sessionNumber: 1 },
+        stateToken: 'session-review',
+      };
+    if (action === 'wardenreferenceget') return { ok: true, referenceSchemaVersion: 2 };
+    if (action === 'gscsetup') return { ...base, skills: ['Test'], model: 'POOLED', settlementEnabled: true };
+    if (action === 'gscsettlementprepare')
+      return {
+        ok: true,
+        expected: 'review-1',
+        settlementEnabled: true,
+        data: {
+          gross: 100,
+          commission: 30,
+          company: 30,
+          employeePool: 70,
+          cashBefore: 10,
+          cashAfter: 40,
+          debt: 0,
+        },
+      };
+    if (action === 'gscreconcileboard' || action === 'gscsettlementcommit')
+      return { ok: true, verified: { receipt: 'verified', company: 30, employeeTotal: 70 } };
+    return base;
+  };
+  window.HubApi = window.HubWardenApi = { request, requestOnce: request };
+}
+async function transactions(page) {
+  const click = (selector) =>
+    page.evaluate((sel) => {
+      const e = document.querySelector(sel);
+      if (!e || e.disabled) throw Error('Missing or disabled ' + sel);
+      e.click();
+    }, selector);
+  const change = (selector, value) =>
+    page.evaluate(
+      ([sel, v]) => {
+        const e = document.querySelector(sel);
+        if (typeof v === 'boolean') e.checked = v;
+        else e.value = v;
+        for (const k of ['input', 'change']) e.dispatchEvent(new Event(k, { bubbles: true }));
+      },
+      [selector, value],
+    );
+  const last = (action) => page.evaluate((a) => calls.filter((c) => c.action === a).at(-1)?.params, action);
+  const open = (i) => click('[data-r="' + i + '"]');
+  await click('.warden-edit-crew');
+  assert.equal((await last('wardenparticipants')).contract, 'CT-0100');
+  assert.ok(await page.isDisabled('.warden-crew-editor button.primary'));
+  await click('.warden-crew-editor button:last-child');
+  await open(0);
+  await change('#contractorName', 'Worker');
+  await change('#contractor', '50');
+  await change('#manualPayoutReason', 'Fixture reason');
+  await click('#addContinuity');
+  await click('#addContactReward');
+  await change('.contactName', 'Test Contact');
+  await click('#preview');
+  const draft = await last('wardenpreview');
+  assert.equal(draft.contractorName, 'Worker');
+  assert.equal(draft.contractorCost, '50');
+  assert.equal(JSON.parse(draft.payoutBasis).reason, 'Fixture reason');
+  assert.deepEqual(
+    JSON.parse(draft.rewards).map((x) => x.type),
+    ['CONTACT', 'CONTINUITY'],
+  );
+  await change('#summary', 'Edited');
   assert.ok(await page.isDisabled('#commit'));
-  await page.evaluate(()=>document.getElementById('cancel').click());
-  await page.click('#lock');
-  await page.waitForSelector('body[data-warden-connection=auth]');
-  assert.deepEqual(denied,[]);
-  assert.deepEqual(errors,[]);
- }finally{console.log(errors,denied);await context.close()}
+  await click('#cancel');
+  await open(3);
+  await change('[data-payout-id="BONUS"] select', 'NOT_EARNED');
+  await click('#preview');
+  const basis = JSON.parse((await last('wardenpreview')).payoutBasis);
+  assert.deepEqual(basis, {
+    mode: 'STRUCTURED',
+    reviewedIds: ['BASE_PAY', 'BONUS'],
+    earnedIds: ['BASE_PAY'],
+  });
+  await click('#cancel');
+  await click('[data-amend="0"]');
+  assert.equal(await page.inputValue('.contactFavor'), 'Test favor');
+  await click('#preview');
+  const amended = await last('wardenpreview');
+  assert.equal(amended.transaction, 'prior');
+  assert.equal(JSON.parse(amended.rewards).length, 2);
+  await page.evaluate(() => (window.refuse = true));
+  await click('#commit');
+  assert.deepEqual(await last('wardenamend'), amended);
+  assert.ok(await page.isDisabled('#commit'));
+  await click('#cancel');
+  await open(1);
+  await page.waitForSelector('#commit:enabled', { state: 'attached' });
+  await click('#commit');
+  assert.equal(await last('wardenadjustcommit'), undefined);
+  await page.evaluate(() => (window.refuse = false));
+  await click('#cancel');
+  await open(1);
+  await page.waitForSelector('#commit:enabled', { state: 'attached' });
+  await click('#commit');
+  const writes = await page.evaluate(() =>
+    calls
+      .filter((c) => ['wardenadjustcommit', 'wardenadjustundo', 'wardenundo'].includes(c.action))
+      .map((c) => c.params.stateToken || c.params.transaction),
+  );
+  assert.deepEqual(writes, [
+    'preview-One',
+    'preview-Two',
+    'preview-Three',
+    'adjust-Two',
+    'adjust-One',
+    'close-receipt',
+  ]);
+  await click('#cancel');
+  await click('#openSessionClose');
+  assert.equal((await last('wardensessionpreview')).stateChanges, undefined);
+  await change('.scStress', '5');
+  await change('.scTraining', true);
+  await click('#sessionClosePreviewBtn');
+  const changes = JSON.parse((await last('wardensessionpreview')).stateChanges);
+  assert.deepEqual(changes, [
+    { type: 'STRESS', character: 'One', value: 5 },
+    { type: 'TRAINING', row: 7, qualifies: true },
+  ]);
+  await click('#sessionCloseCommit');
+  assert.equal((await last('wardensessionclose')).stateToken, 'session-review');
+  await click('#sessionCloseCancel');
+  await click('#wcRefModeEdit');
+  await click('#wcRefModePreview');
+  await click('#wcRefSaveDrive');
+  const start = await last('wardenreferencestart');
+  assert.ok(start.total > 0);
+  assert.equal((await last('wardenreferencechunk')).index, start.total - 1);
+  assert.equal((await last('wardenreferencecommit')).saveId, start.saveId);
+  await open(2);
+  assert.equal(await page.inputValue('#gsc-contract'), 'CT-0300');
+  assert.ok(await page.isDisabled('#gsc-commit'));
+  for (const id of ['summary', 'outcome', 'evidence']) await change('#gsc-' + id, 'fixture');
+  await change('#gsc-gross', '100');
+  await change('#gsc-precheck', true);
+  await click('#gsc-settleForm button[type=submit]');
+  assert.equal((await last('gscsettlementprepare')).financialPrecheck, 'VERIFIED');
+  await click('#gsc-commit');
+  assert.equal((await last('gscsettlementcommit')).expected, 'review-1');
+  await change('#gsc-reconcileId', 'CT-0300');
+  await click('#gsc-reconcile');
+  assert.equal((await last('gscreconcileboard')).contract, 'CT-0300');
+  await page.evaluate(() => (window.feedError = true));
+  await click('#refresh');
+  await page.waitForSelector('body[data-warden-connection=error]');
+  assert.ok(await page.evaluate(() => document.querySelector('#console').inert));
+  await page.evaluate(() => {
+    window.feedError = false;
+    window.delay = true;
+  });
+  await click('#refresh');
+  assert.ok(await page.evaluate(() => document.querySelector('#console').inert));
+  await click('#lock');
+  await page.evaluate(() => delayed());
+  assert.equal(await page.locator('#cards article').count(), 0);
+  console.log(
+    'PASS isolated simulated transactions, rejected closeout, reverse compensation, post-lock late response',
+  );
 }
-function simulate(){
- window.calls=[];
- const request=async(action,params)=>{
-  calls.push({action,params});
-  const base={ok:true,serviceVersion:'9.9',wardenVersion:'9.9',history:[],audit:[],targets:[],skillCatalog:[],credentialCatalog:[],npcs:[],excluded:[],factions:[],restrictions:[],characters:[],requests:[],submissions:[],campaignDate:'2237-010'};
-  if(action==='wardenauth')return {...base,session:'simulation',expiresAt:Date.now()+600000};
-  if(action==='wardenfeed')return {...base,active:[{title:'Sample contract',status:'Accepted',jobId:'TEST-01',contractId:'CT-0100',participants:['Fixture'],basePay:'500cr'}]};
-  return base;
- };
- window.HubApi=window.HubWardenApi={endpoint:'https://script.google.com/macros/s/AKfycbzeW8vTooOCNEBia3_EMQ10r7BcbakXIwCD4ZaEOUEBOdCXl09tRHj76oxcUcsOKQK0/exec',request,requestOnce:request};
-}
-(async()=>{
- const browser=await chromium.launch({channel:'chrome',headless:true});
- try{for(const width of [1280,390])await exercise(browser,width)}finally{await browser.close()}
-})().catch(e=>{console.error(e);process.exitCode=1});
+(async () => {
+  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  try {
+    for (const width of [1280, 390]) await exercise(browser, width);
+  } finally {
+    await browser.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});
