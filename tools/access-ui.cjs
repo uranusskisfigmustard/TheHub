@@ -161,7 +161,7 @@ async function inspect(page, name) {
   results.push({ name, ...info });
 }
 async function dialog(page, name, trigger) {
-  console.log('OPEN', name);
+  console.log('OPEN', page.viewportSize().width, name);
   const button = page.locator(trigger).first();
   await button.waitFor();
   assert.ok(await button.isEnabled(), name);
@@ -202,6 +202,18 @@ async function dialog(page, name, trigger) {
     true,
     name + ' return focus',
   );
+  // Exercise the actual visible hit area on reopen. No submit/confirm actions.
+  await button.scrollIntoViewIfNeeded();
+  await button.click();
+  await box.waitFor().catch((err) => {
+    console.log('Pointer reopen failed', page.viewportSize().width, name, errors);
+    throw err;
+  });
+  if (name === 'board') await page.waitForSelector('[data-accept-character]:enabled');
+  if (name === 'classifieds') await page.waitForSelector('[data-request-character]:enabled');
+  await check();
+  await page.keyboard.press('Escape');
+  await box.waitFor({ state: 'hidden' });
 }
 async function run(browser, width, height) {
   const ctx = await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block' });
@@ -306,6 +318,7 @@ async function run(browser, width, height) {
       ].map(([w, h]) => run(browser, w, h)),
     );
     for (const outcome of outcomes) if (outcome.status === 'rejected') throw outcome.reason;
+    assert.equal(results.length, 99);
     const failures = results.filter(
       (s) =>
         s.overflow > 1 ||

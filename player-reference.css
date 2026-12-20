@@ -13,6 +13,7 @@
 .reference-intro { color: #d5d0c4; }
 .player-reference-sub { margin: 0; font-size: .84rem; }
 .reference-intro { margin: 0 0 14px; font-size: .84rem; }
+.reference-intro a { display: inline-flex; align-items: center; min-height: 44px; }
 .ref-group {
   border: 1px solid var(--line);
   background: var(--panel);
