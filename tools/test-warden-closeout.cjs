@@ -15,7 +15,7 @@ open({title:'Structured',payoutComponents:[{id:'BASE_PAY',amount:1800,defaultWhe
 rows[0].select.dataset.wardenManual='1';rows[0].select.value='NOT_EARNED';ids.cstatus.dispatchEvent(new Event('change'));assert.equal(rows[0].select.value,'NOT_EARNED');
 const e=new Event('warden:contract-open');e.detail={mode:'amend',contract:c,campaignDate:'2237-290'};ids.summary.value='Saved summary';ids.gross.value='1000';doc.dispatchEvent(e);assert.equal(ids.summary.value,'Saved summary');assert.equal(ids.gross.value,'1000');
 // Contract open is dispatched only after the base form is initialized, and payout rendering is synchronous.
-const base=fs.readFileSync('warden-base-v1.html','utf8');assert.ok(base.indexOf("new CustomEvent('warden:contract-open'")>base.indexOf("$('modal').classList.remove('hidden')"));
+const base=fs.readFileSync('warden/console.js','utf8');assert.ok(base.indexOf("new CustomEvent('warden:contract-open'")>base.indexOf("$('modal').classList.remove('hidden')"));
 console.log('PASS: current date; fixed payout; three participants; contractor defaults; failed status; preserved edits; conditional pay left for review; structured status defaults; manual decision preserved; amendment preserved.');
 
 const workflow=fs.readFileSync('warden-between-session-v1.js','utf8');

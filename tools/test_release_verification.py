@@ -23,11 +23,15 @@ class ReleaseTests(unittest.TestCase):
         for value in ("2237-000","2237-366","invalid"):
             with self.assertRaises(ValueError):r.stamp(value)
         self.assertEqual(str(r.stamp("2237-354")),"2237-12-20")
-    def test_loader_order(self):
-        source="const base='base.html';const styles=['a.css'];const scripts=['warden-api.js?v=1','warden-post-bridge.js?v=1','p.js'];"
-        self.assertEqual(len(r.warden_loader_refs(source)),5)
-        with self.assertRaises(ValueError):
-            r.warden_loader_refs(source.replace("warden-api.js","wrong.js"))
+    def test_warden_order(self):
+        source=(r.ROOT/"warden.html").read_text()
+        r.check_warden(source)
+        for change in (source.replace("warden-api.js","wrong.js"),
+                       source.replace("defer","async",1),
+                       source+'<script defer src="warden-api.js"></script>',
+                       source+'<script>document.write(1)</script>'):
+            with self.assertRaises(ValueError):
+                r.check_warden(change)
     def test_missing_release_asset(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
@@ -37,7 +41,8 @@ class ReleaseTests(unittest.TestCase):
     def test_live_checkout_graph(self):
         graph,_=r.release_graph()
         self.assertIn("warden-api.js",graph)
-        self.assertIn("warden-base-v1.html",graph)
+        self.assertNotIn("warden-base-v1.html",graph)
+        self.assertTrue(set(r.WARDEN_ASSETS)<=set(graph))
         self.assertIn("data/hub-news.json",graph)
         r.validate_snapshots()
 

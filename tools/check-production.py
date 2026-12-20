@@ -64,18 +64,19 @@ def page_roots(root=ROOT):
     require(all(names) and len(set(names))==len(names),"Duplicate or invalid player route")
     return sorted(set(names)|set(WARDEN_ROOTS))
 
-def warden_loader_refs(source):
-    base=re.search(r"\bconst\s+base\s*=\s*'([^']+)'",source)
-    styles=re.search(r"\bconst\s+styles\s*=\s*\[([^\]]*)\]",source)
-    scripts=re.search(r"\bconst\s+scripts\s*=\s*\[([^\]]*)\]",source)
-    require(base and styles and scripts,"Warden boot loader dependency list not found; update release graph")
-    st=re.findall(r"'([^']+)'",styles.group(1))
-    js=re.findall(r"'([^']+)'",scripts.group(1))
-    require(st and js,"Warden boot loader dependency list empty")
-    require(len(js)==len(set(js)),"Duplicate Warden boot scripts")
-    require(js[0].startswith("warden-api.js?") and js[1].startswith("warden-post-bridge.js?"),
-            "Warden shared API and compatibility bridge must load before patches")
-    return [base.group(1),*st,*js]
+WARDEN_ASSETS = """warden/base.css warden-player-visual.css warden-performance.css warden-api.js warden-post-bridge.js warden/console.js warden/links.js warden/corporate.js warden-v1-3.js warden-v1-4.js warden-v1-5.js warden-v1-6.js warden-closeout-prefill-v1.js warden-v1-7.js warden-v1-8.js warden-v1-9.js warden-v2-0.js warden-v2-1.js warden-v2-2.js warden-v2-3.js warden-v2-6.js warden-portrait-render-guard.js warden-evidence-labels.js warden-layout-v1.js warden-layout-v2.js warden-layout-v2-1.js warden-layout-v3.js warden-numbered-missions.js warden-classified-requests.js warden-reject-v1.js warden-participants-v1.js warden-player-reference-preview.js warden-player-reference-grouping-seed.js warden-player-reference-richtext-styles.js warden-player-reference-richtext.js warden-player-reference-editor-patch.js warden-contract-submissions-v1.js warden-between-session-v1.js warden-purchase-test-admin.js warden-purchase-test-diagnostic.js warden-header-nav-v1.js warden-readiness-v1.js""".split()
+
+def check_warden(source):
+    page=Page()
+    page.feed(source)
+    page.close()
+    assets=[urlsplit(ref).path for ref in page.refs if urlsplit(ref).path.endswith((".css",".js"))]
+    require(assets==WARDEN_ASSETS, "Missing, duplicate or misordered Warden assets")
+    require(not page.scripts and "document.write" not in source, "Unexpected inline Warden bootstrap")
+    scripts=re.findall(r"<script\b[^>]*>",source,re.I)
+    require(len(scripts)==sum(x.endswith(".js") for x in assets) and
+            all(re.search(r"\sdefer(?:\s|>)",tag) and not re.search(r"\sasync\b",tag) for tag in scripts),
+            "Warden scripts must execute in deferred order")
 
 def release_graph(root=ROOT):
     pending=page_roots(root)+["data/"+name for name in PUBLIC_DATA]
@@ -94,7 +95,7 @@ def release_graph(root=ROOT):
             p.feed(source)
             p.close()
             if name=="warden.html":
-                p.refs.extend(warden_loader_refs(source))
+                check_warden(source)
             inline[name]=p.scripts
             pending.extend(x for ref in p.refs if (x:=local_path(ref,name)) is not None)
     return sorted(seen),inline

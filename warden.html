@@ -1,2 +1,106 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Hub — Warden Console</title><link rel="preconnect" href="https://script.google.com"><style>:root{--bg:#111315;--panel:#191c1f;--text:#e7e4dc;--muted:#aaa79f;--line:#3a3f43;--accent:#d4a84b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;line-height:1.45}.boot-header{padding:14px 16px 10px;border-bottom:1px solid var(--line);background:#111315}.boot-top,.boot-nav,.boot-status,.boot-main{width:min(100% - 28px,1180px);margin-left:auto;margin-right:auto}.boot-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}.boot-title{font-size:clamp(1.05rem,3vw,1.5rem);font-weight:900;letter-spacing:.08em}.boot-sub,.boot-status{color:var(--muted);font-size:.72rem}.boot-return,.boot-nav button{min-height:40px;border:1px solid var(--line);border-radius:3px;background:transparent;color:var(--muted);font:inherit;font-weight:900;letter-spacing:.06em}.boot-return{padding:7px 10px}.boot-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:13px;padding-bottom:10px;border-bottom:2px solid var(--accent)}.boot-nav button{min-height:44px;padding:8px 10px}.boot-status{padding:8px 0;border-bottom:1px solid #25292c}.boot-main{margin-top:22px}.boot-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.boot-metric,.boot-panel{border:1px solid var(--line);background:var(--panel);padding:12px}.boot-metric span,.boot-kicker{display:block;color:var(--muted);font-size:.66rem;font-weight:900;letter-spacing:.08em}.boot-metric strong{display:block;margin-top:4px}.boot-panel{margin-top:14px;padding:16px}.boot-panel h2{margin:0 0 10px;font-size:1.05rem;letter-spacing:.04em}.boot-lines{display:grid;gap:8px}.boot-line{height:12px;background:#202428;border:1px solid #2c3135}.boot-line.short{width:58%}@media(max-width:760px){.boot-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.boot-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.boot-metrics{grid-template-columns:1fr}.boot-top{align-items:flex-start}}</style></head><body><div id="boot"><header class="boot-header"><div class="boot-top"><div><div class="boot-title">THE HUB // WARDEN CONSOLE</div><div class="boot-sub">Private campaign administration</div></div><button class="boot-return" type="button" disabled>RETURN TO PLAYER PAGE</button></div><div class="boot-nav" aria-label="Warden sections loading"><button disabled>DASHBOARD</button><button disabled>OPERATIONS</button><button disabled>WORLD</button><button disabled>CAMPAIGN</button><button disabled>ADMIN</button></div></header><div class="boot-status">CONNECTING TO WARDEN CONSOLE // CONTROLS LOCKED</div><main class="boot-main"><div class="boot-metrics"><div class="boot-metric"><span>ACTIVE CONTRACTS</span><strong>—</strong></div><div class="boot-metric"><span>RECENT CLOSEOUTS</span><strong>—</strong></div><div class="boot-metric"><span>AUDIT EVENTS</span><strong>—</strong></div><div class="boot-metric"><span>BACKEND</span><strong>CONNECTING</strong></div></div><section class="boot-panel"><div class="boot-kicker">LIVE DASHBOARD</div><h2>WARDEN RECORDS</h2><div class="boot-lines"><div class="boot-line"></div><div class="boot-line"></div><div class="boot-line short"></div></div></section><section class="boot-panel"><div class="boot-kicker">CAMPAIGN ADMINISTRATION</div><h2>WORKSPACES PRELOADING</h2><div class="boot-lines"><div class="boot-line"></div><div class="boot-line short"></div></div></section></main></div><script>(()=>{try{performance.mark('warden-loader-start')}catch(_){ }const base='warden-base-v1.html?v=20261220-post1';const styles=['warden-player-visual.css?v=20260920a','warden-performance.css?v=20260920a'];const scripts=['warden-api.js?v=20261220-api2','warden-post-bridge.js?v=20261220-api2','warden-v1-3.js?v=20260827a','warden-v1-4.js?v=20260827b','warden-v1-5.js?v=20260827c','warden-v1-6.js?v=20261017a','warden-closeout-prefill-v1.js?v=20261017a','warden-v1-7.js?v=20260827e','warden-v1-8.js?v=20260827f','warden-v1-9.js?v=20260827g2','warden-v2-0.js?v=20260827h','warden-v2-1.js?v=20260827i','warden-v2-2.js?v=20260827k','warden-v2-3.js?v=20260828a','warden-v2-6.js?v=20260924c','warden-portrait-render-guard.js?v=20260924a','warden-evidence-labels.js?v=20260827j','warden-layout-v1.js?v=20260828h','warden-layout-v2.js?v=20260828i2','warden-layout-v2-1.js?v=20260828j2','warden-layout-v3.js?v=20260828k2','warden-numbered-missions.js?v=20260917b','warden-classified-requests.js?v=20260903c1','warden-reject-v1.js?v=20260915c','warden-participants-v1.js?v=20261201a','warden-player-reference-preview.js?v=20260916d','warden-player-reference-grouping-seed.js?v=20260918a','warden-player-reference-richtext-styles.js?v=20260918a','warden-player-reference-richtext.js?v=20260918a','warden-player-reference-editor-patch.js?v=20260918c','warden-contract-submissions-v1.js?v=20260916b','warden-between-session-v1.js?v=20261017a','warden-purchase-test-admin.js?v=20260920c','warden-purchase-test-diagnostic.js?v=20260920a','warden-header-nav-v1.js?v=20260919h4','warden-readiness-v1.js?v=20260920b'];const baseRequest=fetch(base,{cache:'force-cache'});const preload=(href,as)=>{const l=document.createElement('link');l.rel='preload';l.as=as;l.href=href;if(as==='script')l.fetchPriority='low';document.head.appendChild(l)};styles.forEach(x=>preload(x,'style'));scripts.forEach(x=>preload(x,'script'));baseRequest.then(r=>{if(!r.ok)throw new Error('Warden console source could not be loaded.');return r.text()}).then(s=>{const styleTags=styles.map(x=>'<link rel="stylesheet" href="'+x+'">').join('');const scriptTags=scripts.map(x=>'<script defer src="'+x+'"><\/script>').join('');s=s.replace('</head>','<link rel="preconnect" href="https://script.google.com">'+styleTags+'</head>');s=s.replace('</body>',scriptTags+'</body>');document.open();document.write(s);document.close()}).catch(e=>{document.body.innerHTML='<div style="padding:28px;color:#c86655;font-family:monospace">WARDEN CONSOLE LOAD ERROR<br><br>'+String(e.message||e)+'</div>'})})()
-</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Hub — Warden Console</title>
+
+<link rel="preconnect" href="https://script.google.com">
+<link rel="stylesheet" href="warden/base.css?v=4">
+<link rel="stylesheet" href="warden-player-visual.css?v=20260920a">
+<link rel="stylesheet" href="warden-performance.css?v=20260920a">
+<script defer src="warden-api.js?v=20261220-api2"></script>
+<script defer src="warden-post-bridge.js?v=20261220-api2"></script>
+<script defer src="warden/console.js?v=4"></script>
+<script defer src="warden/links.js?v=4"></script>
+<script defer src="warden/corporate.js?v=4"></script>
+<script defer src="warden-v1-3.js?v=20260827a"></script>
+<script defer src="warden-v1-4.js?v=20260827b"></script>
+<script defer src="warden-v1-5.js?v=20260827c"></script>
+<script defer src="warden-v1-6.js?v=20261017a"></script>
+<script defer src="warden-closeout-prefill-v1.js?v=20261017a"></script>
+<script defer src="warden-v1-7.js?v=20260827e"></script>
+<script defer src="warden-v1-8.js?v=20260827f"></script>
+<script defer src="warden-v1-9.js?v=20260827g2"></script>
+<script defer src="warden-v2-0.js?v=20260827h"></script>
+<script defer src="warden-v2-1.js?v=20260827i"></script>
+<script defer src="warden-v2-2.js?v=20260827k"></script>
+<script defer src="warden-v2-3.js?v=20260828a"></script>
+<script defer src="warden-v2-6.js?v=20260924c"></script>
+<script defer src="warden-portrait-render-guard.js?v=20260924a"></script>
+<script defer src="warden-evidence-labels.js?v=20260827j"></script>
+<script defer src="warden-layout-v1.js?v=20260828h"></script>
+<script defer src="warden-layout-v2.js?v=20260828i2"></script>
+<script defer src="warden-layout-v2-1.js?v=20260828j2"></script>
+<script defer src="warden-layout-v3.js?v=20260828k2"></script>
+<script defer src="warden-numbered-missions.js?v=20260917b"></script>
+<script defer src="warden-classified-requests.js?v=20260903c1"></script>
+<script defer src="warden-reject-v1.js?v=20260915c"></script>
+<script defer src="warden-participants-v1.js?v=20261201a"></script>
+<script defer src="warden-player-reference-preview.js?v=20260916d"></script>
+<script defer src="warden-player-reference-grouping-seed.js?v=20260918a"></script>
+<script defer src="warden-player-reference-richtext-styles.js?v=20260918a"></script>
+<script defer src="warden-player-reference-richtext.js?v=20260918a"></script>
+<script defer src="warden-player-reference-editor-patch.js?v=20260918c"></script>
+<script defer src="warden-contract-submissions-v1.js?v=20260916b"></script>
+<script defer src="warden-between-session-v1.js?v=20261017a"></script>
+<script defer src="warden-purchase-test-admin.js?v=20260920c"></script>
+<script defer src="warden-purchase-test-diagnostic.js?v=20260920a"></script>
+<script defer src="warden-header-nav-v1.js?v=20260919h4"></script>
+<script defer src="warden-readiness-v1.js?v=20260920b"></script>
+</head>
+<body>
+<header><div class="top"><div><h1>The Hub // Warden Console</h1><div class="sub">Private campaign administration — closeout v1.2 // audited progression rewards</div></div><div class="actions"><button id="playerPage" class="btn return">RETURN TO PLAYER PAGE</button><button id="refresh" class="btn hidden">REFRESH</button><a id="shipRepairEditor" class="btn hidden" href="warden-ship-repairs.html" style="text-decoration:none">SHIP REPAIRS</a><button id="lock" class="btn danger hidden">LOCK</button></div></div></header>
+<div class="statusbar"><div class="statusin"><span id="status">WARDEN AUTHENTICATION REQUIRED</span><span id="date"></span></div></div>
+<main>
+<section id="auth" class="panel auth"><h2>Warden Authentication</h2><form id="authForm"><label class="label">WARDEN ACCESS CODE</label><input id="pin" class="field" type="password" autocomplete="current-password" required><button id="authBtn" disabled class="btn primary" style="margin-top:10px">UNLOCK WARDEN CONSOLE</button></form><div id="authResult" class="notice hidden"></div></section>
+<section id="console" class="hidden">
+<div class="metrics"><div class="metric"><span class="label">ACTIVE CONTRACTS</span><strong id="ac">0</strong></div><div class="metric"><span class="label">RECENT CLOSEOUTS</span><strong id="hc">0</strong></div><div class="metric"><span class="label">AUDIT EVENTS</span><strong id="auc">0</strong></div><div class="metric"><span class="label">PAYOUT METHOD</span><strong style="font-size:.9rem">EXISTING WAGES LEDGER</strong></div></div>
+<div id="consoleResult" class="notice hidden"></div>
+<section class="panel" style="margin-top:15px"><h2>Contracts Awaiting Closeout</h2><div id="cards" class="cards"></div><button id="gsc-open" class="btn" type="button">CORPORATE SETTLEMENT / RECONCILIATION</button><div id="gsc-panel" hidden style="margin-top:16px"><button id="gsc-load" class="btn" type="button">REFRESH CORPORATE RECORDS</button><p id="gsc-notice" role="status" aria-live="polite"></p>
+<div id="gsc-workspace" hidden>
+<section><h2>Corporate qualification</h2><p id="gsc-skills" class="muted"></p><p>New contracts use the pooled active employee Skills. Commission is fixed at acceptance (20–40%, default 30%).</p></section>
+<section><h2>Corporate contract portfolio</h2><div id="gsc-portfolio"></div><p class="muted">Recent history follows the Warden feed. Use the exact contract ID for older settlement reconciliation.</p></section>
+<section><h2>Corporate settlement</h2><p class="muted">Single verified release only. Multi-component, held and delayed compensation requires separate reconciliation. Record actual outcomes and gross released compensation; the accepted commission determines the collective employee pool. Legacy individually assigned terms require separate reconciliation. The advanced Sheets service must be enabled.</p>
+<form id="gsc-settleForm"><label>Corporate contract<select id="gsc-contract" required></select></label><p id="gsc-contractInfo" class="muted"></p>
+<div class="grid"><label>Actual terminal status<select id="gsc-terminal"><option>Completed</option><option>Failed</option><option>Abandoned</option></select></label><label>Gross earned and released (cr)<input id="gsc-gross" type="number" min="0" step=".01" required></label><label>Closed date<input id="gsc-closed" placeholder="YYYY-DDD" required></label><label>Released date<input id="gsc-released" placeholder="YYYY-DDD" required></label></div>
+<p class="muted">Employee compensation is collective; no individual allocation is needed. No regular payroll or PC payment is posted.</p>
+<label>Player-safe closeout summary<textarea id="gsc-summary" maxlength="800" required></textarea></label>
+<label>Actual canonical outcome<textarea id="gsc-outcome" maxlength="1600" required></textarea></label>
+<label>Verified release evidence<textarea id="gsc-evidence" maxlength="1200" required></textarea></label>
+<label><input type="checkbox" id="gsc-precheck" required> Campaign financial precheck completed; release, chronology and prior receipts verified.</label>
+<button type="submit">PREPARE SETTLEMENT</button><button id="gsc-commit" type="button" disabled>COMMIT VERIFIED RELEASE</button></form><pre id="gsc-settlementResult" hidden></pre>
+<label>Exact corporate contract ID for board-only reconciliation<input id="gsc-reconcileId"></label><button id="gsc-reconcile" type="button">VERIFY RECEIPTS / RECONCILE BOARD</button><pre id="gsc-reconcileResult" hidden></pre>
+</section></div></div></section>
+<section class="panel"><h2>Recent Closed Contracts</h2><div id="history"></div></section>
+<section class="panel"><h2>Closeout Audit Trail</h2><div id="audit"></div></section>
+</section></main>
+
+<div id="modal" class="modal hidden"><div class="shell">
+<div class="mhead"><div><div id="mkicker" class="label">CONTRACT RESOLUTION</div><h2 id="mtitle">CONTRACT</h2><div id="mmeta" class="small"></div></div><button id="x" class="btn">×</button></div>
+<div class="grid">
+<label><span class="label">CLOSEOUT STATUS</span><select id="cstatus" class="select"><option>Completed</option><option>Failed</option><option>Abandoned</option></select></label>
+<label><span class="label">CLOSED DATE</span><input id="closed" class="field" placeholder="YYYY-DDD"></label>
+<label><span class="label">GROSS AUTHORIZED PAYOUT (CR)</span><input id="gross" class="field" type="number" min="0" step="0.01"></label>
+<label><span class="label">CONTRACTOR COMPENSATION (CR)</span><input id="contractor" class="field" type="number" min="0" step="0.01" value="0"></label>
+<div id="contractorNote" class="small span2"></div>
+<label class="span2"><span class="label">PLAYER-SAFE CLOSEOUT SUMMARY</span><textarea id="summary" class="textarea" maxlength="800"></textarea></label>
+<label class="span2"><span class="label">CANONICAL OUTCOME — WARDEN-ONLY (OPTIONAL)</span><textarea id="outcome" class="textarea" maxlength="1600" placeholder="Blank preserves the audited pre-closeout Outcome."></textarea></label>
+</div>
+<div class="calc"><div><span class="label">GROSS</span><strong id="cg">0cr</strong></div><div><span class="label">CONTRACTOR</span><strong id="cc">−0cr</strong></div><div><span class="label">NET CREW PAYOUT</span><strong id="cn">0cr</strong></div></div>
+<div id="review" class="review"></div>
+
+<div class="rewardbox">
+<div class="rewardhead"><div><div class="label">STRUCTURED PROGRESSION / REWARDS</div><div class="small">Explicit existing-ledger changes only. No generic reputation points and no ambiguous Contacts & Favors rows.</div></div><button id="addReward" class="btn mini" type="button">+ ADD REWARD</button></div>
+<div id="rewardAvailability" class="small" style="margin-top:8px"></div>
+<div id="rewardList" class="rewardlist"></div>
+</div>
+
+<div id="result" class="notice hidden"></div><div id="details" class="hidden"></div>
+<div class="mactions"><button id="cancel" class="btn">CANCEL</button><button id="preview" class="btn primary">PREVIEW CHANGES</button><button id="commit" class="btn primary" disabled>COMMIT CLOSEOUT</button></div>
+</div></div>
+
+
+
+</body>
+</html>

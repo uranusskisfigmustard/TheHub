@@ -1,0 +1,27 @@
+# Warden Console maintenance
+
+## Rollback and parity baseline
+
+[5a0358f](https://github.com/uranusskisfigmustard/TheHub/tree/5a0358f5c685918a8f832f295306421d083cb9d0) is the pre-consolidation source. Pages run 50653537731 and exact-release run 50653539214 passed. Keep this commit and the original standalone files for recovery. The console at this revision replaced the document with warden-base-v1.html, injected player-visual and performance CSS after two inline style blocks, and deferred 36 scripts after three inline controllers. Original order below uses warden- prefixes and .js suffixes unless stated. Service names omit the warden prefix except GSC. Rows describe the original dependencies and the regression checks to preserve.
+
+| Order and owner | Inputs, state and listeners | Routes and parity checks |
+|---|---|---|
+| Base inline 1 | Auth submit, saved token and expiry, lock, Refresh, card click, Escape, modal input, contract-open event | auth, feed, rewardoptions, preview, close, amend, undo. Preserve exact IDs, audit receipts, prior structured rewards, gross less contractor, explicit confirmation, edits invalidate preview. |
+| Base inline 2 and 3 | Console visibility, ship link, corporate contracts, form input, generation, expected settlement | gscsetup, feed, gscsettlementprepare, gscsettlementcommit, gscreconcileboard. Pooled qualification, precheck, confirmation, receipt and board-only reconciliation. Keep corporate records out of personal closeout. |
+| api, post-bridge | POST frame message, nonce, trusted origin and frame ancestry, timeout, detached script callback | One request per write, retain rejection and unknown outcome. No GET fallback. |
+| v1-3 | Click and Escape, feed copy, rewardoptions and pending threads | Contractor name and continuity on preview, close, amend. Separate these from basic reward editor on restore. |
+| v1-4, v1-5 | Session modal and input, context, state changes and token | sessionpreview context only, then actual preview, sessionclose. Bind reviewed state and token. |
+| v1-6, closeout-prefill-v1, v1-7 | Contract-open, change, manual edits, history, version and contact exclusions | feed, preview, close, amend. Preserve decision basis, reason, conditional rewards, contractor defaults, Contacts and Favors. No invented canonical outcome. |
+| v1-8, v1-9 | Adjustment and training forms, history, lock and Refresh | adjust and progression families, each feed/preview/commit/undo. Preserve target, preview token and audit transaction. |
+| v2-0, v2-1, v2-2 | NPC and faction selection, details, forms, filters, restriction labels | npc and faction feed/preview/commit/undo. Preserve canonical names, history and version gates. |
+| v2-3, v2-6, portrait-render-guard, evidence-labels | Session version, selected NPC, manifest queue, image load/error, evidence rows | version, npcfeed, npcportraitmanifest, npcportrait. Retain cache miss refresh, lock cleanup and error labels. |
+| layout-v1, layout-v2, layout-v2-1, layout-v3 | Workspace click, counts, sessionStorage selection and context, keyboard search, status and detail observers | feed, version, npcfeed, factionfeed, progressionfeed, sessionpreview context, npcportraitmanifest. Verify dashboard, health, search, recent context, workspace recovery and clearing. |
+| numbered-missions, classified-requests, reject-v1, participants-v1 | Mission panel, cards, decision, participant selection, explicit confirmation | classifiedrequests, classifiedresolve, reject, participants. Keep correction before closeout, refusal and reload paths. |
+| player-reference-preview, grouping-seed, richtext-styles, richtext, editor-patch (all player-reference) | Seed protection, browser draft, edit, grade tables, reset, save and reload | referenceget, referencestart, referencechunk, referencecommit. Draft only. Retain chunk order and save ID. |
+| contract-submissions-v1, between-session-v1 | Feed cards, submission IDs, contract-open, status, linked audit marker, undo | submissions, adjustfeed/preview/commit/undo, close, undo. Apply Stress only after successful eligible close, compensate in reverse, report incomplete recovery. |
+| purchase-test-admin, purchase-test-diagnostic | Admin activation, busy, backup, timer, preview token, stale backend | purchaseteststate/start/touch/preview/rollback. Explicit confirmation and unavailable backend guard. |
+| header-nav-v1, readiness-v1 | Five groups, eight workspaces, counts, status, pageshow | Locked, connecting, ready and error. Recovery controls remain reachable at desktop and mobile widths. |
+
+Ship administration has its own entry, warden-ship-repairs.html. Keep authenticated read, draft fallback and verified commit separate. Player-side qualification stays with the board. The active reference preview is part of the editor. Other unlisted warden scripts including entry, shell, routes, session, dashboard, contracts, reference, alternate editor, glitch/display experiments, v2-5 and the v11 entry are outside this production graph. Do not import those as substitutes.
+
+Baseline hazards include overlapping feed reads, a second dynamic between-session script load from reject, five appendChild patches plus the bridge, a separate head.append path in the reference editor, and independent submission and purchase transports. Compare the checkout graph and isolated request counts before promotion. Never test mutations against the live service.
