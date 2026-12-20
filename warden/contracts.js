@@ -2,7 +2,8 @@ Warden.define('classifieds', (app) => {
   'use strict';
 
   const PANEL_ID = 'wardenClassifiedRequestsPanel';
-  let busy = false;
+  let busy = false,
+    loadId = 0;
 
   const esc = app.esc;
   const money = (v) => (Number(v) || 0).toLocaleString(undefined, { maximumFractionDigits: 2 }) + 'cr';
@@ -65,23 +66,27 @@ Warden.define('classifieds', (app) => {
       );
   }
 
-  async function load() {
-    const s = app.session();
+  async function load(keepReceipt = false) {
+    const s = app.session(),
+      id = ++loadId;
     if (!s) return;
+    panel().classList.remove('hidden');
+    const cards = document.getElementById('wcrCards');
+    cards.textContent = 'Checking requests…';
+    if (!keepReceipt) hideResult();
+    app.briefing.pending(undefined);
     try {
       const r = await app.request('wardenclassifiedrequests', { session: s });
-      if (!r?.ok) {
-        if (String(r?.error || r?.message || '').includes('Unknown contract-service action')) return;
-        throw new Error(r?.error || r?.message || 'Could not load classified requests.');
-      }
-      hideResult();
+      if (id !== loadId) return;
+      if (!r?.ok || !Array.isArray(r.pending))
+        throw new Error(r?.error || 'Could not load classified requests.');
       render(r);
+      app.briefing.pending(r.pending);
     } catch (e) {
-      if (
-        document.getElementById(PANEL_ID) &&
-        !document.getElementById(PANEL_ID).classList.contains('hidden')
-      )
-        showResult(String(e?.message || e), 'bad');
+      if (id !== loadId) return;
+      cards.textContent = 'Requests unavailable. Refresh before making a decision.';
+      if (!keepReceipt) showResult(String(e?.message || e), 'bad');
+      app.briefing.pending(null);
     }
   }
 
@@ -99,10 +104,11 @@ Warden.define('classifieds', (app) => {
     try {
       const r = await app.request('wardenclassifiedresolve', { session: s, request: id, decision });
       if (!r?.ok) throw new Error(r?.error || r?.message || 'Request could not be resolved.');
-      showResult(r.message || 'REQUEST ' + verb + 'D', 'ok');
-      await load();
+      if (app.session() !== s) return;
+      showResult(r.message || (decision === 'approve' ? 'REQUEST APPROVED' : 'REQUEST DENIED'), 'ok');
+      await load(true);
     } catch (e) {
-      showResult(String(e?.message || e), 'bad');
+      if (app.session() === s) showResult(String(e?.message || e), 'bad');
     } finally {
       busy = false;
       document
@@ -113,6 +119,12 @@ Warden.define('classifieds', (app) => {
 
   panel();
   app.onRefresh(() => load());
+  app.onLock(() => {
+    ++loadId;
+    document.getElementById('wcrCards').replaceChildren();
+    hideResult();
+    panel().classList.add('hidden');
+  });
 });
 
 Warden.define('reject', (app) => {
@@ -396,9 +408,8 @@ Warden.define('participants', (app) => {
 Warden.define('submissions', (app) => {
   'use strict';
 
-  const $ = (id) => document.getElementById(id);
   let submissions = [],
-    loading = false;
+    loadId = 0;
 
   const esc = app.esc;
   function norm(s) {
@@ -450,25 +461,28 @@ Warden.define('submissions', (app) => {
     });
   }
   async function load() {
-    const token = app.session();
-    const consoleEl = $('console');
-    if (!token || !consoleEl || consoleEl.classList.contains('hidden') || loading) return;
-    loading = true;
+    const token = app.session(),
+      id = ++loadId;
+    submissions = [];
+    if (!token) return;
     try {
       const response = await app.request('wardensubmissions', { session: token });
-      if (!response?.ok)
-        throw new Error(response?.error || response?.message || 'Could not load player submissions.');
-      submissions = Array.isArray(response.submissions) ? response.submissions : [];
+      if (id !== loadId) return;
+      if (!response?.ok || !Array.isArray(response.submissions)) throw Error('Submissions unavailable');
+      submissions = response.submissions;
       render();
+      app.briefing.submitted(
+        [...document.querySelectorAll('#cards article.card')].map(
+          (card) => groupFor(cardIdentifier(card), card.querySelector('.title')?.textContent).length,
+        ),
+      );
     } catch (_) {
-      /* Base Warden console owns authentication and service errors. */
-    } finally {
-      loading = false;
+      if (id === loadId) app.briefing.submitted(null);
     }
   }
-
   app.onRefresh(() => load());
   app.onLock(() => {
+    ++loadId;
     submissions = [];
   });
 });

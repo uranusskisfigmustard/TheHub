@@ -102,7 +102,7 @@ Warden.define('sessionClose', (app) => {
 
   async function openSessionClose() {
     const token = app.session();
-    if (!token) return;
+    if (!token || $('console').inert || !$('sessionCloseModal').classList.contains('hidden')) return;
     invalidate();
     $('sessionCloseCommit').disabled = true;
     $('sessionClosePreview').classList.add('hidden');
@@ -112,8 +112,8 @@ Warden.define('sessionClose', (app) => {
     $('scStateControls').replaceChildren();
     $('sessionClosePreviewBtn').disabled = true;
     $('sessionCloseContext').innerHTML = '<div class="ctx">LOADING SESSION CONTEXT…</div>';
+    const id = ++contextLoad;
     try {
-      const id = ++contextLoad;
       const c = await app.request('wardensessionpreview', { session: token, contextOnly: 'true' });
       if (!c?.ok) throw new Error(c?.error || 'Session Close context unavailable.');
       if (id !== contextLoad) return;
@@ -126,7 +126,9 @@ Warden.define('sessionClose', (app) => {
       $('scStart').value = c.campaignDate || '';
       $('scEnd').value = c.campaignDate || '';
       $('scRealDate').value = new Date().toISOString().slice(0, 10);
+      app.dashboard.contextFromSession();
     } catch (e) {
+      if (id !== contextLoad) return;
       $('sessionCloseContext').innerHTML =
         `<div class="ctx" style="border-color:var(--danger)">${esc(e.message || e)}</div>`;
       $('sessionCloseVersion').textContent = 'SESSION CLOSE BACKEND NOT AVAILABLE';
@@ -202,7 +204,11 @@ Warden.define('sessionClose', (app) => {
       $('sessionCloseResult').textContent = `SESSION ${r.sessionNumber} RECORDED // ${r.receipt}`;
       $('sessionCloseResult').className = 'notice ok';
       invalidate();
-      setTimeout(closeSessionClose, 900);
+      const completed = contextLoad;
+      setTimeout(() => {
+        if (completed === contextLoad) closeSessionClose();
+      }, 900);
+      app.console.feed(true);
     } catch (e) {
       $('sessionCloseResult').textContent = String(e.message || e);
       $('sessionCloseResult').className = 'notice bad';
@@ -378,4 +384,5 @@ Warden.define('sessionClose', (app) => {
     setStatus('Unlock Warden Console to verify Session Close backend.');
   });
   app.onRefresh(check);
+  return { open: openSessionClose };
 });
