@@ -5,7 +5,7 @@
   const POST_SOURCE = 'mothership-contract-service-post';
   const DEFAULT_SESSION_KEY = 'mothership_hub_board_session_v1';
   const DEFAULT_EXPIRY_KEY = 'mothership_hub_board_session_expiry_v1';
-  const BUNDLE_CACHE_KEY = 'mothership_hub_purchase_bundle_v4';
+  const BUNDLE_CACHE_KEY = 'mothership_hub_purchase_bundle_v5';
   const STATIC_CHARACTERS = Object.freeze(['Prudence Greymore', 'John Sobieski', 'Cassidy Wright']);
   const SPECIAL_REQUEST_ITEMS = Array.isArray(window.HubSpecialRequests) ? window.HubSpecialRequests : [];
   const normalizedItemName = value => String(value || '')
@@ -28,7 +28,7 @@
     const sessionKey = String(options.sessionKey || DEFAULT_SESSION_KEY);
     const expiryKey = String(options.sessionExpiryKey || DEFAULT_EXPIRY_KEY);
     if (!api) throw new Error('Purchase Board API endpoint is unavailable.');
-    let characters = [...STATIC_CHARACTERS, 'JSCTWJC'];
+    let characters = [...STATIC_CHARACTERS, 'GSC'];
     let selectedCharacter = '';
     let sessionToken = '';
     let sessionExpiry = 0;
@@ -204,7 +204,7 @@
       names.forEach(name => {
         const source = payload.catalogs[name];
         if (!source || typeof source !== 'object') return;
-        catalogs[name] = {
+        catalogs[name === 'JSCTWJC' ? 'GSC' : name] = {
           finance: source.finance || null,
           items: Array.isArray(source.items) ? source.items : []
         };
@@ -212,7 +212,7 @@
       if (!Object.keys(catalogs).length) return null;
       return {
         ok: true,
-        characters: names,
+        characters: [...new Set(names.map(name => name === 'JSCTWJC' ? 'GSC' : name))],
         principalCap: Number(payload.principalCap || 0),
         catalogs
       };
@@ -323,7 +323,7 @@
     }
     const isAuthFailure = payload => /board authentication required|invalid board access code|session|authentication/i.test(String(payload?.error || payload?.message || ''));
     function renderCharacters() {
-      characterControls.innerHTML = [...new Set([...characters, 'JSCTWJC'])].map(name => `
+      characterControls.innerHTML = [...new Set([...characters, 'GSC'])].map(name => `
         <button type="button"
           class="purchase-character-btn${selectedCharacter === name ? ' active' : ''}"
           data-purchase-character="${esc(name)}"
@@ -340,7 +340,7 @@
         financeRoot.innerHTML = '';
         return;
       }
-      const cells = selectedCharacter === 'JSCTWJC' ? [
+      const cells = selectedCharacter === 'GSC' ? [
         ['BUSINESS CASH', finance.personalBalance], ['BUSINESS CREDIT USED', finance.principalBalance],
         ['BUSINESS CREDIT AVAILABLE', finance.financingAvailable], ['BUSINESS CREDIT LIMIT', finance.principalCap]
       ] : [
@@ -541,10 +541,10 @@
           Number(item.catalogRow) <= 1) return;
       const funding = affordability(item);
       currentItem = item;
-      if (selectedCharacter === 'JSCTWJC') {
+      if (selectedCharacter === 'GSC') {
         modalTitle.textContent = 'Request business purchase';
         modalBody.innerHTML = '<div class="purchase-summary">' +
-          summaryRow('Buyer / Recipient', 'JSCTWJC') + summaryRow('Item', item.item) +
+          summaryRow('Buyer / Recipient', 'GSC') + summaryRow('Item', item.item) +
           summaryRow('Price', item.priceLabel || credit(item.price)) +
           summaryRow('Business cash', credit(finance?.personalBalance)) +
           summaryRow('Credit required', credit(funding.shortfall || 0)) + '</div>' +
@@ -631,7 +631,7 @@
           payload = null;
         }
         if (!payload) {
-          const fallbackCharacters = (characters.length ? characters : [...STATIC_CHARACTERS]).filter(name => name !== 'JSCTWJC');
+          const fallbackCharacters = (characters.length ? characters : [...STATIC_CHARACTERS]).filter(name => name !== 'GSC');
           const entries = await Promise.all(fallbackCharacters.map(async character => {
             const single = await request('purchasecatalog', { session: sessionToken, character });
             if (!single || single.ok !== true) throw new Error(single?.error || `Purchase catalog unavailable for ${character}.`);
@@ -679,7 +679,7 @@
       try {
         let requestId = '';
         const requestKey = 'mothership_business_request_' + String(item.catalogRow);
-        if (selectedCharacter === 'JSCTWJC') {
+        if (selectedCharacter === 'GSC') {
           requestId = localStorage.getItem(requestKey) || '';
           if (!requestId) {
             const bytes = new Uint8Array(16);
@@ -691,7 +691,7 @@
         const payload = await request('purchasecommit', {
           requestId: requestId,
           session: sessionToken,
-          character: selectedCharacter,
+          character: selectedCharacter === 'GSC' ? 'JSCTWJC' : selectedCharacter,
           catalogRow: item.catalogRow,
           financeConfirmed: funding.shortfall > 0.005 ? 'true' : 'false'
         });
@@ -712,7 +712,7 @@
           }
           throw new Error(payload?.error || payload?.message || 'Purchase could not be completed.');
         }
-        if (selectedCharacter === 'JSCTWJC' && payload.queued === true) {
+        if (selectedCharacter === 'GSC' && payload.queued === true) {
           localStorage.removeItem('mothership_business_request_' + String(item.catalogRow));
           closeModal(true);
           setStatus(payload.message || 'REQUEST SUBMITTED FOR WARDEN APPROVAL', 'ok');
@@ -735,7 +735,7 @@
         if (!modal.hidden && currentItem) {
           const updatedFunding = affordability(currentItem);
           confirmButton.disabled = !updatedFunding.ok || !catalogLive;
-          confirmButton.textContent = selectedCharacter === 'JSCTWJC' ? 'SUBMIT REQUEST' : (updatedFunding.shortfall > 0.005 ? 'CONFIRM & FINANCE' : 'CONFIRM PURCHASE');
+          confirmButton.textContent = selectedCharacter === 'GSC' ? 'SUBMIT REQUEST' : (updatedFunding.shortfall > 0.005 ? 'CONFIRM & FINANCE' : 'CONFIRM PURCHASE');
         }
       }
     }
@@ -759,7 +759,7 @@
       try {
         const bundle = await loadBundleLive(force);
         if (selectedCharacter && bundle.catalogs?.[selectedCharacter]) applyCatalog(selectedCharacter, bundle, true);
-        else if (selectedCharacter === 'JSCTWJC') setStatus('BUSINESS CATALOG UNAVAILABLE — BACKEND UPDATE REQUIRED', 'error');
+        else if (selectedCharacter === 'GSC') setStatus('BUSINESS CATALOG UNAVAILABLE — BACKEND UPDATE REQUIRED', 'error');
       } catch (error) {
         if (isAuthFailure({ error: error?.message })) {
           clearSession();
