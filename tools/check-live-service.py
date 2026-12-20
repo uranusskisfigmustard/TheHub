@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""Read-only public feeds and unauthenticated authorization rejection tests.
+
+No credential, mutating route, actual preview with a session, or response body is
+logged. These tests do not establish the installed version of private code.
+"""
+import argparse
+import concurrent.futures
+import html
+import json
+import math
+import os
+import re
+import secrets
+import urllib.parse
+import urllib.request
+
+PUBLIC=("jobsfeed","classifiedsfeed","contractfeed","statements","shiprepairsfeed")
+WARDEN_REJECT=("wardenfeed","wardenrewardoptions","wardenpreview","wardensessionpreview",
+               "wardennpcportraitmanifest","wardenprogressionfeed","wardenshiprepairsget","gscsetup")
+BOARD_REJECT=("purchasebundle",)
+SHIP_IDS={"life-support","thruster-vector","long-range-sensors","cargo-handling","warp-core"}
+JOB_FIELDS={"Display","Sort Order","Job ID","Title","Employer","Pay","Work Type","Good Fit",
+            "Preferred Skills","Required Skills","Qualification","Summary","Details"}
+
+def require(condition,message):
+    if not condition:raise ValueError(message)
+
+def decode_response(raw,rid):
+    simple={'n':'\n','r':'\r','t':'\t','b':'\b','f':'\f','v':'\v','\\':'\\','"':'"',"'":"'",'/':'/'}
+    def unescape_layer(v):
+        def decode(m):
+            token=m.group(1)
+            if token.startswith(('x','u')) and len(token)>1:
+                return chr(int(token[1:],16))
+            return simple[token]
+        return re.sub(r'''\\(x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|[nrtbfv\\/"'])''',decode,v)
+    candidates=[raw]
+    for _ in range(4):
+        for v in candidates[:]:
+            for decoded in (html.unescape(v),unescape_layer(v)):
+                if decoded not in candidates:candidates.append(decoded)
+    for v in candidates:
+        for m in re.finditer(r'window\.top\.postMessage\(\s*(\{)',v):
+            try:envelope,_=json.JSONDecoder().raw_decode(v[m.start(1):])
+            except (ValueError,TypeError):continue
+            if (isinstance(envelope,dict) and envelope.get("requestId")==rid
+                    and envelope.get("source")=="mothership-contract-service-post"):
+                return envelope["payload"]
+    raise ValueError("Service response wrapper not decoded")
+
+def request(action):
+    require(action in PUBLIC+WARDEN_REJECT+BOARD_REJECT,"Route outside read-only smoke allowlist")
+    rid="post-smoke-"+secrets.token_hex(12)
+    body=urllib.parse.urlencode({"action":action,"requestId":rid}).encode()
+    with urllib.request.urlopen(urllib.request.Request(os.environ["SERVICE_URL"],data=body),timeout=40) as response:
+        raw=response.read().decode()
+    try:return decode_response(raw,rid)
+    except ValueError:raise ValueError(action+": service envelope not decoded; no response body logged") from None
+
+def numeric(value):return type(value) in (int,float) and math.isfinite(value)
+
+def validate(action,p):
+    require(isinstance(p,dict) and type(p.get("ok")) is bool,action+": invalid envelope")
+    if action in WARDEN_REJECT+BOARD_REJECT:
+        require(p["ok"] is False,action+": missing authentication rejection")
+        require(re.search(r"(warden|board) authentication required|invalid warden session",str(p.get("error","")),re.I) is not None,
+                action+": expected explicit authentication rejection")
+        require(not any(k in p for k in ("data","active","history","options","rows","contracts","catalogs")),action+": protected data exposed")
+        return
+    require(p["ok"] is True,action+": public feed not successful")
+    if action=="jobsfeed":
+        rows=p.get("jobs")
+        require(isinstance(rows,list),"Jobs feed rows missing")
+        require(all(isinstance(row,dict) and set(row)<=JOB_FIELDS and row.get("Job ID") and row.get("Title") for row in rows),"Jobs public allowlist mismatch")
+        require(len({row["Job ID"] for row in rows})==len(rows),"Duplicate job IDs")
+    elif action=="classifiedsfeed":
+        require(isinstance(p.get("classifieds"),list),"Classifieds rows missing")
+    elif action=="contractfeed":
+        require(isinstance(p.get("active"),list) and isinstance(p.get("history"),list),"Contract portfolio schema")
+        for row in p["active"]+p["history"]:
+            require("GSC" not in row.get("participants",[]),"Corporate assignment leaked into public PC portfolio")
+    elif action=="statements":
+        rows=p.get("statements")
+        require(isinstance(rows,list) and rows,"Statement rows missing")
+        keys={str(row.get("key","")).lower() for row in rows}
+        require({"john","prue"}<=keys and bool(keys&{"cassidy","cassidy-wright"}),"Expected PC statements missing")
+        require(keys<={"john","prue","cassidy","cassidy-wright","business"},"Unexpected statement key")
+        require(all(isinstance(row.get("statementText"),str) and row["statementText"].strip() for row in rows),"Statement text missing")
+    elif action=="shiprepairsfeed":
+        d=p.get("data")
+        require(isinstance(d,dict) and set(d)=={"asOf","items"},"Ship repair public schema")
+        rows=d["items"]
+        require(len(rows)==len(SHIP_IDS) and {r["id"] for r in rows}==SHIP_IDS,"Ship repair IDs")
+        for r in rows:
+            require(set(r)=={"id","system","estimate","completion","status","effect"},"Ship repair field allowlist")
+            require(numeric(r["estimate"]) and r["estimate"]>0 and numeric(r["completion"]) and 0<=r["completion"]<=100,"Ship repair numeric invariant")
+        # Estimates and completion are campaign data, not invariant constants.
+
+def check(action):
+    validate(action,request(action))
+    print(action+": PASS",flush=True)
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--ship-only",action="store_true")
+    args=parser.parse_args()
+    actions=("shiprepairsfeed","wardenshiprepairsget") if args.ship_only else PUBLIC+WARDEN_REJECT+BOARD_REJECT
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+        list(pool.map(check,actions))
+    print(f"PASS: {len(actions)} read-only/unauthenticated route checks; no mutation routes or credentials used.")
+
+if __name__=="__main__":main()

@@ -11,43 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Verify public feed and reject unauthenticated Warden read
+      - uses: actions/checkout@v4
+      - name: Verify ship repair schema and unauthenticated rejection
         env:
           SERVICE_URL: 'https://script.google.com/macros/s/AKfycbzeW8vTooOCNEBia3_EMQ10r7BcbakXIwCD4ZaEOUEBOdCXl09tRHj76oxcUcsOKQK0/exec'
-        run: |
-          python3 - <<'PY'
-          import urllib.request, urllib.parse, json, re, os
-          def request(action):
-              payload = urllib.parse.urlencode({'action':action,'requestId':'ship-repairs-smoke'}).encode()
-              with urllib.request.urlopen(urllib.request.Request(os.environ['SERVICE_URL'],data=payload),timeout=30) as response:
-                  html=response.read().decode()
-              import html as html_lib
-              candidates=[html]
-              for _ in range(3):
-                  for v in candidates[:]:
-                      decoded=html_lib.unescape(v)
-                      decoded=re.sub(r'\\x([0-9a-fA-F]{2})',lambda m:chr(int(m.group(1),16)),decoded)
-                      decoded=re.sub(r'\\u([0-9a-fA-F]{4})',lambda m:chr(int(m.group(1),16)),decoded)
-                      decoded=decoded.replace(r'\"','"').replace(r"\'","'").replace(r'\/','/').replace(r'\\','\\')
-                      if decoded not in candidates: candidates.append(decoded)
-              match=next((m for v in candidates if (m:=re.search(r'window\.top\.postMessage\((\{.*?\}),\s*"\*"\s*\)',v,re.S))),None)
-              if not match:
-                  title=re.search(r'<title>(.*?)</title>',html,re.I|re.S)
-                  raise RuntimeError('Service envelope missing; response bytes='+str(len(html))+'; title='+str(title.group(1)[:100] if title else '(none)'))
-              envelope=json.loads(match.group(1))
-              assert envelope['requestId']=='ship-repairs-smoke'
-              return envelope['payload']
-          p=request('shiprepairsfeed')
-          assert p.get('ok') is True, 'Public repair feed not available'
-          data=p['data']
-          assert set(data)=={'asOf','items'}
-          ids={'life-support','thruster-vector','long-range-sensors','cargo-handling','warp-core'}
-          assert len(data['items'])==5 and {x['id'] for x in data['items']}==ids
-          assert all(set(x)=={'id','system','estimate','completion','status','effect'} for x in data['items'])
-          assert sum(x['estimate'] for x in data['items'])==5950000
-          assert all(0<=x['completion']<=100 for x in data['items'])
-          print('Public feed: five allowlisted rows, expected estimate, valid percentages.')
-          q=request('wardenshiprepairsget')
-          assert q.get('ok') is False and 'data' not in q, 'Unauthenticated read was not rejected'
-          print('Unauthenticated Warden read rejected. No write action called.')
-          PY
+        run: python3 tools/check-live-service.py --ship-only

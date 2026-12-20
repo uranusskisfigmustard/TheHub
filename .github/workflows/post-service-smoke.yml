@@ -2,6 +2,13 @@ name: POST service compatibility smoke check
 on:
   push:
     paths:
+      - 'warden-api.js'
+      - 'warden-post-bridge.js'
+      - 'board.js'
+      - 'purchases.js'
+      - 'contract-logs.js'
+      - 'contract-log-submissions.js'
+      - 'tools/check-live-service.py'
       - '.github/workflows/post-service-smoke.yml'
   workflow_dispatch:
 permissions:
@@ -11,58 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Confirm public feed and protected route parity
+      - uses: actions/checkout@v4
+      - name: Verify public feeds and protected route parity
         env:
           SERVICE_URL: 'https://script.google.com/macros/s/AKfycbzeW8vTooOCNEBia3_EMQ10r7BcbakXIwCD4ZaEOUEBOdCXl09tRHj76oxcUcsOKQK0/exec'
-        run: |
-          python3 - <<'PY'
-          import concurrent.futures, html as html_lib, json, os, re, urllib.parse, urllib.request
-          def request(action):
-              rid='post-smoke-'+action
-              body=urllib.parse.urlencode({'action':action,'requestId':rid}).encode()
-              with urllib.request.urlopen(urllib.request.Request(os.environ['SERVICE_URL'],data=body),timeout=35) as response:
-                  raw=response.read().decode()
-              # Decode one JavaScript string-escape layer at a time. In particular,
-              # don't turn JSON's escaped newlines into literal control characters
-              # while decoding an outer Apps Script HTML wrapper.
-              simple={'n':'\n','r':'\r','t':'\t','b':'\b','f':'\f','v':'\v','\\':'\\','"':'"',"'":"'",'/':'/'}
-              def unescape_layer(v):
-                  def decode(m):
-                      token=m.group(1)
-                      if token.startswith(('x','u')) and len(token)>1:
-                          return chr(int(token[1:],16))
-                      return simple[token]
-                  return re.sub(r'''\\(x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|[nrtbfv\\/"'])''',decode,v)
-              candidates=[raw]
-              for _ in range(4):
-                  for v in candidates[:]:
-                      for decoded in (html_lib.unescape(v),unescape_layer(v)):
-                          if decoded not in candidates: candidates.append(decoded)
-              for v in candidates:
-                  for m in re.finditer(r'window\.top\.postMessage\(\s*(\{)',v):
-                      try:
-                          envelope,_=json.JSONDecoder().raw_decode(v[m.start(1):])
-                      except (ValueError, TypeError):
-                          continue
-                      if envelope.get('requestId')==rid and envelope.get('source')=='mothership-contract-service-post':
-                          return envelope['payload']
-              raise RuntimeError(action+': service envelope not decoded; response bytes='+str(len(raw))+'; marker='+str(any('window.top.postMessage' in v for v in candidates))+'; no response data logged')
-          def check(action):
-              p=request(action)
-              if action=='statements':
-                  assert p.get('ok') is True, 'Statements POST did not succeed'
-                  rows=p.get('statements')
-                  assert isinstance(rows,list) and rows, 'No statement rows'
-                  assert all(str(r.get('key','')).lower() in {'john','prue','cassidy','cassidy-wright','business'} for r in rows), 'Unexpected statement key'
-                  assert all(isinstance(r.get('statementText'),str) for r in rows), 'Statement schema mismatch'
-              elif action=='jobsfeed':
-                  assert p.get('ok') is True and isinstance(p.get('jobs'),list), 'Jobs POST unavailable'
-              else:
-                  assert p.get('ok') is False, action+': unauthenticated request not rejected'
-                  assert re.search(r'warden authentication required|invalid warden session',str(p.get('error','')),re.I), action+': expected authentication rejection'
-              print(action+': PASS')
-          actions=['statements','jobsfeed','wardenfeed','wardenrewardoptions','wardenpreview','wardensessionpreview','wardennpcportraitmanifest']
-          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
-              list(pool.map(check,actions))
-          print('All read-only and unauthenticated preview checks passed. No mutation action or credentials used.')
-          PY
+        run: python3 tools/check-live-service.py
