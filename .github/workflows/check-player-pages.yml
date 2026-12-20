@@ -6,6 +6,9 @@ on:
       - '*.html'
       - 'player-shell.js'
       - 'warden-api.js'
+      - 'board.js'
+      - 'contract-log-submissions.js'
+      - 'tools/test-api-hardening.cjs'
       - 'warden-post-bridge.js'
       - 'statements.js'
       - 'contract-logs.js'
@@ -34,6 +37,9 @@ on:
       - '*.html'
       - 'player-shell.js'
       - 'warden-api.js'
+      - 'board.js'
+      - 'contract-log-submissions.js'
+      - 'tools/test-api-hardening.cjs'
       - 'warden-post-bridge.js'
       - 'statements.js'
       - 'contract-logs.js'
@@ -101,3 +107,9 @@ jobs:
           node --check statements.js
           node --check contract-logs.js
           node tools/test-post-migration.cjs
+
+      - name: Validate consolidated API and response guards
+        run: |
+          node --check board.js
+          node --check contract-log-submissions.js
+          node tools/test-api-hardening.cjs

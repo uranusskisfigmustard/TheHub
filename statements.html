@@ -43,11 +43,11 @@
 
   <script src="player-routes.js?v=20261117-remove-business-statement-link1"></script>
   <script src="player-shell.js?v=20261014-warden-shortcut1"></script>
-  <script src="warden-api.js?v=20261220-post1"></script>
+  <script src="warden-api.js?v=20261220-api2"></script>
   <script src="statements.js?v=20261220-post1"></script>
   <script>
     (() => {
-      const STATEMENTS_API = 'https://script.google.com/macros/s/AKfycbzeW8vTooOCNEBia3_EMQ10r7BcbakXIwCD4ZaEOUEBOdCXl09tRHj76oxcUcsOKQK0/exec';
+      const STATEMENTS_API = window.HubApi?.endpoint || '';
 
       if (!window.HubStatementsContent || typeof window.HubStatementsContent.render !== 'function') {
         throw new Error('Statements content module failed to load.');
