@@ -8,10 +8,7 @@ Warden.define('managers', (app) => {
   const npcMeta = new Map();
   const facMeta = new Map();
   let factionRestrictions = [];
-  let metaLoading = false,
-    metaLoaded = false,
-    managerScheduled = false;
-
+  let managerScheduled = false;
   function safeGet(k) {
     try {
       return sessionStorage.getItem(k) || '';
@@ -216,44 +213,6 @@ Warden.define('managers', (app) => {
     }, 45);
   }
 
-  async function loadMeta(refresh = false) {
-    if (metaLoading || !app.session() || (!refresh && metaLoaded)) return;
-    metaLoading = true;
-    if (refresh) {
-      metaLoaded = false;
-      npcMeta.clear();
-      facMeta.clear();
-      factionRestrictions = [];
-    }
-    let got = false;
-    try {
-      const [n, f] = await Promise.allSettled([
-        app.request('wardennpcfeed', { session: app.session() }),
-        app.request('wardenfactionfeed', { session: app.session() }),
-      ]);
-      if (n.status === 'fulfilled' && n.value?.ok) {
-        got = true;
-        npcMeta.clear();
-        (n.value.npcs || []).forEach((x) => npcMeta.set(String(x.name || ''), x));
-      }
-      if (f.status === 'fulfilled' && f.value?.ok) {
-        got = true;
-        facMeta.clear();
-        (f.value.factions || []).forEach((x) => {
-          facMeta.set(String(x.name || ''), x);
-          if (x.canonicalName) facMeta.set(String(x.canonicalName), x);
-        });
-        factionRestrictions = Array.isArray(f.value.restrictions) ? f.value.restrictions : [];
-      }
-      if (got) {
-        metaLoaded = true;
-        scheduleManagers();
-      }
-    } finally {
-      metaLoading = false;
-    }
-  }
-
   function installContextAction(detailId, sourceId, label, className) {
     const d = $(detailId),
       source = $(sourceId);
@@ -382,7 +341,7 @@ Warden.define('managers', (app) => {
       restored = true;
       persistWorkspace();
     }
-    loadMeta(true);
+
     quietStatuses();
   });
   app.onLock(() => {
@@ -392,31 +351,21 @@ Warden.define('managers', (app) => {
     npcMeta.clear();
     facMeta.clear();
     factionRestrictions = [];
-    metaLoaded = false;
   });
-  const npcList = $('npcList');
-  if (npcList) new MutationObserver(scheduleManagers).observe(npcList, { childList: true });
-  const facList = $('facList');
-  if (facList) new MutationObserver(scheduleManagers).observe(facList, { childList: true });
-  const npcDetail = $('npcDetail');
-  if (npcDetail)
-    new MutationObserver(() => setTimeout(installContextActions, 25)).observe(npcDetail, {
-      childList: true,
-      subtree: false,
-    });
-  const facDetail = $('facDetail');
-  if (facDetail)
-    new MutationObserver(() => setTimeout(installContextActions, 25)).observe(facDetail, {
-      childList: true,
-      subtree: false,
-    });
-  ['npcEdit', 'facEdit'].forEach((id) => {
-    const el = $(id);
-    if (el)
-      new MutationObserver(installContextActions).observe(el, {
-        attributes: true,
-        attributeFilter: ['disabled'],
+  app.onDetail(({ kind, feed }) => {
+    if (kind === 'npc') {
+      npcMeta.clear();
+      (feed.npcs || []).forEach((x) => npcMeta.set(x.name, x));
+    } else {
+      facMeta.clear();
+      (feed.factions || []).forEach((x) => {
+        facMeta.set(x.name, x);
+        if (x.canonicalName) facMeta.set(x.canonicalName, x);
       });
+      factionRestrictions = feed.restrictions || [];
+    }
+    installContextActions();
+    scheduleManagers();
   });
 });
 

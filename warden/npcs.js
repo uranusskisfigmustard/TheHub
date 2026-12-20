@@ -28,6 +28,7 @@ Warden.define('npcs', (app) => {
     renderList();
     renderDetail();
     $('npcEdit').disabled = !S.ready || !S.current;
+    app.detail('npc', S.feed, S.current);
   }
   function renderList() {
     const list = $('npcList'),
@@ -99,34 +100,14 @@ Warden.define('npcs', (app) => {
     $('npcResult').textContent = msg;
     $('npcResult').className = 'notice ' + kind;
   }
-  async function preview() {
-    try {
-      $('npcPreview').disabled = true;
-      const r = await app.request('wardennpcpreview', { session: app.session(), ...params() });
-      if (!r?.ok) throw new Error(r?.error || 'NPC Preview failed.');
-      S.preview = r;
-      $('npcPreviewBox').innerHTML =
-        '<div class="label">PREVIEW</div><ul>' +
-        r.summary.map((x) => '<li>' + esc(x) + '</li>').join('') +
-        '</ul>';
-      $('npcPreviewBox').classList.remove('hidden');
-      $('npcCommit').disabled = false;
-      show('Preview current.', 'ok');
-    } catch (e) {
-      show(e.message || String(e), 'bad');
-    } finally {
-      $('npcPreview').disabled = false;
-    }
+  const review = app.reviewForm(S, 'npc', params, show);
+  function preview() {
+    return review.preview('wardennpcpreview');
   }
   async function commit() {
     if (!S.preview) return;
     try {
-      $('npcCommit').disabled = true;
-      const r = await app.request('wardennpccommit', {
-        session: app.session(),
-        ...params(),
-        stateToken: S.preview.stateToken,
-      });
+      const r = await review.commit('wardennpccommit');
       if (!r?.ok) throw new Error(r?.error || 'NPC update failed.');
       show('NPC update committed: ' + r.transactionId, 'ok');
       await load();
@@ -184,6 +165,7 @@ Warden.define('npcs', (app) => {
       renderDetail();
       renderHistory();
       $('npcEdit').disabled = !S.ready || !S.current;
+      app.detail('npc', S.feed, S.current);
     } catch (e) {
       S.ready = false;
       $('npcStatus').textContent = 'NPC Manager requires backend 7.2.';
@@ -209,9 +191,7 @@ Warden.define('portraits', (app) => {
   const portraitCache = new Map();
   const pending = new Map();
   const npcMeta = new Map();
-  let observer = null,
-    attachTimer = null,
-    feedLoading = false,
+  let refreshSelected = false,
     manifestLoading = false,
     prefetchRunning = false,
     prefetchGeneration = 0;
@@ -341,6 +321,7 @@ Warden.define('portraits', (app) => {
     const facts = s.detail.querySelector('.npcfacts');
     if (facts) s.detail.insertBefore(wrap, facts);
     else s.detail.appendChild(wrap);
+    app.portraitGuard.inspect();
   }
   function annotateHeaderMeta(name) {
     const s = selected();
@@ -389,7 +370,11 @@ Warden.define('portraits', (app) => {
       if (cached?.uri) return cached;
       portraitCache.delete(name);
     }
-    if (pending.has(name)) return pending.get(name);
+    if (pending.has(name)) {
+      const entry = await pending.get(name);
+      if (foreground && entry?.uri) insertPortrait(name, entry);
+      return entry;
+    }
     if (foreground) setStatus(name, 'PORTRAIT DIAGNOSTIC: STARTING');
     const stage = (text, ms) => {
       if (foreground)
@@ -446,22 +431,6 @@ Warden.define('portraits', (app) => {
     if (cached) portraitCache.delete(s.name);
     await requestPortrait(s.name, { refresh, foreground: true });
   }
-  async function loadNpcMeta() {
-    if (feedLoading || !app.session()) return;
-    feedLoading = true;
-    try {
-      const r = await app.request('wardennpcfeed', { session: app.session() });
-      if (r?.ok) {
-        npcMeta.clear();
-        (r.npcs || []).forEach((x) => npcMeta.set(String(x.name || ''), x));
-        syncSelected();
-      }
-    } catch (_) {
-      /* base NPC Manager owns feed errors */
-    } finally {
-      feedLoading = false;
-    }
-  }
   function sleep(ms) {
     return new Promise((r) => setTimeout(r, ms));
   }
@@ -499,18 +468,6 @@ Warden.define('portraits', (app) => {
       manifestLoading = false;
     }
   }
-  function attachObserver() {
-    const detail = $('npcDetail');
-    if (!detail) {
-      clearTimeout(attachTimer);
-      attachTimer = setTimeout(attachObserver, 300);
-      return;
-    }
-    if (observer) return;
-    observer = new MutationObserver(() => setTimeout(() => syncSelected(), 30));
-    observer.observe(detail, { childList: true, subtree: true });
-    syncSelected();
-  }
   function clearAll() {
     prefetchGeneration++;
     clearPortraitCache();
@@ -521,12 +478,18 @@ Warden.define('portraits', (app) => {
     d?.querySelector('.npcportrait-status')?.remove();
     d?.querySelector('.npccultural-origin')?.remove();
   }
-  attachObserver();
+  app.onDetail(({ kind, current }) => {
+    if (kind !== 'npc') return;
+    if (current) npcMeta.set(current.name, current);
+    const refresh = refreshSelected;
+    refreshSelected = false;
+    app.portraitGuard.inspect();
+    syncSelected({ refresh });
+  });
   app.onRefresh((feed, manual) => {
     if (manual) clearAll();
-    loadNpcMeta();
+    refreshSelected = manual;
     loadManifest({ refresh: manual });
-    syncSelected({ refresh: manual });
   });
   app.onLock(clearAll);
 });
@@ -602,18 +565,5 @@ Warden.define('portraitGuard', (app) => {
     );
     setTimeout(report, 1500);
   }
-  const attach = () => {
-    const d = $('npcDetail');
-    if (!d) {
-      setTimeout(attach, 300);
-      return;
-    }
-    new MutationObserver(() => setTimeout(inspect, 20)).observe(d, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-    });
-    inspect();
-  };
-  attach();
+  return { inspect };
 });

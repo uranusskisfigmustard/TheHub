@@ -104,6 +104,51 @@ function simulate() {
       submissions: [],
       campaignDate: '2237-010',
     };
+    if (action === 'wardenshiprepairsget' || action === 'wardenshiprepairscommit') {
+      return {
+        ok: true,
+        data: {
+          asOf: '2237-010',
+          items: [
+            {
+              id: 'test',
+              system: 'test',
+              estimate: 100,
+              completion: params.changes?.[0]?.completion || 0,
+              status: 'Offline',
+              effect: 'Unavailable',
+            },
+          ],
+        },
+      };
+    }
+    if (action === 'wardennpcfeed' && window.world)
+      return {
+        ...base,
+        npcs: [{ name: 'Sample NPC', role: 'Worker', faction: 'Test', culturalOrigin: 'Fixture' }],
+      };
+    if (action === 'wardennpcportrait')
+      return {
+        ...base,
+        found: true,
+        dataUri: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==',
+      };
+    if (action === 'wardenfactionfeed' && window.world)
+      return {
+        ...base,
+        factions: [
+          {
+            name: 'Test',
+            canonicalName: 'Test',
+            organizationForm: 'FORMAL',
+            classification: 'MAJOR FACTION',
+          },
+        ],
+      };
+    if (action === 'wardenprogressionfeed' && window.world)
+      return { ...base, characters: [{ name: 'Fixture' }], skillCatalog: [{ skill: 'Test' }] };
+    if (['wardennpcpreview', 'wardenfactionpreview', 'wardenprogressionpreview'].includes(action))
+      return { ok: true, stateToken: 'review-' + action, summary: ['<sample>'] };
     if (action === 'wardenpurchaseteststate') return { ...base, active: true };
     if (action === 'wardenpurchasetestpreview')
       return { ...base, integrityOk: true, stateToken: 'rollback-review' };
@@ -184,7 +229,8 @@ function simulate() {
           currentValue: 3,
         })),
       };
-    if (action === 'wardenadjustpreview') return { ok: true, stateToken: 'preview-' + params.target };
+    if (action === 'wardenadjustpreview')
+      return { ok: true, summary: ['Reviewed'], stateToken: 'preview-' + params.target };
     if (action === 'wardenadjustcommit')
       return params.target === 'Three'
         ? { ok: false, error: 'Refused' }
@@ -345,6 +391,47 @@ async function transactions(page) {
   await change('#gsc-reconcileId', 'CT-0300');
   await click('#gsc-reconcile');
   assert.equal((await last('gscreconcileboard')).contract, 'CT-0300');
+  await page.evaluate(() => (window.world = true));
+  await click('#refresh');
+  await page.waitForFunction(() => document.querySelector('img.npcportrait')?.naturalWidth === 1);
+  assert.match(await page.innerText('#facDetail .meta'), /FORMAL/);
+  for (const [openId, prefix, action] of [
+    ['npcEdit', 'npc', 'npc'],
+    ['facEdit', 'fac', 'faction'],
+    ['progTraining', 'prog', 'progression'],
+    ['openAdjustment', 'adj', 'adjust'],
+  ]) {
+    await click('#' + openId);
+    if (prefix === 'adj') await change('#adjTarget', 'One');
+    await click('#' + prefix + 'Preview');
+    assert.equal(await page.isDisabled('#' + prefix + 'Commit'), false);
+    if (prefix === 'npc') {
+      await change('#npcReason', 'edited');
+      assert.ok(await page.isDisabled('#npcCommit'));
+      await click('#npcPreview');
+    }
+    await click('#' + prefix + 'Commit');
+    assert.equal(
+      (await last('warden' + action + 'commit')).stateToken,
+      prefix === 'adj' ? 'preview-One' : 'review-warden' + action + 'preview',
+    );
+    await click('#' + prefix + 'Cancel');
+  }
+  const ship = await page.context().newPage();
+  ship.on('dialog', (d) => d.accept());
+  await ship.goto('https://fixture.invalid/warden-ship-repairs.html');
+  await ship.waitForSelector('#items input');
+  assert.ok(await ship.isDisabled('#publish'));
+  await ship.fill('#items input', '15');
+  await ship.locator('#items input').blur();
+  await ship.click('#publish');
+  const publication = await ship.evaluate(
+    () => calls.find((x) => x.action === 'wardenshiprepairscommit')?.params,
+  );
+  assert.equal(publication.expected[0].completion, 0);
+  assert.equal(publication.changes[0].completion, 15);
+  await ship.close();
+  console.log('PASS simulated NPC portrait, four reviewed manager commits and separate ship editor');
   await page.evaluate(() => (window.feedError = true));
   await click('#refresh');
   await page.waitForSelector('body[data-warden-connection=error]');

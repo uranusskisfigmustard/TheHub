@@ -251,19 +251,7 @@ Warden.define('workspace', (app) => {
     currentWorkspace = 'dashboard';
     $('wardenWorkspaceNav').classList.add('hidden');
   });
-  const npcDetail = $('npcDetail');
-  if (npcDetail)
-    new MutationObserver(() => setTimeout(enhanceNpcDetail, 20)).observe(npcDetail, {
-      childList: true,
-      subtree: false,
-    });
-  const facDetail = $('facDetail');
-  if (facDetail)
-    new MutationObserver(() => setTimeout(enhanceFactionDetail, 20)).observe(facDetail, {
-      childList: true,
-      subtree: false,
-    });
-
+  app.onDetail(({ kind }) => (kind === 'npc' ? enhanceNpcDetail() : enhanceFactionDetail()));
   const ORDER = [
     'dashboard',
     'contracts',

@@ -862,12 +862,7 @@ Warden.define('dashboard', (app) => {
       clearV3State();
       syncOpsVisibility();
     });
-    const npcDetail = $('npcDetail'),
-      facDetail = $('facDetail');
-    if (npcDetail)
-      new MutationObserver(scheduleEnhance).observe(npcDetail, { childList: true, subtree: false });
-    if (facDetail)
-      new MutationObserver(scheduleEnhance).observe(facDetail, { childList: true, subtree: false });
+    app.onDetail(scheduleEnhance);
   }
   boot();
 });

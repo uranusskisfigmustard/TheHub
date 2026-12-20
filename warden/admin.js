@@ -14,19 +14,7 @@ Warden.define('purchase', (app) => {
   let noticeKind = '';
   let transport = '';
 
-  function esc(value) {
-    return String(value ?? '').replace(
-      /[&<>"']/g,
-      (char) =>
-        ({
-          '&': '&amp;',
-          '<': '&lt;',
-          '>': '&gt;',
-          '"': '&quot;',
-          "'": '&#39;',
-        })[char],
-    );
-  }
+  const esc = app.esc;
 
   function when(ms) {
     const n = Number(ms || 0);
@@ -140,6 +128,7 @@ Warden.define('purchase', (app) => {
     $('wardenPurchaseTestRollback')?.addEventListener('click', rollbackTest);
     $('wardenPurchaseTestRefresh')?.addEventListener('click', loadState);
     syncVisibility();
+    app.diagnostic.refresh();
   }
 
   async function loadState() {
@@ -295,13 +284,5 @@ Warden.define('diagnostic', (app) => {
     host.className = 'notice bad';
   }
 
-  const observer = new MutationObserver(rewrite);
-  observer.observe(document.getElementById('wardenPurchaseTestPanel'), {
-    subtree: true,
-    childList: true,
-    characterData: true,
-  });
-  rewrite();
-
-  window.HubWardenPurchaseTestDiagnostic = Object.freeze({ build: BUILD, refresh: rewrite });
+  return (window.HubWardenPurchaseTestDiagnostic = Object.freeze({ build: BUILD, refresh: rewrite }));
 });

@@ -29,6 +29,7 @@ Warden.define('factions', (app) => {
     renderList();
     renderDetail();
     $('facEdit').disabled = !S.ready || !S.current;
+    app.detail('fac', S.feed, S.current);
   }
   function activeRestrictions(x) {
     return (S.feed?.restrictions || []).filter(
@@ -106,34 +107,14 @@ Warden.define('factions', (app) => {
     $('facResult').textContent = msg;
     $('facResult').className = 'notice ' + kind;
   }
-  async function preview() {
-    try {
-      $('facPreview').disabled = true;
-      const r = await app.request('wardenfactionpreview', { session: app.session(), ...params() });
-      if (!r?.ok) throw new Error(r?.error || 'Faction Preview failed.');
-      S.preview = r;
-      $('facPreviewBox').innerHTML =
-        '<div class="label">PREVIEW</div><ul>' +
-        r.summary.map((x) => '<li>' + esc(x) + '</li>').join('') +
-        '</ul>';
-      $('facPreviewBox').classList.remove('hidden');
-      $('facCommit').disabled = false;
-      show('Preview current.', 'ok');
-    } catch (e) {
-      show(e.message || String(e), 'bad');
-    } finally {
-      $('facPreview').disabled = false;
-    }
+  const review = app.reviewForm(S, 'fac', params, show);
+  function preview() {
+    return review.preview('wardenfactionpreview');
   }
   async function commit() {
     if (!S.preview) return;
     try {
-      $('facCommit').disabled = true;
-      const r = await app.request('wardenfactioncommit', {
-        session: app.session(),
-        ...params(),
-        stateToken: S.preview.stateToken,
-      });
+      const r = await review.commit('wardenfactioncommit');
       if (!r?.ok) throw new Error(r?.error || 'Faction update failed.');
       show('Faction update committed: ' + r.transactionId, 'ok');
       const keep = S.current?.name || '';
@@ -192,6 +173,7 @@ Warden.define('factions', (app) => {
       renderDetail();
       renderHistory();
       $('facEdit').disabled = !S.ready || !S.current;
+      app.detail('fac', S.feed, S.current);
     } catch (e) {
       S.ready = false;
       $('facStatus').textContent = 'Faction Administration requires backend 7.2.';
@@ -213,9 +195,7 @@ Warden.define('factions', (app) => {
 
 Warden.define('labels', (app) => {
   'use strict';
-  let feed = null,
-    loading = false,
-    scheduled = null;
+  let feed = null;
   const $ = (id) => document.getElementById(id);
   function label(x) {
     return x.organizationForm ? `${x.classification} · ${x.organizationForm}` : x.classification;
@@ -255,29 +235,12 @@ Warden.define('labels', (app) => {
       );
     }
   }
-  function scheduleAnnotate() {
-    clearTimeout(scheduled);
-    scheduled = setTimeout(annotate, 40);
-  }
-  async function load() {
-    if (loading || !app.session() || !$('factionManager')) return;
-    loading = true;
-    try {
-      const r = await app.request('wardenfactionfeed', { session: app.session() });
-      if (r?.ok) {
-        feed = r;
-        annotate();
-      }
-    } catch (_) {
-      /* base v2.1 owns error display */
-    } finally {
-      loading = false;
-    }
-  }
-  app.onRefresh(() => load());
+  app.onDetail((detail) => {
+    if (detail.kind !== 'fac') return;
+    feed = detail.feed;
+    annotate();
+  });
   app.onLock(() => {
     feed = null;
   });
-  const panel = $('factionManager');
-  if (panel) new MutationObserver(scheduleAnnotate).observe(panel, { childList: true, subtree: true });
 });

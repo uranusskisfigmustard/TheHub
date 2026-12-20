@@ -3,19 +3,7 @@ Warden.define('reference', (app) => {
 
   const $ = (id) => document.getElementById(id);
 
-  function esc(s) {
-    return String(s ?? '').replace(
-      /[&<>"']/g,
-      (c) =>
-        ({
-          '&': '&amp;',
-          '<': '&lt;',
-          '>': '&gt;',
-          '"': '&quot;',
-          "'": '&#39;',
-        })[c],
-    );
-  }
+  const esc = app.esc;
 
   const CATEGORIES = [
     {
@@ -970,6 +958,152 @@ Warden.define('seed', (app) => {
   return { protectEditor };
 });
 
+Warden.define('tables', (app) => {
+  'use strict';
+
+  const GRADE_TITLES = {
+    'Mobility Aid': 'Grade 0 — Rehabilitation & Adaptation',
+    'Conventional Prosthetic Limb': 'Grade 1 — Conventional Prosthetics',
+    'Myoelectric Multi-Grip Arm': 'Grade 2 — Advanced Functional Prosthetics',
+    'Bone-Anchored Limb Interface': 'Grade 3 — Integrated Neuroprosthetics',
+    Loudmouth: 'Grade 4 — Low-Grade Cybernetics',
+  };
+
+  function autoRows(textarea) {
+    const lines = String(textarea.value || '').split(/\r?\n/).length;
+    textarea.rows = Math.max(2, Math.min(8, lines + 1));
+  }
+
+  function cleanGradeTitle(text) {
+    const t = String(text || '')
+      .trim()
+      .replace(/^#{1,6}\s*/, '');
+    return /^Grade\s+[0-4]\b/i.test(t) ? t : '';
+  }
+
+  function gradeTitleForTable(table) {
+    const first = String(table?.querySelector('tbody tr td')?.textContent || '').trim();
+    return GRADE_TITLES[first] || '';
+  }
+
+  function makeDetails(title) {
+    const details = document.createElement('details');
+    details.className = 'wc-ref-grade-details';
+    const summary = document.createElement('summary');
+    summary.className = 'wc-ref-grade-summary';
+    summary.textContent = cleanGradeTitle(title) || title;
+    details.appendChild(summary);
+    return details;
+  }
+
+  function wrapWholeGradeItem(item, heading, title) {
+    if (item.dataset.wcGradeProcessed === '1') return true;
+    const details = makeDetails(title);
+    item.insertBefore(details, heading ? heading.nextSibling : item.firstChild);
+    [...item.children].forEach((child) => {
+      if (child !== heading && child !== details) details.appendChild(child);
+    });
+    if (heading) heading.hidden = true;
+    item.dataset.wcGradeProcessed = '1';
+    return true;
+  }
+
+  function splitLegacyCombinedItem(item, heading) {
+    const children = [...item.children].filter((x) => x !== heading);
+    const markers = children.filter((x) => x.tagName === 'P' && cleanGradeTitle(x.textContent));
+    if (!markers.length) return false;
+
+    markers.forEach((marker) => {
+      if (!marker.isConnected) return;
+      const title = cleanGradeTitle(marker.textContent);
+      const details = makeDetails(title);
+      item.insertBefore(details, marker);
+      let next = marker.nextSibling;
+      marker.remove();
+      while (next) {
+        const current = next;
+        next = current.nextSibling;
+        if (current.nodeType === 1 && current.tagName === 'P' && cleanGradeTitle(current.textContent)) break;
+        details.appendChild(current);
+      }
+    });
+
+    if (
+      heading &&
+      (/Grades\s+0[–-]4/i.test(heading.textContent) || heading.textContent.trim() === 'Untitled Item')
+    )
+      heading.hidden = true;
+    item.dataset.wcGradeProcessed = '1';
+    return true;
+  }
+
+  function wrapGradeTablesFallback(item, heading) {
+    let found = false;
+    item.querySelectorAll(':scope > .wc-ref-table-wrap').forEach((wrap) => {
+      const table = wrap.querySelector(':scope > table.wc-ref-table');
+      const title = gradeTitleForTable(table);
+      if (!title) return;
+      found = true;
+      const details = makeDetails(title);
+      item.insertBefore(details, wrap);
+      details.appendChild(wrap);
+    });
+    if (found) {
+      if (
+        heading &&
+        (heading.textContent.trim() === 'Untitled Item' || /Grades\s+0[–-]4/i.test(heading.textContent))
+      )
+        heading.hidden = true;
+      item.dataset.wcGradeProcessed = '1';
+    }
+    return found;
+  }
+
+  function upgradeTableEditors() {
+    document.querySelectorAll('.wc-ref-table-edit tbody td .wc-ref-editor-field').forEach((input) => {
+      if (String(input.tagName || '').toUpperCase() !== 'INPUT') return;
+      if (input.dataset.wcRefMultilineSource === '1') return;
+      input.dataset.wcRefMultilineSource = '1';
+      const textarea = document.createElement('textarea');
+      textarea.className = 'wc-ref-editor-textarea wc-ref-table-cell-multiline';
+      textarea.value = input.value;
+      textarea.setAttribute('aria-label', 'Table cell');
+      textarea.title = 'Enter inserts a new line. Blank lines are preserved.';
+      autoRows(textarea);
+      textarea.addEventListener('input', () => {
+        input.value = textarea.value;
+        if (typeof input.oninput === 'function') input.oninput();
+        autoRows(textarea);
+      });
+      input.replaceWith(textarea);
+    });
+
+    document.querySelectorAll('.wc-ref-editor-item').forEach((item) => {
+      if (item.dataset.wcGradeProcessed === '1') return;
+      const heading = item.querySelector(':scope > h4');
+      const headingGrade = cleanGradeTitle(heading?.textContent);
+
+      if (headingGrade) {
+        wrapWholeGradeItem(item, heading, headingGrade);
+        return;
+      }
+
+      if (splitLegacyCombinedItem(item, heading)) return;
+      if (wrapGradeTablesFallback(item, heading)) return;
+
+      if (
+        heading &&
+        heading.textContent.trim() === 'Untitled Item' &&
+        item.querySelector(':scope > .wc-ref-table-wrap')
+      ) {
+        heading.hidden = true;
+      }
+    });
+  }
+
+  return { upgrade: upgradeTableEditors };
+});
+
 Warden.define('editor', (app) => {
   'use strict';
   const KEY = 'mothership_hub_player_reference_working_v1',
@@ -1472,6 +1606,7 @@ Warden.define('editor', (app) => {
     $('wcRefModeEdit')?.classList.toggle('active', S.mode === 'edit');
     status();
     app.seed.protectEditor();
+    app.tables.upgrade();
   }
   function install() {
     let p = $('playerReferencePreview');
@@ -1514,157 +1649,4 @@ Warden.define('editor', (app) => {
     }
   }
   install();
-});
-
-Warden.define('tables', (app) => {
-  'use strict';
-
-  const GRADE_TITLES = {
-    'Mobility Aid': 'Grade 0 — Rehabilitation & Adaptation',
-    'Conventional Prosthetic Limb': 'Grade 1 — Conventional Prosthetics',
-    'Myoelectric Multi-Grip Arm': 'Grade 2 — Advanced Functional Prosthetics',
-    'Bone-Anchored Limb Interface': 'Grade 3 — Integrated Neuroprosthetics',
-    Loudmouth: 'Grade 4 — Low-Grade Cybernetics',
-  };
-
-  function autoRows(textarea) {
-    const lines = String(textarea.value || '').split(/\r?\n/).length;
-    textarea.rows = Math.max(2, Math.min(8, lines + 1));
-  }
-
-  function cleanGradeTitle(text) {
-    const t = String(text || '')
-      .trim()
-      .replace(/^#{1,6}\s*/, '');
-    return /^Grade\s+[0-4]\b/i.test(t) ? t : '';
-  }
-
-  function gradeTitleForTable(table) {
-    const first = String(table?.querySelector('tbody tr td')?.textContent || '').trim();
-    return GRADE_TITLES[first] || '';
-  }
-
-  function makeDetails(title) {
-    const details = document.createElement('details');
-    details.className = 'wc-ref-grade-details';
-    const summary = document.createElement('summary');
-    summary.className = 'wc-ref-grade-summary';
-    summary.textContent = cleanGradeTitle(title) || title;
-    details.appendChild(summary);
-    return details;
-  }
-
-  function wrapWholeGradeItem(item, heading, title) {
-    if (item.dataset.wcGradeProcessed === '1') return true;
-    const details = makeDetails(title);
-    item.insertBefore(details, heading ? heading.nextSibling : item.firstChild);
-    [...item.children].forEach((child) => {
-      if (child !== heading && child !== details) details.appendChild(child);
-    });
-    if (heading) heading.hidden = true;
-    item.dataset.wcGradeProcessed = '1';
-    return true;
-  }
-
-  function splitLegacyCombinedItem(item, heading) {
-    const children = [...item.children].filter((x) => x !== heading);
-    const markers = children.filter((x) => x.tagName === 'P' && cleanGradeTitle(x.textContent));
-    if (!markers.length) return false;
-
-    markers.forEach((marker) => {
-      if (!marker.isConnected) return;
-      const title = cleanGradeTitle(marker.textContent);
-      const details = makeDetails(title);
-      item.insertBefore(details, marker);
-      let next = marker.nextSibling;
-      marker.remove();
-      while (next) {
-        const current = next;
-        next = current.nextSibling;
-        if (current.nodeType === 1 && current.tagName === 'P' && cleanGradeTitle(current.textContent)) break;
-        details.appendChild(current);
-      }
-    });
-
-    if (
-      heading &&
-      (/Grades\s+0[–-]4/i.test(heading.textContent) || heading.textContent.trim() === 'Untitled Item')
-    )
-      heading.hidden = true;
-    item.dataset.wcGradeProcessed = '1';
-    return true;
-  }
-
-  function wrapGradeTablesFallback(item, heading) {
-    let found = false;
-    item.querySelectorAll(':scope > .wc-ref-table-wrap').forEach((wrap) => {
-      const table = wrap.querySelector(':scope > table.wc-ref-table');
-      const title = gradeTitleForTable(table);
-      if (!title) return;
-      found = true;
-      const details = makeDetails(title);
-      item.insertBefore(details, wrap);
-      details.appendChild(wrap);
-    });
-    if (found) {
-      if (
-        heading &&
-        (heading.textContent.trim() === 'Untitled Item' || /Grades\s+0[–-]4/i.test(heading.textContent))
-      )
-        heading.hidden = true;
-      item.dataset.wcGradeProcessed = '1';
-    }
-    return found;
-  }
-
-  function upgradeTableEditors() {
-    document.querySelectorAll('.wc-ref-table-edit tbody td .wc-ref-editor-field').forEach((input) => {
-      if (String(input.tagName || '').toUpperCase() !== 'INPUT') return;
-      if (input.dataset.wcRefMultilineSource === '1') return;
-      input.dataset.wcRefMultilineSource = '1';
-      const textarea = document.createElement('textarea');
-      textarea.className = 'wc-ref-editor-textarea wc-ref-table-cell-multiline';
-      textarea.value = input.value;
-      textarea.setAttribute('aria-label', 'Table cell');
-      textarea.title = 'Enter inserts a new line. Blank lines are preserved.';
-      autoRows(textarea);
-      textarea.addEventListener('input', () => {
-        input.value = textarea.value;
-        if (typeof input.oninput === 'function') input.oninput();
-        autoRows(textarea);
-      });
-      input.replaceWith(textarea);
-    });
-
-    document.querySelectorAll('.wc-ref-editor-item').forEach((item) => {
-      if (item.dataset.wcGradeProcessed === '1') return;
-      const heading = item.querySelector(':scope > h4');
-      const headingGrade = cleanGradeTitle(heading?.textContent);
-
-      if (headingGrade) {
-        wrapWholeGradeItem(item, heading, headingGrade);
-        return;
-      }
-
-      if (splitLegacyCombinedItem(item, heading)) return;
-      if (wrapGradeTablesFallback(item, heading)) return;
-
-      if (
-        heading &&
-        heading.textContent.trim() === 'Untitled Item' &&
-        item.querySelector(':scope > .wc-ref-table-wrap')
-      ) {
-        heading.hidden = true;
-      }
-    });
-  }
-
-  function boot() {
-    upgradeTableEditors();
-    const root = document.getElementById('playerReferencePreview') || document.body;
-    new MutationObserver(upgradeTableEditors).observe(root, { childList: true, subtree: true });
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
-  else boot();
 });

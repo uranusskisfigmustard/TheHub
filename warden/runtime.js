@@ -95,7 +95,61 @@ window.Warden = (() => {
       /[&<>"']/g,
       (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
     );
+  // The manager forms share one rule: only the exact reviewed fields and
+  // server token can be committed. Any edit or close drops a pending preview.
+  function reviewForm(state, prefix, read, show) {
+    const el = (suffix) => document.getElementById(prefix + suffix);
+    async function preview(action) {
+      const ticket = { fields: read() };
+      state.preview = ticket;
+      el('Preview').disabled = true;
+      el('Commit').disabled = true;
+      el('PreviewBox').classList.add('hidden');
+      try {
+        const result = await request(action, { session: session(), ...ticket.fields });
+        if (state.preview !== ticket || JSON.stringify(ticket.fields) !== JSON.stringify(read())) return;
+        if (!result.ok || !result.stateToken || !Array.isArray(result.summary))
+          throw Error(result.error || 'Preview unavailable. Check the record and try again.');
+        ticket.stateToken = result.stateToken;
+        el('PreviewBox').innerHTML =
+          '<div class="label">PREVIEW</div><ul>' +
+          result.summary.map((x) => '<li>' + esc(x) + '</li>').join('') +
+          '</ul>';
+        el('PreviewBox').classList.remove('hidden');
+        el('Commit').disabled = false;
+        show(
+          prefix === 'adj' ? 'Preview is current. Commit will write this exact change.' : 'Preview current.',
+          'ok',
+        );
+      } catch (error) {
+        if (state.preview === ticket) {
+          state.preview = null;
+          show(error.message, 'bad');
+        }
+      } finally {
+        el('Preview').disabled = false;
+      }
+    }
+    async function commit(action) {
+      const ticket = state.preview;
+      state.preview = null;
+      el('Commit').disabled = true;
+      if (!ticket?.stateToken || JSON.stringify(ticket.fields) !== JSON.stringify(read()))
+        throw Error('Fields changed. Preview again.');
+      el('Preview').disabled = true;
+      try {
+        return await request(action, { session: session(), ...ticket.fields, stateToken: ticket.stateToken });
+      } finally {
+        el('Preview').disabled = false;
+      }
+    }
+    return { preview, commit };
+  }
   const app = {
+    reviewForm,
+    detail: (kind, feed, current) =>
+      document.dispatchEvent(new CustomEvent('warden:detail', { detail: { kind, feed, current } })),
+    onDetail: (fn) => document.addEventListener('warden:detail', (e) => fn(e.detail)),
     esc,
     session,
     unlock,

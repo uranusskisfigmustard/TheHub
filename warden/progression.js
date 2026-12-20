@@ -89,47 +89,20 @@ Warden.define('adjustments', (app) => {
     document.body.style.overflow = '';
     invalidate();
   }
-  async function preview() {
-    const t = target();
-    if (!t) {
-      show('Select an adjustment target.', 'bad');
-      return;
-    }
-    try {
-      $('adjPreview').disabled = true;
-      const r = await app.request('wardenadjustpreview', {
-        session: app.session(),
-        target: t.id,
-        value: value(),
-        reason: $('adjReason').value,
-      });
-      if (!r?.ok) throw new Error(r?.error || 'Adjustment preview failed.');
-      S.preview = r;
-      $('adjPreviewBox').innerHTML =
-        '<div class="label">PREVIEW</div><ul>' +
-        r.summary.map((x) => '<li>' + esc(x) + '</li>').join('') +
-        '</ul>';
-      $('adjPreviewBox').classList.remove('hidden');
-      $('adjCommit').disabled = false;
-      show('Preview is current. Commit will write this exact change.', 'ok');
-    } catch (e) {
-      show(e.message || String(e), 'bad');
-    } finally {
-      $('adjPreview').disabled = false;
-    }
+  const review = app.reviewForm(
+    S,
+    'adj',
+    () => ({ target: target()?.id, value: value(), reason: $('adjReason').value }),
+    show,
+  );
+  function preview() {
+    if (!target()) return show('Select an adjustment target.', 'bad');
+    return review.preview('wardenadjustpreview');
   }
   async function commit() {
     if (!S.preview) return;
     try {
-      $('adjCommit').disabled = true;
-      const t = target();
-      const r = await app.request('wardenadjustcommit', {
-        session: app.session(),
-        target: t.id,
-        value: value(),
-        reason: $('adjReason').value,
-        stateToken: S.preview.stateToken,
-      });
+      const r = await review.commit('wardenadjustcommit');
       if (!r?.ok) throw new Error(r?.error || 'Adjustment commit failed.');
       show('Adjustment committed: ' + r.transactionId, 'ok');
       await loadFeed();
@@ -315,34 +288,14 @@ Warden.define('progression', (app) => {
     $('progResult').textContent = msg;
     $('progResult').className = 'notice ' + kind;
   }
-  async function preview() {
-    try {
-      $('progPreview').disabled = true;
-      const r = await app.request('wardenprogressionpreview', { session: app.session(), ...params() });
-      if (!r?.ok) throw new Error(r?.error || 'Progression preview failed.');
-      S.preview = r;
-      $('progPreviewBox').innerHTML =
-        '<div class="label">PREVIEW</div><ul>' +
-        r.summary.map((x) => '<li>' + esc(x) + '</li>').join('') +
-        '</ul>';
-      $('progPreviewBox').classList.remove('hidden');
-      $('progCommit').disabled = false;
-      show('Preview current.', 'ok');
-    } catch (e) {
-      show(e.message || String(e), 'bad');
-    } finally {
-      $('progPreview').disabled = false;
-    }
+  const review = app.reviewForm(S, 'prog', params, show);
+  function preview() {
+    return review.preview('wardenprogressionpreview');
   }
   async function commit() {
     if (!S.preview) return;
     try {
-      $('progCommit').disabled = true;
-      const r = await app.request('wardenprogressioncommit', {
-        session: app.session(),
-        ...params(),
-        stateToken: S.preview.stateToken,
-      });
+      const r = await review.commit('wardenprogressioncommit');
       if (!r?.ok) throw new Error(r?.error || 'Progression commit failed.');
       show('Progression committed: ' + r.transactionId, 'ok');
       await load();
