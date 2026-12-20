@@ -39,6 +39,22 @@ window.BETWEEN_SESSION_PERIODS["m10-m11-2237-353"] = {
           ]
         }
       ]
+    },
+    "john": {
+      "name": "John Sobieski",
+      "scenes": [
+        {
+          "title": "The First Day",
+          "paragraphs": [
+            "You arrange for everyone to get together at the ship to go over what they'll be doing over the next several months. After welcoming everyone to GSC, you give them an opportunity to look around the ship and familiarize themselves with the equipment you acquired at the Shipbreakers' Cup.",
+            "Mirek and Stefanos spend some time looking over the existing life support systems. Mirek is particularly interested in determining which components can be repaired and which will need to be replaced. Pavel begins going through some of the salvaged equipment to see what they have to work with.",
+            "Kiran is looking forward to getting some practical experience working under Mirek. “I don't suppose you have any manuals I could read through before we get started?”",
+            "Nadira and Rukmini discuss how they're going to keep track of the equipment, materials and parts that the repair crew will need. Nadira suggests keeping a running inventory so they know what they have on hand before ordering anything.",
+            "Mirek seems quite pleased to be working again. “It's been a while since anyone's asked me to work on anything bigger than a piece of equipment Pavel dragged back with him.” “Most of it worked when we were done with it,” Pavel interjects. “Most of it,” Mirek repeats.",
+            "Before everyone gets started, Mirek asks if there's anything in particular you want them to know about the ship or how you'd like things to be run."
+          ]
+        }
+      ]
     }
   }
 };
