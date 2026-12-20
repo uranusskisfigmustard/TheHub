@@ -58,7 +58,7 @@ jobs:
               raise RuntimeError('Expected one business statement; existing snapshot preserved.')
           row = rows[0]
           statement = row.get('statementText', '').removeprefix('\ufeff').removeprefix('\u200b')
-          if row.get('character') != 'JSCTWJC' or row.get('asOf') != expected_date:
+          if row.get('character') != 'GSC' or row.get('asOf') != expected_date:
               raise RuntimeError('Business feed differs from verified export date/identity.')
           if hashlib.sha256(statement.encode('utf-8')).hexdigest() != expected_hash:
               raise RuntimeError('Business feed differs from verified export content; existing snapshot preserved.')
@@ -68,7 +68,7 @@ jobs:
           current = json.loads(path.read_text(encoding='utf-8'))
           if current.get('statement', {}).get('asOf', '') > expected_date:
               raise RuntimeError('Refusing to replace newer business snapshot.')
-          output = {'ok': True, 'statement': {'key': 'business', 'character': 'JSCTWJC',
+          output = {'ok': True, 'statement': {'key': 'business', 'character': 'GSC',
                     'asOf': expected_date, 'statementText': statement}}
           rendered = json.dumps(output, ensure_ascii=False, indent=2) + '\n'
           if path.read_text(encoding='utf-8') != rendered:
