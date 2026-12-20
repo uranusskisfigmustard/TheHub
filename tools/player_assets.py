@@ -1,4 +1,4 @@
-"""Generate and verify cache keys for local player scripts and styles."""
+"""Generate and verify cache keys for local player and Warden dependencies."""
 import argparse
 import hashlib
 import re
@@ -6,7 +6,7 @@ import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-REF = re.compile(r'''(<(?:script|link|img)\b[^>]*?\b(?:src|href)=["'])(?:\./)?([\w.-]+\.(?:js|css|svg))(?:\?v=[\w.-]+)?(["'])''', re.I)
+REF = re.compile(r'''(<(?:script|link|img)\b[^>]*?\b(?:src|href)=["'])(?:\./)?((?:warden/)?[\w.-]+\.(?:js|css|svg))(?:\?v=[\w.-]+)?(["'])''', re.I)
 
 def versioned(source, root):
     def replace(m):
@@ -17,9 +17,9 @@ def versioned(source, root):
 
 def verify(root=ROOT, write=False):
     graph = runpy.run_path(str(ROOT / 'tools/check-production.py'))
-    players = set(graph['page_roots'](root)) - set(graph['WARDEN_ROOTS'])
+    pages = graph['page_roots'](root)
     changes = {}
-    for name in sorted(players):
+    for name in sorted(pages):
         path = root / name
         source = path.read_text(encoding='utf8')
         after = versioned(source, root)
@@ -42,11 +42,11 @@ def verify(root=ROOT, write=False):
         if after != source:
             changes[path] = after
     if changes and not write:
-        raise ValueError('Stale player asset versions. Run python3 tools/player_assets.py --write for ' +
+        raise ValueError('Stale release asset versions. Run python3 tools/player_assets.py --write for ' +
                          ', '.join(p.name for p in changes))
     for path, after in changes.items():
         path.write_text(after, encoding='utf8')
-    print(f'Player cache keys checked on {len(players)} pages. Updated {len(changes)}.')
+    print(f'Release cache keys checked on {len(pages)} pages. Updated {len(changes)}.')
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)

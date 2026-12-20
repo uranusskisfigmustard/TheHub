@@ -28,7 +28,7 @@ The legacy root-level patch files, base HTML and POST bridge are retained for ro
 - Open a contract to read its submissions. Resolve, correct participants, reject, amend and undo remain separate actions in Contracts. Only that workspace displays classified decisions. GSC settlement uses its own existing checks. Admin links open audit, adjustments or purchase tests. The two text filters narrow loaded records only.
 - Session prep shows returned weekly and interest checkpoints and active training requirements. Session Close loads fresh context. Changing a field cancels preview authorization. The service must explicitly allow commit. Selected state changes require the returned review and token. Review Stress, training, eligible interest and warnings before committing. Payroll is separate. If the receipt is missing, check the session log before any retry.
 - Service details compare numeric versions to the dashboard baseline. Individual feature checks remain authoritative. An empty result and a missing source are distinct. Retry refresh reloads records and never replays a decision. A failed primary feed locks workspace controls until recovery. Lock clears the briefing, filters and session receipt.
-- Keep `warden/briefing.js` ahead of `warden/dashboard.js` in the shell and factory order. Update changed Warden asset query versions in the shell using the first 16 hex digits of the file SHA-256.
+- Keep `warden/briefing.js` ahead of `warden/dashboard.js` in the shell and factory order. Run `python3 tools/player_assets.py --write` after changing dependencies. The command updates both Warden pages and all player pages from the first 16 hex digits of each file’s SHA-256. Review the changed references before committing.
 
 ## Release checklist
 
@@ -39,6 +39,8 @@ The legacy root-level patch files, base HTML and POST bridge are retained for ro
 5. Have the Warden check authenticated display, preview cancellation and lock. Reserve live commits for actual approved work.
 
 ## Recovery
+
+The pre-Task 10 release is [eb83b6f](https://github.com/uranusskisfigmustard/TheHub/tree/eb83b6fdf9723fe20f737962c835ab41d36fb372). To undo the final verification changes, revert only the Task 10 commit on a recovery branch from current main. Review the cache references in both Warden pages, preserve subsequent assets and campaign records, then validate and verify the promoted revision. Keep the deployment audit as the record of exact releases.
 
 For Task 6, the verified preceding release is `481e68ac88917bf058cf8aedc35dc440096201ca`. Branch from current main. Set TASK6_TIP to the deployed SHA in the deployment audit. Review the commit list, then run `git revert --no-commit 481e68ac88917bf058cf8aedc35dc440096201ca..$TASK6_TIP` for the contiguous Task 6 range only. Inspect the diff including the graph and tests. Commit, validate the branch, promote with an expected-head check and verify Pages at the new SHA. Preserve later unrelated work and all campaign records.
 

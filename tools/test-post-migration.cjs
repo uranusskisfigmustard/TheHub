@@ -75,7 +75,10 @@ const flush = () => new Promise(resolve => setImmediate(resolve));
   parent.appendChild(local);
   assert.equal(parent.children[0],local);
   const loader=read('warden.html');
-  assert.ok(loader.includes('warden-api.js?v=20261220-api2'));
+  const version = require('node:crypto').createHash('sha256').update(fs.readFileSync('warden-api.js')).digest('hex').slice(0,16);
+  for (const page of [loader,read('warden-ship-repairs.html')]) {
+    assert.ok(page.includes('src="warden-api.js?v='+version+'"'));
+  }
   assert.ok(loader.indexOf('warden-api.js') < loader.indexOf('warden/runtime.js'));
   assert.doesNotMatch(loader,/post-bridge|document.write|warden-base/);
   for(const file of fs.readdirSync('warden').filter(x=>x.endsWith('.js'))){

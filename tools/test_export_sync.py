@@ -88,6 +88,16 @@ class Exports(unittest.TestCase):
         rows[0]['Price']='60cr'
         self.assertNotEqual(fp(rows),original)
 
+    def test_repair_comparison_is_by_id_and_does_not_assume_fixed_prices(self):
+        a = dict(id='one', estimate=10, completion=25)
+        b = dict(id='two', estimate=20, completion=0)
+        source = '<script type="application/json" id="repairData">' + json.dumps(dict(items=[a,b])) + '</script>'
+        self.assertTrue(export_audit.repair_match(source, dict(items=[b,a])))
+        for change in [dict(estimate=12), dict(completion=50), dict(id='new')]:
+            self.assertFalse(export_audit.repair_match(source, dict(items=[b,dict(a,**change)])))
+        with self.assertRaises(ValueError):
+            export_audit.repair_match(source, dict(items=[a,a]))
+
     def test_cache_key_is_stable_until_bytes_change(self):
         path=self.root/'client.js'
         path.write_text('first')
@@ -97,6 +107,32 @@ class Exports(unittest.TestCase):
         self.assertEqual(first,player_assets.versioned(first,self.root))
         path.write_text('second')
         self.assertNotEqual(first,player_assets.versioned(first,self.root))
+
+    def test_warden_keys_include_nested_assets_and_both_shells(self):
+        (self.root/'player-routes.js').write_text("{id:'home',label:'Home',href:'./'}")
+        (self.root/'index.html').write_text('<main></main>')
+        (self.root/'warden').mkdir()
+        shared = self.root/'warden-api.js'
+        shared.write_text('fixture')
+        css = self.root/'warden/base.css'
+        css.write_text('first')
+        loader = '<script defer src="warden-api.js?v=legacy"></script>'
+        editor = self.root/'warden-ship-repairs.html'
+        editor.write_text(loader)
+        shell = self.root/'warden.html'
+        shell.write_text('<link rel="stylesheet" href="warden/base.css">' + loader)
+        with self.assertRaisesRegex(ValueError, 'warden-ship-repairs.html.*warden.html'):
+            player_assets.verify(self.root)
+        self.assertEqual(editor.read_text(),loader)
+        player_assets.verify(self.root, write=True)
+        player_assets.verify(self.root)
+        self.assertIn(editor.read_text(),shell.read_text())
+        css.write_text('second')
+        with self.assertRaisesRegex(ValueError, 'warden.html'):
+            player_assets.verify(self.root)
+        shared.write_text('changed')
+        with self.assertRaisesRegex(ValueError, 'warden-ship-repairs.html.*warden.html'):
+            player_assets.verify(self.root)
 
     def test_pages_recovery_and_supersession(self):
         file='data/player-statements.json'

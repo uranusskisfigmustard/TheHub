@@ -11,14 +11,14 @@
 | Business account | Separate approved export through the same POST and data/business-statement.json | Existing business-statement-refreshed event or manual dispatch with the verified date and text SHA-256. Independent of personal balances. |
 | Shared equipment and clinic | Approved inventory view, shared rules and catalog through [the equipment exporter](PLAYER_EQUIPMENT_EXPORTS.md) | Connected export of data/shared-equipment.json and pharmaceuticals.js after relevant edits. Review both before committing. |
 | Purchase Board | Live catalog, access, buyer and balances through authenticated bundle or catalog requests | A saved catalog cannot authorize a transaction. Keep approved Special Request disclosures in special-requests.js and test with the separate purchase guards. |
-| Ship repairs | Approved repair status through shiprepairsfeed | Read-only player view. Never infer progress from estimates or apply repairs on refresh. |
+| Ship repairs | Approved repair status through shiprepairsfeed | Read-only player view. The smoke check compares estimates and completion by stable ID against the embedded fallback. A difference calls for review against Ship Status & Damage. It does not authorize changing either copy. Never infer progress from estimates or apply repairs on refresh. |
 | News and campaign clock | [Editorial gate](NEWS_EDITORIAL.md), data/hub-news.json and data/campaign-date.json | Keep the existing date-approved publisher. Require the clock before displaying due posts. Do not advance either file during reconciliation. |
 | Contacts | Curated data/player-contacts.json and referenced public portraits and logos | Manual disclosure review plus schema and file checks. No fallback to private records. |
 | Between sessions and Player Reference | Approved scene files and player-reference.js | Review character visibility and publication separately. A Warden draft is never a release. |
 
 ## Cache and release checks
 
-After local script, style, Home illustration or portrait changes run `python3 tools/player_assets.py --write`. Review the affected HTML together with the assets. CI runs the same check without writing. Each active player page pins local scripts and styles to a digest of the bytes. The directory pins one digest of its referenced artwork. The release verifier walks the public image paths as well as the HTML dependencies.
+After local script, style, Home illustration or portrait changes run `python3 tools/player_assets.py --write`. Review the affected HTML together with the assets. CI runs the same check without writing. Each active player and Warden page pins local scripts and styles to a digest of the bytes. The directory pins one digest of its referenced artwork. The release verifier walks the public image paths as well as the HTML dependencies.
 
 The six JSON files use the common HubData reader with an explicit allowlist, no-store, a fresh request URL and a timeout. Each view owns its validation. Statements display source status and date for the selected account, including failed refreshes. An older response cannot roll back a newer personal or business date. Same-day live corrections are allowed. On a same-day conflict a previous validated live copy takes priority over a snapshot until a fresh live read succeeds. A campaign date alone cannot order two revisions within one day.
 
