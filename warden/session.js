@@ -143,7 +143,6 @@ Warden.define('sessionClose', (app) => {
       if (!c?.ok) throw new Error(c?.error || 'Session Close context unavailable.');
       if (id !== contextLoad) return;
       renderContext(c);
-      $('sessionClosePreviewBtn').disabled = false;
       $('sessionCloseVersion').textContent =
         `BACKEND ${c.serviceVersion || '?'} // WARDEN ${c.wardenVersion || '?'} // SESSION CLOSE READY`;
       $('sessionCloseContext').innerHTML = contextHtml(c);
@@ -152,6 +151,7 @@ Warden.define('sessionClose', (app) => {
       $('scEnd').value = c.campaignDate || '';
       $('scRealDate').value = new Date().toISOString().slice(0, 10);
       app.dashboard.contextFromSession();
+      $('sessionClosePreviewBtn').disabled = false;
     } catch (e) {
       if (id !== contextLoad) return;
       $('sessionCloseContext').innerHTML =
@@ -192,7 +192,6 @@ Warden.define('sessionClose', (app) => {
         fields = params();
       const r = await app.request('wardensessionpreview', fields);
       if (id !== revision || JSON.stringify(fields) !== JSON.stringify(params())) return;
-      STATE.reviewed = fields;
       if (!r?.ok) throw new Error(r?.error || 'Session Close preview failed.');
       if (fields.stateChanges !== '[]' && !r.stateToken)
         throw Error('Session state review token missing. Preview again.');
@@ -202,8 +201,6 @@ Warden.define('sessionClose', (app) => {
         );
       if (fields.stateChanges !== '[]' && !Array.isArray(r.stateMutations))
         throw Error('Missing state change review. Preview again.');
-      STATE.preview = r;
-      STATE.stateToken = String(r.stateToken || '');
       const ready = (Array.isArray(r.context?.finance) ? r.context.finance : []).filter(
         (x) => x.interestDue === true,
       );
@@ -229,6 +226,9 @@ Warden.define('sessionClose', (app) => {
       renderPreview(r);
       $('sessionClosePreview').classList.remove('hidden');
       $('sessionClosePreview').scrollIntoView({ block: 'center' });
+      STATE.reviewed = fields;
+      STATE.preview = r;
+      STATE.stateToken = String(r.stateToken || '');
       $('sessionCloseCommit').disabled = false;
       $('sessionCloseResult').className = 'notice hidden';
     } catch (e) {
@@ -253,6 +253,8 @@ Warden.define('sessionClose', (app) => {
       STATE.preview = null;
       const r = await app.request('wardensessionclose', fields);
       if (!r?.ok) throw new Error(r?.error || 'Session Close commit failed.');
+      if (!r.sessionNumber || !String(r.receipt || '').trim())
+        throw Error('Session receipt unavailable. Check the session log before retrying.');
       if (opened !== contextLoad) {
         if (app.session() === fields.session) app.console.feed(true);
         return;

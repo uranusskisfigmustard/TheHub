@@ -123,6 +123,12 @@ function simulate() {
       )
     )
       return { ok: false, error: 'Simulated unavailable' };
+    if (window.offline && action === 'wardenfeed') return { ok: false, error: 'Feed unavailable' };
+    if (
+      window.empty &&
+      ['wardenfeed', 'wardenclassifiedrequests', 'wardensubmissions', 'wardensessionpreview'].includes(action)
+    )
+      return { ...base, active: [], pending: [], finance: [], activeTraining: [] };
     if (action === 'wardensessionclose') return { ok: true, sessionNumber: 11, receipt: 'sample-receipt' };
     if (action === 'wardenshiprepairsget' || action === 'wardenshiprepairscommit') {
       return {
@@ -365,6 +371,7 @@ async function briefing(page, width) {
   );
   console.log('Briefing geometry', width, geometry, await page.textContent('#wcSystemHealth'));
   assert.ok(geometry[2][1] < 800);
+  assert.equal(await page.textContent('#wcSystemHealth'), 'SYSTEM READY');
   await page.click('#wcSystemHealth');
   assert.match(await page.textContent('#wcChecks'), /9.9/);
   assert.ok(await page.isVisible('#wcChecks'));
@@ -410,7 +417,23 @@ async function briefing(page, width) {
       ),
     ),
   );
+  await page.evaluate(() => (window.offline = true));
+  await page.click('#refresh');
+  await page.waitForSelector('body[data-warden-connection=error]');
+  assert.equal(await page.locator('#console').evaluate((el) => el.inert), true);
+  assert.match(await page.textContent('#consoleResult'), /Feed unavailable/);
   await page.evaluate(() => {
+    window.offline = false;
+    window.empty = true;
+  });
+  await page.click('#refresh');
+  await page.waitForFunction(() => document.querySelector('#wcReviewCount').textContent === '0');
+  assert.ok(await page.isHidden('#consoleResult'));
+  assert.ok(await page.isHidden('#wcSourceIssues'));
+  assert.equal(await page.textContent('#wcRequestCount'), '0');
+  assert.match(await page.textContent('#wcContractList'), /No active contracts/);
+  await page.evaluate(() => {
+    window.empty = false;
     window.partial = true;
     window.blockPreview = false;
   });
@@ -432,7 +455,7 @@ async function briefing(page, width) {
   );
   await fit();
   console.log(
-    'PASS: direct review links, audit and history filters, prep, refused preview, partial reads, recovery, no writes',
+    'PASS: direct review links, audit and history filters, prep, refused preview, feed failure, zero and partial reads, recovery, no writes',
   );
 }
 async function transactions(page) {

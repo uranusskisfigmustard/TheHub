@@ -2637,3 +2637,4 @@ body[data-wc-workspace="session"] .wc-brief-actions,body[data-wc-workspace="dash
   header .actions #playerPage {grid-column:span 2}
   header .actions .btn {padding:5px 2px!important;letter-spacing:.03em!important}
 }
+#wcSourceIssues.wc-checking {color:var(--muted);background:var(--panel);border-color:var(--line)}

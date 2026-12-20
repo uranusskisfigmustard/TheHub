@@ -112,13 +112,17 @@ Warden.define('briefing', (app) => {
       if (!details.version) errors.push('service version');
     }
     if (!list(feed.audit)) errors.push('audit');
+    if (!list(feed.history)) errors.push('closeouts');
     const status = $('wcSourceIssues');
-    status.hidden = !errors.length;
+    status.hidden = !waiting && !errors.length;
     status.innerHTML = errors.length
       ? '<span>Unavailable · ' +
         esc(errors.join(', ')) +
         '</span><button type="button" class="btn mini" data-wc-go="retry">Retry refresh</button>'
-      : '';
+      : waiting
+        ? '<span>Checking records…</span>'
+        : '';
+    status.classList.toggle('wc-checking', waiting && !errors.length);
     if (details) app.dashboard.renderHealth();
     const entries = [];
     (list(feed.audit) || []).forEach((a, i) => {
@@ -159,7 +163,7 @@ Warden.define('briefing', (app) => {
           ? 'Checking records…'
           : errors.length
             ? 'Review incomplete. Check unavailable sources.'
-            : 'No pending requests, finance flags or failed or pending audit entries.',
+            : 'No requests, finance flags or audit entries need review.',
       );
     const items = feed.active.map((c, i) => {
       const n = submissions?.[i];

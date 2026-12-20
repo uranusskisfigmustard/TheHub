@@ -10,6 +10,9 @@ See [architecture, original inventory, regression checklist and recovery](WARDEN
 - [x] Move payload and response handling to explicit operations on the shared POST transport.
 - [x] Check desktop and mobile layout and transaction safeguards against isolated fixtures in Actions.
 - [x] Verify the ordered dependency graph and published asset hashes.
+- [x] Build the briefing from existing reads and link to request, contract, session and audit workflows.
+- [x] Scope decisions to Contracts. Show session effects, follow-up warnings and the returned receipt.
+- [x] Test refused previews, missing sources, empty results, feed recovery and small-screen navigation with isolated records.
 
 ## Follow-up
 
@@ -17,4 +20,4 @@ See [architecture, original inventory, regression checklist and recovery](WARDEN
 - [ ] Replace remaining presentation observers as status and list rendering changes. Avoid changes to transaction behavior.
 - [ ] Measure actual load times before considering a bundle or diagnostic readout. Keep the current build-free deployment unless measurements justify a change.
 
-Backend aggregation, caching, authentication changes and dashboard redesign require separate work.
+Backend aggregation, caching, authentication changes and player homepage redevelopment require separate work.

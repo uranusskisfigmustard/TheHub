@@ -470,6 +470,13 @@ Warden.define('dashboard', (app) => {
       el.title = '';
       return;
     }
+    if ($('wcSourceIssues').classList.contains('wc-checking')) {
+      el.textContent = 'CHECKING';
+      el.title = 'Checking records…';
+      el.classList.remove('attn');
+      app.briefing.health([el.title]);
+      return;
+    }
     const version = STATE.version || {};
     const backend = String(version.serviceVersion || STATE.feed?.serviceVersion || '—');
     const warden = String(version.wardenVersion || STATE.feed?.wardenVersion || '—');
