@@ -276,49 +276,10 @@
         try { form.submit(); } catch (error) { finish(reject, error); }
       });
     }
-    function jsonpRequest(action, params = {}, timeoutMs = 15000) {
-      return new Promise((resolve, reject) => {
-        const callback = `__hubPurchase_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-        const script = document.createElement('script');
-        let settled = false;
-        let timer = null;
-        const cleanup = () => {
-          if (timer) clearTimeout(timer);
-          script.remove();
-          try { delete window[callback]; } catch (_) { window[callback] = undefined; }
-        };
-        const finish = (fn, value) => {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          fn(value);
-        };
-        window[callback] = payload => finish(resolve, payload || {});
-        const queryParams = new URLSearchParams({
-          ...Object.fromEntries(Object.entries(params).map(([key, value]) => [key, String(value)])),
-          action,
-          callback,
-          ts: String(Date.now())
-        });
-        script.src = `${api}?${queryParams}`;
-        script.referrerPolicy = 'no-referrer';
-        script.onerror = () => finish(reject, new Error('Purchase service unavailable.'));
-        document.body.appendChild(script);
-        timer = setTimeout(() => finish(reject, new Error('Purchase service timed out.')), timeoutMs);
-      });
-    }
     async function request(action, params = {}) {
-      const legacyAction = action === 'purchaseauthenticate' ? 'authenticate' : action;
-      try {
-        const payload = await postRequest(action, params);
-        const unsupported = payload?.ok === false && /unknown submission-service action/i.test(String(payload?.error || ''));
-        if (!unsupported) {
-          noteTransport('POST COMPATIBILITY');
-          return payload;
-        }
-      } catch (_) {}
-      const payload = await jsonpRequest(legacyAction, params);
-      noteTransport('LEGACY JSONP');
+      // No automatic GET fallback or replay after an uncertain write.
+      const payload = await postRequest(action, params);
+      noteTransport('POST COMPATIBILITY');
       return payload;
     }
     const isAuthFailure = payload => /board authentication required|invalid board access code|session|authentication/i.test(String(payload?.error || payload?.message || ''));

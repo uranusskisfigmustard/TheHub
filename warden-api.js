@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const BUILD = '20260923-warden-api-portrait-refresh-1';
+  const BUILD = '20261220-post-migration-1';
   const API = 'https://script.google.com/macros/s/AKfycbzeW8vTooOCNEBia3_EMQ10r7BcbakXIwCD4ZaEOUEBOdCXl09tRHj76oxcUcsOKQK0/exec';
   const POST_MESSAGE_SOURCE = 'mothership-contract-service-post';
 
@@ -59,7 +59,7 @@
       iframe.addEventListener('error', () => finish(new Error('Warden service unavailable.')), { once: true });
       document.body.appendChild(iframe);
       document.body.appendChild(form);
-      form.submit();
+      try { form.submit(); } catch (error) { finish(error); }
     });
   }
 
@@ -79,5 +79,5 @@
     return result;
   }
 
-  window.HubWardenApi = Object.freeze({ build: BUILD, endpoint: API, transport: 'POST COMPATIBILITY', request });
+  window.HubWardenApi = Object.freeze({ build: BUILD, endpoint: API, transport: 'POST COMPATIBILITY', request, requestOnce: rawRequest });
 })();

@@ -5,6 +5,11 @@ on:
     paths:
       - '*.html'
       - 'player-shell.js'
+      - 'warden-api.js'
+      - 'warden-post-bridge.js'
+      - 'statements.js'
+      - 'contract-logs.js'
+      - 'tools/test-post-migration.cjs'
       - 'player-shell.css'
       - 'player-routes.js'
       - 'contacts.js'
@@ -28,6 +33,11 @@ on:
     paths:
       - '*.html'
       - 'player-shell.js'
+      - 'warden-api.js'
+      - 'warden-post-bridge.js'
+      - 'statements.js'
+      - 'contract-logs.js'
+      - 'tools/test-post-migration.cjs'
       - 'player-shell.css'
       - 'player-routes.js'
       - 'contacts.js'
@@ -83,3 +93,11 @@ jobs:
           node --check between-sessions-data-post-relay.js
           node --check tools/test-between-session-scenes.js
           node tools/test-between-session-scenes.js
+
+      - name: Validate POST migration and legacy Warden adapter
+        run: |
+          node --check warden-api.js
+          node --check warden-post-bridge.js
+          node --check statements.js
+          node --check contract-logs.js
+          node tools/test-post-migration.cjs

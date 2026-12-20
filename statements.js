@@ -44,9 +44,8 @@
     let selected = 'prue';
     let loadState = '';
     let requestSerial = 0;
-    let liveTimer = null;
+    let liveRequest = 0;
     let snapshotController = null;
-    let activeJsonpCallback = null;
 
     function renderView() {
       const row = rows[selected];
@@ -156,21 +155,8 @@
     }
 
     function clearLiveRequest() {
-      if (liveTimer) {
-        clearTimeout(liveTimer);
-        liveTimer = null;
-      }
-
-      document.querySelectorAll('script[data-statement-query]').forEach(node => node.remove());
-
-      if (activeJsonpCallback) {
-        try {
-          delete window[activeJsonpCallback];
-        } catch (_) {
-          window[activeJsonpCallback] = undefined;
-        }
-        activeJsonpCallback = null;
-      }
+      // Invalidate earlier callbacks; their transport cleans up on response/timeout.
+      liveRequest++;
     }
 
     function cancelAll() {
@@ -214,38 +200,22 @@
       renderView();
     }
 
-    function requestLive(serial) {
+    async function requestLive(serial) {
       if (serial !== requestSerial) return;
-
       clearLiveRequest();
-
-      const now = Date.now();
-      const callback = '__hubStatements_' + now + '_' + serial;
-      activeJsonpCallback = callback;
-
-      window[callback] = function receiveStatements(payload) {
-        try {
-          const data = normalizePayload(payload);
-          show(data, 'LIVE', serial, true);
-          clearLiveRequest();
-          setRefreshBusy(false);
-        } catch (_) {
-          finishLiveFailure(serial);
-        }
-      };
-
-      const script = document.createElement('script');
-      script.dataset.statementQuery = 'true';
-      script.src = api + '?' + new URLSearchParams({
-        action: 'statements',
-        callback,
-        ts: now
-      });
-      script.referrerPolicy = 'no-referrer';
-      script.onerror = () => finishLiveFailure(serial);
-      document.body.appendChild(script);
-
-      liveTimer = setTimeout(() => finishLiveFailure(serial), 12000);
+      const generation = liveRequest;
+      const current = () => serial === requestSerial && generation === liveRequest;
+      try {
+        if (!window.HubWardenApi || window.HubWardenApi.endpoint !== api) throw new Error('Statement POST transport unavailable.');
+        const payload = await window.HubWardenApi.requestOnce('statements', {}, { timeoutMs: 12000 });
+        if (!current()) return;
+        const data = normalizePayload(payload);
+        show(data, 'LIVE', serial, true);
+        clearLiveRequest();
+        setRefreshBusy(false);
+      } catch (_) {
+        if (current()) finishLiveFailure(serial);
+      }
     }
 
     async function loadSnapshot(serial) {

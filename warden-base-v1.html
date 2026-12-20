@@ -107,7 +107,7 @@ const money=v=>(Number(v)||0).toLocaleString(undefined,{minimumFractionDigits:Nu
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function show(el,msg,kind='warn'){el.textContent=msg;el.className='notice '+kind}
 function hide(el){el.textContent='';el.className='notice hidden'}
-function jsonp(action,p={}){return new Promise((resolve,reject)=>{const cb='__wc'+Date.now()+Math.random().toString(36).slice(2),sc=document.createElement('script'),t=setTimeout(()=>done(new Error('Warden service timed out.')),30000);function done(err,data){clearTimeout(t);try{delete window[cb]}catch(_){window[cb]=undefined}sc.remove();err?reject(err):resolve(data)}window[cb]=d=>done(null,d);sc.onerror=()=>done(new Error('Could not reach Warden service.'));sc.src=API+'?'+new URLSearchParams({action,callback:cb,...p});document.head.appendChild(sc)})}
+function jsonp(action,p={}){if(!window.HubWardenPostBridge?.installed)return Promise.reject(new Error('POST transport unavailable. Reload the Warden console.'));return new Promise((resolve,reject)=>{const cb='__wc'+Date.now()+Math.random().toString(36).slice(2),sc=document.createElement('script'),t=setTimeout(()=>done(new Error('Warden service timed out.')),30000);function done(err,data){clearTimeout(t);try{delete window[cb]}catch(_){window[cb]=undefined}sc.remove();err?reject(err):resolve(data)}window[cb]=d=>done(null,d);sc.onerror=()=>done(new Error('Could not reach Warden service.'));sc.src=API+'?'+new URLSearchParams({action,callback:cb,...p});document.head.appendChild(sc)})}
 function clearSession(){S.session='';S.expiry=0;localStorage.removeItem(SK);localStorage.removeItem(EK)}
 function lock(){window.HubGscCloseout?.clear();clearSession();S.feed=null;S.current=null;S.preview=null;S.mode='close';S.transaction='';S.rewardOptions=null;S.rewardOptionsError='';$('modal').classList.add('hidden');document.body.style.overflow='';$('console').classList.add('hidden');$('auth').classList.remove('hidden');$('refresh').classList.add('hidden');$('lock').classList.add('hidden');$('cards').innerHTML='';$('history').innerHTML='';$('audit').innerHTML='';hide($('consoleResult'));$('status').textContent='WARDEN AUTHENTICATION REQUIRED';$('date').textContent=''}
 function returnToPlayer(){lock();location.replace('index.html')}
@@ -147,7 +147,9 @@ $('authForm').onsubmit=async e=>{e.preventDefault();hide($('authResult'));$('aut
 $('refresh').onclick=feed;$('lock').onclick=lock;$('playerPage').onclick=returnToPlayer;$('x').onclick=close;$('cancel').onclick=close;$('preview').onclick=preview;$('commit').onclick=commit;$('addReward').onclick=()=>addReward();
 $('gross').oninput=calc;$('contractor').oninput=calc;['cstatus','closed','summary','outcome'].forEach(id=>$(id).oninput=invalidate);
 $('modal').onclick=e=>{if(e.target===$('modal'))close()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').classList.contains('hidden'))close()});
-if(loadSession())enter().catch(()=>lock());else lock();
+$('authBtn').disabled=true;
+function startWarden(){if(!window.HubWardenPostBridge?.installed){$('status').textContent='POST TRANSPORT UNAVAILABLE — RELOAD CONSOLE';return}$('authBtn').disabled=false;if(loadSession())enter().catch(()=>lock());else lock()}
+if(document.readyState==='complete')startWarden();else document.addEventListener('DOMContentLoaded',startWarden,{once:true});
 })();
 </script>
 <script>

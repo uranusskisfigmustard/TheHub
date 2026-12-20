@@ -30,7 +30,7 @@ label{display:block;color:var(--muted);font-size:.8rem;margin:8px 0}input,select
 <label>Update request (copy manually if clipboard unavailable)<textarea id="request" readonly rows="6"></textarea></label><p id="message" role="status" class="muted"></p></div>
 </section></main>
 <noscript><div class="hub-shell-fatal">JavaScript required.</div></noscript>
-<script src="warden-api.js?v=20260923b"></script>
+<script src="warden-api.js?v=20261220-post1"></script>
 <script>
 (()=>{
 'use strict';
@@ -44,7 +44,7 @@ let baseline, draft, fingerprint, active=false, verifiedSession='', live=false, 
 function session(){try{const token=localStorage.getItem(SK)||'';return token&&Number(localStorage.getItem(EK))>Date.now()+1000?token:''}catch(_){return ''}}
 function lock(text){active=false;$('editor').hidden=true;$('gate').hidden=false;$('gate').textContent=text;}
 function ensure(){if(!active||!verifiedSession||session()!==verifiedSession){lock('Warden session locked or expired. Return to the Warden console and unlock.');return false}return true}
-function checkSession(token){return new Promise((resolve,reject)=>{const cb='__repairAuth'+Date.now()+Math.random().toString(36).slice(2),sc=document.createElement('script');const timer=setTimeout(()=>finish(new Error('Warden service timed out')),30000);function finish(err,result){clearTimeout(timer);delete window[cb];sc.remove();err?reject(err):resolve(result)}window[cb]=r=>finish(null,!!r?.ok);sc.onerror=()=>finish(new Error('Warden service unavailable'));sc.src=API+'?'+new URLSearchParams({action:'wardenfeed',callback:cb,session:token});document.head.append(sc)})}
+async function checkSession(token){const r=await window.HubWardenApi.requestOnce('wardenfeed',{session:token});return !!r?.ok}
 function validate(items){if(!Array.isArray(items)||!items.length||new Set(items.map(r=>r.id)).size!==items.length||items.some(r=>typeof r.id!=='string'||!r.system||!Number.isFinite(r.estimate)||r.estimate<=0||!Number.isFinite(r.completion)||r.completion<0||r.completion>100||!statuses.includes(r.status)||typeof r.effect!=='string'||!r.effect.trim()||r.effect.length>600))throw Error('Invalid restoration record');return items}
 function restore(){try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved?.fingerprint!==fingerprint){if(saved)$('draftStatus').textContent='Published baseline changed. Prior local draft retained separately until reset or a new edit; current editor uses published values.';return clone(baseline.items)}const rows=validate(saved.items);if(rows.length!==baseline.items.length||rows.some((r,i)=>r.id!==baseline.items[i].id||r.system!==baseline.items[i].system||r.estimate!==baseline.items[i].estimate))return clone(baseline.items);return clone(rows)}catch(_){return clone(baseline.items)}}
 function diff(){return draft.filter((r,i)=>r.completion!==baseline.items[i].completion||r.status!==baseline.items[i].status||r.effect!==baseline.items[i].effect).map(r=>({id:r.id,completion:r.completion,status:r.status,effect:r.effect}))}

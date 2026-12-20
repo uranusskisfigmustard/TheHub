@@ -291,39 +291,8 @@
       });
     }
 
-    function jsonpFeed(timeoutMs = 12000) {
-      return new Promise((resolve, reject) => {
-        const callback = `__hubContractFeed_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-        const script = document.createElement('script');
-        let settled = false;
-
-        const finish = (error, payload) => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timer);
-          script.remove();
-          try { delete window[callback]; } catch (_) { window[callback] = undefined; }
-          error ? reject(error) : resolve(payload || {});
-        };
-
-        window[callback] = payload => finish(null, payload);
-        script.onerror = () => finish(new Error('Contract service unavailable.'));
-        script.src = api + '?' + new URLSearchParams({
-          action: 'contractfeed', callback, _: String(Date.now())
-        });
-        document.body.appendChild(script);
-        const timer = setTimeout(() => finish(new Error('Contract service timed out.')), timeoutMs);
-      });
-    }
-
     async function requestFeed() {
-      try {
-        const payload = await postFeed();
-        const unsupported = payload?.ok === false &&
-          /unknown submission-service action/i.test(String(payload?.error || ''));
-        if (!unsupported) return payload;
-      } catch (_) {}
-      return jsonpFeed();
+      return postFeed();
     }
 
     function metaRows(record) {
