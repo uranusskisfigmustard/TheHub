@@ -1,25 +1,31 @@
 {
   "schemaVersion": 1,
-  "asOf": "2237-353",
+  "asOf": "2237-354",
   "publicationMode": "warden-curated",
   "posts": [
     {
-      "id": "hub-disc-20261209-clothes",
+      "id": "hub-arc-20261126-ordinary",
       "visibility": "PUBLIC",
-      "date": "2237-353",
+      "date": "2237-354",
       "category": "discussion",
       "typeLabel": "COMMUNITY / CHAT",
-      "title": "Work clothes on a first date?",
-      "source": "late_lift",
-      "summary": "Work clothes on a first date?",
+      "title": "What makes a place feel like home?",
+      "source": "canteenqueue",
+      "summary": "Residents compare everyday comforts and community ties.",
       "body": [
-        "Serious question. If you're meeting somebody right after a shift, do you need to change first? Assume you're clean."
+        "Not the big philosophical answer. What small thing makes somewhere feel like yours instead of just a place you sleep?",
+        "Mine would be a decent mug and not having to ask where the spoons are."
       ],
       "comments": [
         {
-          "by": "same_hall",
-          "date": "2237-353",
-          "text": "Clean matters a lot more than fashionable."
+          "by": "patchwork",
+          "date": "2237-354",
+          "text": "plants. even if they're not doing particularly well."
+        },
+        {
+          "by": "bootsonthedeck",
+          "date": "2237-354",
+          "text": "a hook for my jacket. somewhere i can put things without moving someone else's things"
         }
       ]
     },
@@ -51,6 +57,11 @@
           "by": "coldhands",
           "date": "2237-353",
           "text": "Not knowing isn't the same as proof they're hurt. Doesn't make the wait any easier."
+        },
+        {
+          "by": "quietbadge",
+          "date": "2237-354",
+          "text": "And if somebody said they don't want to stay in touch, respect that."
         }
       ]
     },
@@ -76,6 +87,11 @@
           "by": "patchwork",
           "date": "2237-353",
           "text": "hot water, wait a little longer, then something spicy"
+        },
+        {
+          "by": "canteenqueue",
+          "date": "2237-354",
+          "text": "alright i'm trying both"
         }
       ]
     },
@@ -117,6 +133,31 @@
           "by": "quietbadge",
           "date": "2237-353",
           "text": "Some people might want to explain their limits privately. Doesn't mean they don't get a say."
+        },
+        {
+          "by": "redlamp",
+          "date": "2237-354",
+          "text": "I would like 'we haven't agreed yet' to be an acceptable answer for once."
+        }
+      ]
+    },
+    {
+      "id": "hub-disc-20261209-clothes",
+      "visibility": "PUBLIC",
+      "date": "2237-353",
+      "category": "discussion",
+      "typeLabel": "COMMUNITY / CHAT",
+      "title": "Work clothes on a first date?",
+      "source": "late_lift",
+      "summary": "Work clothes on a first date?",
+      "body": [
+        "Serious question. If you're meeting somebody right after a shift, do you need to change first? Assume you're clean."
+      ],
+      "comments": [
+        {
+          "by": "same_hall",
+          "date": "2237-353",
+          "text": "Clean matters a lot more than fashionable."
         }
       ]
     },
