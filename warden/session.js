@@ -34,7 +34,12 @@ Warden.define('sessionClose', (app) => {
     modal.id = 'sessionCloseModal';
     modal.className = 'modal hidden';
     modal.innerHTML = `<div class="shell">
-      <div class="mhead"><div><div class="label">CAMPAIGN ADMINISTRATION</div><h2>SESSION CLOSE</h2><div class="small">Records factual outcomes in Timeline & Session Log. Does not post weekly payroll or auto-advance training.</div></div><button id="sessionCloseX" class="btn">×</button></div>
+      <div class="mhead"><div><div class="label">CAMPAIGN ADMINISTRATION</div><h2>SESSION CLOSE</h2><div class="small">Review the session log, selected Stress and training changes, and any eligible interest. Weekly payroll is separate.</div></div><button id="sessionCloseX" class="btn">×</button></div>
+      <div class="wc-shortcuts" id="wcSessionJumps">
+        <button type="button" class="btn mini" data-sc-field="scSummary">Session notes</button>
+        <button type="button" class="btn mini" data-sc-field="scStructuredState">Stress &amp; training</button>
+        <button type="button" class="btn mini" data-sc-field="scUnresolved">Follow-up</button>
+      </div>
       <div id="sessionCloseContext" class="sessionclose-context"></div>
       <div class="sessionclose-grid">
         <label><span class="label">SESSION NUMBER</span><input id="scNumber" class="field" type="number" min="1" max="999"></label>
@@ -58,6 +63,24 @@ Warden.define('sessionClose', (app) => {
       <div class="mactions"><button id="sessionCloseCancel" class="btn">CANCEL</button><button id="sessionClosePreviewBtn" class="btn primary">PREVIEW SESSION CLOSE</button><button id="sessionCloseCommit" class="btn primary" disabled>COMMIT SESSION CLOSE</button></div>
     </div>`;
     document.body.appendChild(modal);
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-label', 'Session close');
+    $('sessionCloseX').setAttribute('aria-label', 'Close session form');
+    $('wcSessionJumps').addEventListener('click', (event) => {
+      const key = event.target.closest('button')?.dataset.scField;
+      if (!key) return;
+      const field = $(key),
+        section = field.closest('.wc-session-section');
+      if (section && !section.classList.contains('open')) {
+        section.classList.add('open');
+        const toggle = section.querySelector('.wc-session-toggle');
+        toggle.setAttribute('aria-expanded', 'true');
+        toggle.querySelector('.wc-session-arrow').textContent = '▾';
+      }
+      if (key === 'scStructuredState') field.tabIndex = -1;
+      field.focus({ preventScroll: true });
+      field.scrollIntoView({ block: 'center' });
+    });
     $('sessionCloseX').addEventListener('click', closeSessionClose);
     $('sessionCloseCancel').addEventListener('click', closeSessionClose);
     $('sessionClosePreviewBtn').addEventListener('click', previewSessionClose);
@@ -102,23 +125,24 @@ Warden.define('sessionClose', (app) => {
 
   async function openSessionClose() {
     const token = app.session();
-    if (!token) return;
+    if (!token || $('console').inert || !$('sessionCloseModal').classList.contains('hidden')) return;
     invalidate();
     $('sessionCloseCommit').disabled = true;
     $('sessionClosePreview').classList.add('hidden');
     $('sessionCloseResult').className = 'notice hidden';
     $('sessionCloseModal').classList.remove('hidden');
+    $('sessionCloseModal').querySelector('.shell').scrollTop = 0;
+    $('sessionCloseX').focus({ preventScroll: true });
     document.body.style.overflow = 'hidden';
     $('scStateControls').replaceChildren();
     $('sessionClosePreviewBtn').disabled = true;
     $('sessionCloseContext').innerHTML = '<div class="ctx">LOADING SESSION CONTEXT…</div>';
+    const id = ++contextLoad;
     try {
-      const id = ++contextLoad;
       const c = await app.request('wardensessionpreview', { session: token, contextOnly: 'true' });
       if (!c?.ok) throw new Error(c?.error || 'Session Close context unavailable.');
       if (id !== contextLoad) return;
       renderContext(c);
-      $('sessionClosePreviewBtn').disabled = false;
       $('sessionCloseVersion').textContent =
         `BACKEND ${c.serviceVersion || '?'} // WARDEN ${c.wardenVersion || '?'} // SESSION CLOSE READY`;
       $('sessionCloseContext').innerHTML = contextHtml(c);
@@ -126,7 +150,10 @@ Warden.define('sessionClose', (app) => {
       $('scStart').value = c.campaignDate || '';
       $('scEnd').value = c.campaignDate || '';
       $('scRealDate').value = new Date().toISOString().slice(0, 10);
+      app.dashboard.contextFromSession();
+      $('sessionClosePreviewBtn').disabled = false;
     } catch (e) {
+      if (id !== contextLoad) return;
       $('sessionCloseContext').innerHTML =
         `<div class="ctx" style="border-color:var(--danger)">${esc(e.message || e)}</div>`;
       $('sessionCloseVersion').textContent = 'SESSION CLOSE BACKEND NOT AVAILABLE';
@@ -156,6 +183,7 @@ Warden.define('sessionClose', (app) => {
   }
 
   async function previewSessionClose() {
+    const opened = contextLoad;
     $('sessionClosePreviewBtn').disabled = true;
     $('sessionCloseCommit').disabled = true;
     try {
@@ -164,31 +192,57 @@ Warden.define('sessionClose', (app) => {
         fields = params();
       const r = await app.request('wardensessionpreview', fields);
       if (id !== revision || JSON.stringify(fields) !== JSON.stringify(params())) return;
-      STATE.reviewed = fields;
       if (!r?.ok) throw new Error(r?.error || 'Session Close preview failed.');
       if (fields.stateChanges !== '[]' && !r.stateToken)
         throw Error('Session state review token missing. Preview again.');
-      STATE.preview = r;
-      STATE.stateToken = String(r.stateToken || '');
-      renderPreview(r);
+      if (r.canCommit !== true || !r.record)
+        throw Error(
+          r.error || 'The service did not authorize this preview. Review the session and preview again.',
+        );
+      if (fields.stateChanges !== '[]' && !Array.isArray(r.stateMutations))
+        throw Error('Missing state change review. Preview again.');
+      const ready = (Array.isArray(r.context?.finance) ? r.context.finance : []).filter(
+        (x) => x.interestDue === true,
+      );
+      const finance = ready
+        .map(
+          (x) =>
+            '<li>' +
+            esc(x.name) +
+            ' · ' +
+            esc(x.nextInterestCheckpoint || 'Check date') +
+            ' · ' +
+            (x.interestReady === true
+              ? 'Eligible interest' + (x.interestAmount != null ? ' ' + money(x.interestAmount) : '')
+              : 'Interest due · verify readiness') +
+            '</li>',
+        )
+        .join('');
       const warnings = r.warnings?.length
         ? `<ul>${r.warnings.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`
         : '<div class="small">No follow-up warnings.</div>';
       $('sessionClosePreview').innerHTML =
-        `<strong>SESSION ${esc(r.record.sessionNumber)} — ${esc(r.record.campaignStart)} → ${esc(r.record.campaignEnd)}</strong><br><span class="small">This writes Timeline & Session Log only. No weekly wages, charges, interest, or training progress are posted by Session Close.</span>${warnings}`;
+        `<strong>SESSION ${esc(r.record.sessionNumber)} — ${esc(r.record.campaignStart)} → ${esc(r.record.campaignEnd)}</strong><br><span class="small">Commit records the session, applies reviewed changes and can post eligible interest. Weekly payroll is separate.</span><div id="scStatePreview"></div>${finance ? '<ul>' + finance + '</ul>' : ''}${warnings}`;
+      renderPreview(r);
       $('sessionClosePreview').classList.remove('hidden');
+      $('sessionClosePreview').scrollIntoView({ block: 'center' });
+      STATE.reviewed = fields;
+      STATE.preview = r;
+      STATE.stateToken = String(r.stateToken || '');
       $('sessionCloseCommit').disabled = false;
       $('sessionCloseResult').className = 'notice hidden';
     } catch (e) {
+      if (opened !== contextLoad) return;
       $('sessionCloseResult').textContent = String(e.message || e);
       $('sessionCloseResult').className = 'notice bad';
     } finally {
-      $('sessionClosePreviewBtn').disabled = false;
+      if (opened === contextLoad) $('sessionClosePreviewBtn').disabled = false;
     }
   }
 
   async function commitSessionClose() {
     if (!STATE.preview) return;
+    const opened = contextLoad;
     $('sessionCloseCommit').disabled = true;
     $('sessionClosePreviewBtn').disabled = true;
     try {
@@ -199,16 +253,40 @@ Warden.define('sessionClose', (app) => {
       STATE.preview = null;
       const r = await app.request('wardensessionclose', fields);
       if (!r?.ok) throw new Error(r?.error || 'Session Close commit failed.');
+      if (!r.sessionNumber || !String(r.receipt || '').trim())
+        throw Error('Session receipt unavailable. Check the session log before retrying.');
+      if (opened !== contextLoad) {
+        if (app.session() === fields.session) app.console.feed(true);
+        return;
+      }
       $('sessionCloseResult').textContent = `SESSION ${r.sessionNumber} RECORDED // ${r.receipt}`;
       $('sessionCloseResult').className = 'notice ok';
       invalidate();
-      setTimeout(closeSessionClose, 900);
+      const completed = contextLoad;
+      const receipt = $('wcSessionReceipt');
+      receipt.textContent = $('sessionCloseResult').textContent;
+      receipt.hidden = false;
+      clearDraft();
+      setTimeout(() => {
+        if (completed === contextLoad) closeSessionClose();
+      }, 900);
+      app.console.feed(true);
     } catch (e) {
+      if (opened !== contextLoad) return;
       $('sessionCloseResult').textContent = String(e.message || e);
       $('sessionCloseResult').className = 'notice bad';
     } finally {
-      $('sessionClosePreviewBtn').disabled = false;
+      if (opened === contextLoad) $('sessionClosePreviewBtn').disabled = false;
     }
+  }
+
+  function clearDraft() {
+    $('sessionCloseModal')
+      .querySelectorAll('.wc-session-section input, .wc-session-section textarea')
+      .forEach((field) => {
+        if (field.type === 'checkbox') field.checked = false;
+        else field.value = '';
+      });
   }
 
   function invalidate() {
@@ -239,7 +317,7 @@ Warden.define('sessionClose', (app) => {
           </div>
         </div>
         <div id="scStateControls" class="small" style="margin-top:8px">Open Session Close to load current state.</div>
-        <div id="scStatePreview"></div>`;
+        `;
       context.insertAdjacentElement('afterend', box);
     }
     const sub = document.querySelector('header .sub');
@@ -375,7 +453,13 @@ Warden.define('sessionClose', (app) => {
   installDom();
   app.onLock(() => {
     closeSessionClose();
+    clearDraft();
+    $('wcSessionReceipt').textContent = '';
+    $('wcSessionReceipt').hidden = true;
+    for (const key of ['scStateControls', 'sessionCloseContext', 'sessionClosePreview', 'sessionCloseResult'])
+      $(key).replaceChildren();
     setStatus('Unlock Warden Console to verify Session Close backend.');
   });
   app.onRefresh(check);
+  return { open: openSessionClose };
 });

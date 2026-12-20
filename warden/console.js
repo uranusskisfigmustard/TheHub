@@ -54,7 +54,8 @@ Warden.define('console', (app) => {
     $('lock').classList.remove('hidden');
     await feed();
   }
-  let feedId = 0;
+  let feedId = 0,
+    feedError = '';
   async function feed(manual = false) {
     const id = ++feedId;
     app.connection.set('CONNECTING');
@@ -64,6 +65,8 @@ Warden.define('console', (app) => {
       if (id !== feedId) return;
       if (!r?.ok || !Array.isArray(r.active))
         throw new Error(r?.error || r?.message || 'Could not load Warden records.');
+      if (feedError && $('consoleResult').textContent === feedError) hide($('consoleResult'));
+      feedError = '';
       S.feed = r;
       render();
       app.refreshed(r, manual);
@@ -73,7 +76,8 @@ Warden.define('console', (app) => {
     } catch (e) {
       if (id !== feedId) return;
       app.connection.set('ERROR');
-      show($('consoleResult'), String(e.message || e), 'bad');
+      feedError = String(e.message || e);
+      show($('consoleResult'), feedError, 'bad');
       if (/session|auth/i.test(String(e.message || e))) lock();
       else $('status').textContent = 'WARDEN SERVICE ERROR';
     }
@@ -101,8 +105,8 @@ Warden.define('console', (app) => {
   }
   function render() {
     const a = S.feed?.active || [],
-      h = S.feed?.history || [],
-      au = S.feed?.audit || [];
+      h = Array.isArray(S.feed?.history) ? S.feed.history : [],
+      au = Array.isArray(S.feed?.audit) ? S.feed.audit : [];
     $('ac').textContent = a.length;
     $('hc').textContent = h.length;
     $('auc').textContent = au.length;
@@ -124,7 +128,9 @@ Warden.define('console', (app) => {
               `<div class="history"><div><strong>${esc(c.title)}</strong><div class="small">${esc(c.contractId || c.jobId || '')}</div>${c.audit?.transactionId ? `<div class="small">${esc(c.audit.transactionId)}</div>` : ''}</div><div>${esc(c.status)}</div><div>${esc(c.closedDate || '')}</div><div class="money">${money(c.totalPayout)}</div>${actionHtml(c, i)}</div>`,
           )
           .join('')
-      : '<div class="empty">No posted contract closeouts yet.</div>';
+      : Array.isArray(S.feed.history)
+        ? '<div class="empty">No posted contract closeouts yet.</div>'
+        : '<div class="empty">Closeouts unavailable. Refresh to retry.</div>';
     document
       .querySelectorAll('[data-amend]')
       .forEach((b) => (b.onclick = () => open(h[Number(b.dataset.amend)], 'amend')));
@@ -135,10 +141,12 @@ Warden.define('console', (app) => {
       ? au
           .map(
             (e) =>
-              `<div class="auditrow"><div>${esc(e.completedTimestamp || e.timestamp || '')}<div class="auditstate ${String(e.state || '').toLowerCase()}">${esc(e.state || '')}</div></div><div><strong>${esc(e.eventType || '')}</strong><div class="small">${esc(e.campaignDate || '')}</div></div><div><strong>${esc(e.title || e.contractId || e.jobId || 'Contract')}</strong><div class="small">${esc(e.transactionId || '')}</div>${e.targetTransactionId ? `<div class="small">TARGET ${esc(e.targetTransactionId)}</div>` : ''}</div><div>${money(e.netCrewPayout)}${Number(e.structuredRewardCount) > 0 ? `<div class="small">${Number(e.structuredRewardCount)} structured reward action(s)</div>` : ''}${e.note ? `<div class="small">${esc(e.note)}</div>` : ''}</div></div>`,
+              `<div class="auditrow"><div>${esc(e.completedTimestamp || e.timestamp || '')}<div class="auditstate ${esc(String(e.state || '').toLowerCase())}">${esc(e.state || '')}</div></div><div><strong>${esc(e.eventType || '')}</strong><div class="small">${esc(e.campaignDate || '')}</div></div><div><strong>${esc(e.title || e.contractId || e.jobId || 'Contract')}</strong><div class="small">${esc(e.transactionId || '')}</div>${e.targetTransactionId ? `<div class="small">TARGET ${esc(e.targetTransactionId)}</div>` : ''}</div><div>${money(e.netCrewPayout)}${Number(e.structuredRewardCount) > 0 ? `<div class="small">${Number(e.structuredRewardCount)} structured reward action(s)</div>` : ''}${e.note ? `<div class="small">${esc(e.note)}</div>` : ''}</div></div>`,
           )
           .join('')
-      : '<div class="empty">No audited closeout activity yet. Legacy closeouts remain read-only.</div>';
+      : Array.isArray(S.feed.audit)
+        ? '<div class="empty">No audited closeout activity yet. Legacy closeouts remain read-only.</div>'
+        : '<div class="empty">Audit unavailable. Refresh to retry.</div>';
   }
   function review(c, amend) {
     const r = [];

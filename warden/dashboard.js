@@ -14,8 +14,7 @@ Warden.define('dashboard', (app) => {
     sessionContext: null,
     version: null,
     portraitManifest: null,
-    loading: false,
-    loaded: false,
+    generation: 0,
     searchIndex: [],
     currentContext: null,
     recent: [],
@@ -89,10 +88,25 @@ Warden.define('dashboard', (app) => {
       <div id="wcGlobalResults" class="wc-search-results hidden"></div>
     </div>
     <div id="wcContextRail" class="wc-context-rail"><span class="wc-context-label">CONTEXT</span><span id="wcContextMain" class="wc-context-main">NO ACTIVE RECORD</span></div>
-    <div id="wcSystemHealth" class="wc-health">SYSTEM CHECK</div>
+    <button type="button" id="wcSystemHealth" class="wc-health" aria-controls="wcDiagnostics">SYSTEM CHECK</button>
     <div id="wcRecent" class="wc-recent"><span class="wc-recent-label">RECENT</span><span class="wc-recent-empty">NONE THIS SESSION</span></div>`;
     header.appendChild(bar);
+    $('wcSystemHealth').addEventListener('click', () => app.briefing.go('health'));
     const q = $('wcGlobalSearch');
+    q.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        q.value = '';
+        renderSearch();
+      }
+      if (e.key === 'Enter' || e.key === 'ArrowDown') {
+        const first = $('wcGlobalResults').querySelector('button');
+        if (first && !$('wcGlobalResults').classList.contains('hidden')) {
+          e.preventDefault();
+          if (e.key === 'Enter') first.click();
+          else first.focus();
+        }
+      }
+    });
     q?.addEventListener('input', renderSearch);
     q?.addEventListener('focus', renderSearch);
     document.addEventListener(
@@ -145,8 +159,11 @@ Warden.define('dashboard', (app) => {
       STATE.version =
       STATE.portraitManifest =
         null;
-    STATE.loaded = false;
+    ++STATE.generation;
+    clearTimeout(STATE.enhanceTimer);
     STATE.searchIndex = [];
+    $('wcSystemHealth').title = '';
+    $('wcSystemHealth').textContent = 'SYSTEM CHECK';
     if ($('wcGlobalSearch')) $('wcGlobalSearch').value = '';
     if ($('wcGlobalResults')) {
       $('wcGlobalResults').innerHTML = '';
@@ -368,7 +385,9 @@ Warden.define('dashboard', (app) => {
         { npc: 'npcs', faction: 'factions', contract: 'contracts', character: 'progression' }[item.type] ||
         'dashboard',
     );
+    const generation = STATE.generation;
     setTimeout(() => {
+      if (!app.session() || generation !== STATE.generation) return;
       let target = null;
       if (item.type === 'npc') {
         target = document.querySelector(`#npcList .npcitem[data-npc="${cssEscape(item.key)}"]`);
@@ -395,6 +414,7 @@ Warden.define('dashboard', (app) => {
           workspace: 'factions',
         });
       } else if (item.type === 'contract') {
+        app.briefing.resetFilter('history');
         const idx = findContract(item.key, item.mode || 'active');
         if (idx >= 0) {
           target =
@@ -430,61 +450,6 @@ Warden.define('dashboard', (app) => {
     }, 100);
   }
 
-  function dashboardPanel() {
-    let p = $('wcLiveDashboard');
-    if (p) return p;
-    const metrics = document.querySelector('#console > .metrics');
-    if (!metrics) return null;
-    p = document.createElement('section');
-    p.id = 'wcLiveDashboard';
-    p.className = 'panel';
-    p.dataset.workspaces = 'dashboard';
-    p.innerHTML = '<h2>Live Session</h2><div id="wcLiveGrid" class="wc-live-grid"></div>';
-    metrics.insertAdjacentElement('afterend', p);
-    return p;
-  }
-
-  function liveList(items, empty = 'NONE') {
-    return items.length
-      ? `<div class="wc-live-list">${items.map((x) => `<div>${esc(x)}</div>`).join('')}</div>`
-      : `<div class="wc-live-clear">${esc(empty)}</div>`;
-  }
-
-  function renderDashboard() {
-    const p = dashboardPanel(),
-      grid = $('wcLiveGrid');
-    if (!p || !grid) return;
-    const chars = STATE.sessionContext?.characters || [];
-    const training = STATE.sessionContext?.activeTraining || STATE.progression?.activeTraining || [];
-    const obligations = (STATE.npc?.npcs || []).filter((x) => nonempty(x.openObligation));
-    const restrictions = (STATE.faction?.restrictions || []).filter(
-      (x) => String(x.status || '').toUpperCase() === 'ACTIVE',
-    );
-    const active = STATE.feed?.active || [];
-    const stressItems = chars.map(
-      (c) =>
-        `${c.name}: Stress ${c.currentStress ?? '—'}${c.minimumStress !== null && c.minimumStress !== undefined ? ` (min ${c.minimumStress})` : ''}`,
-    );
-    const trainingItems = training
-      .slice(0, 4)
-      .map((t) => `${t.character || 'Crew'} — ${t.skill || 'Training'}${t.status ? ` · ${t.status}` : ''}`);
-    const obligationItems = obligations
-      .slice(0, 4)
-      .map((x) => `${x.name} · ${x.availability || 'UNKNOWN'} — ${short(x.openObligation, 70)}`);
-    const restrictionItems = restrictions
-      .slice(0, 4)
-      .map(
-        (r) =>
-          `${r.scopeValue || 'Institution'}${r.character ? ` · ${r.character}` : ''} — ${r.restrictionType || 'ACTIVE RESTRICTION'}`,
-      );
-    grid.innerHTML = `
-    <div class="wc-live-card"><span class="label">CAMPAIGN</span><strong>${esc(campaignDate())}</strong><div class="wc-live-list"><div>${active.length} active contract${active.length === 1 ? '' : 's'}</div></div></div>
-    <div class="wc-live-card"><span class="label">PC STRESS</span>${liveList(stressItems, 'NO CURRENT STRESS DATA')}</div>
-    <div class="wc-live-card"><span class="label">ACTIVE TRAINING</span><strong class="wc-live-count">${training.length}</strong>${liveList(trainingItems, 'NO ACTIVE TRAINING')}</div>
-    <div class="wc-live-card"><span class="label">OPEN NPC PRESSURES</span><strong class="wc-live-count">${obligations.length}</strong>${liveList(obligationItems, 'NO OPEN NPC OBLIGATIONS')}</div>
-    <div class="wc-live-card"><span class="label">ACTIVE RESTRICTIONS</span><strong class="wc-live-count">${restrictions.length}</strong>${liveList(restrictionItems, 'NO ACTIVE INSTITUTIONAL RESTRICTIONS')}</div>`;
-  }
-
   function statusElements() {
     return ['npcStatus', 'facStatus', 'progStatus', 'adjustStatus', 'sessionCloseVersion']
       .map($)
@@ -500,6 +465,18 @@ Warden.define('dashboard', (app) => {
   function renderHealth() {
     const el = $('wcSystemHealth');
     if (!el) return;
+    if (!app.session()) {
+      el.textContent = 'SYSTEM CHECK';
+      el.title = '';
+      return;
+    }
+    if ($('wcSourceIssues').classList.contains('wc-checking')) {
+      el.textContent = 'CHECKING';
+      el.title = 'Checking records…';
+      el.classList.remove('attn');
+      app.briefing.health([el.title]);
+      return;
+    }
     const version = STATE.version || {};
     const backend = String(version.serviceVersion || STATE.feed?.serviceVersion || '—');
     const warden = String(version.wardenVersion || STATE.feed?.wardenVersion || '—');
@@ -507,8 +484,13 @@ Warden.define('dashboard', (app) => {
       .map((x) => String(x.textContent || '').trim())
       .filter(statusBad);
     const portraitOk = Boolean(STATE.portraitManifest?.ok);
-    const versionOk = backend === '7.7' && warden === '2.6';
-    const ready = Boolean(app.session()) && versionOk && portraitOk && !moduleErrors.length;
+    const versionOk =
+      Boolean(STATE.version?.ok) &&
+      app.atLeast(backend, '7.7') &&
+      app.atLeast(warden, '2.6') &&
+      [backend, warden].every((v) => /^\d+(?:\.\d+)*$/.test(v));
+    const ready =
+      Boolean(app.session()) && versionOk && portraitOk && !moduleErrors.length && $('wcSourceIssues').hidden;
     el.textContent = ready ? 'SYSTEM READY' : 'SYSTEM ATTENTION';
     el.classList.toggle('attn', !ready);
     let expiry = '—';
@@ -524,6 +506,9 @@ Warden.define('dashboard', (app) => {
       `Session expires: ${expiry}`,
       ...moduleErrors.map((x) => 'Attention: ' + x),
     ];
+    if (!versionOk) details.push('Check service versions. Dashboard baseline backend 7.7 and Warden 2.6.');
+    if (!$('wcSourceIssues').hidden) details.push($('wcSourceIssues').firstElementChild.textContent);
+    app.briefing.health(details);
     el.title = details.join('\n');
     statusElements().forEach((x) =>
       x.classList.toggle('wc-status-consolidated', ready && statusGood(x.textContent)),
@@ -747,17 +732,16 @@ Warden.define('dashboard', (app) => {
     addRecent(ctx);
   }
   function contextFromSession() {
-    setTimeout(() => {
-      const number = $('scNumber')?.value || '',
-        title = $('scTitle')?.value || '';
-      saveContext({
-        type: 'session',
-        workspace: 'session',
-        key: number || 'session-close',
-        label: title || number || 'SESSION CLOSE',
-        sub: [number, campaignDate()].filter(Boolean).join(' · '),
-      });
-    }, 120);
+    if (!app.session()) return;
+    const number = $('scNumber')?.value || '',
+      title = $('scTitle')?.value || '';
+    saveContext({
+      type: 'session',
+      workspace: 'session',
+      key: number || 'session-close',
+      label: title || number || 'SESSION CLOSE',
+      sub: [number, campaignDate()].filter(Boolean).join(' · '),
+    });
   }
 
   function watchClicks() {
@@ -784,7 +768,6 @@ Warden.define('dashboard', (app) => {
           contextFromContractButton(a, true);
           return;
         }
-        if (e.target.closest('#openSessionClose')) contextFromSession();
       },
       true,
     );
@@ -802,57 +785,56 @@ Warden.define('dashboard', (app) => {
     }, 55);
   }
 
-  async function loadData(feed, manual, refresh = true) {
-    if (STATE.loading || !app.session() || (!refresh && STATE.loaded)) return;
-    STATE.loading = true;
-    if (refresh) STATE.loaded = false;
-    try {
-      const ses = app.session();
-      const tasks = [
-        ['version', app.request('wardenversion', { session: ses })],
-        ['feed', Promise.resolve(feed)],
-        ['npc', app.request('wardennpcfeed', { session: ses })],
-        ['faction', app.request('wardenfactionfeed', { session: ses })],
-        ['progression', app.request('wardenprogressionfeed', { session: ses })],
-        ['sessionContext', app.request('wardensessionpreview', { session: ses, contextOnly: 'true' })],
-        [
-          'portraitManifest',
-          app.request('wardennpcportraitmanifest', { session: ses, ...(manual ? { refresh: '1' } : {}) }),
-        ],
-      ];
-      const results = await Promise.allSettled(tasks.map((x) => x[1]));
-      results.forEach((r, i) => {
-        const key = tasks[i][0];
-        if (r.status === 'fulfilled' && r.value?.ok) STATE[key] = r.value;
-        else if (refresh || !STATE[key]) STATE[key] = null;
-      });
-      STATE.loaded = Boolean(STATE.feed || STATE.npc || STATE.faction || STATE.progression);
-      buildSearchIndex();
-      renderDashboard();
-      renderHealth();
-      scheduleEnhance();
-    } finally {
-      STATE.loading = false;
-    }
-  }
+  async function loadData(feed, manual) {
+    const ses = app.session(),
+      generation = ++STATE.generation;
+    STATE.feed = feed;
+    STATE.version =
+      STATE.npc =
+      STATE.faction =
+      STATE.progression =
+      STATE.sessionContext =
+      STATE.portraitManifest =
+        null;
+    buildSearchIndex();
+    renderSearch();
+    $('wcSystemHealth').textContent = 'CHECKING';
+    $('wcChecks').textContent = 'Checking services…';
+    const tasks = [
+      ['version', app.request('wardenversion', { session: ses })],
 
-  function syncDashboardVisibility() {
-    const p = $('wcLiveDashboard');
-    if (!p) return;
-    const active = app.workspace.current();
-    p.classList.toggle('wc-workspace-hidden', active !== 'dashboard');
+      ['npc', app.request('wardennpcfeed', { session: ses })],
+      ['faction', app.request('wardenfactionfeed', { session: ses })],
+      ['progression', app.request('wardenprogressionfeed', { session: ses })],
+      ['sessionContext', app.request('wardensessionpreview', { session: ses, contextOnly: 'true' })],
+      [
+        'portraitManifest',
+        app.request('wardennpcportraitmanifest', { session: ses, ...(manual ? { refresh: '1' } : {}) }),
+      ],
+    ];
+    const results = await Promise.allSettled(tasks.map((x) => x[1]));
+    if (generation !== STATE.generation || ses !== app.session()) return;
+    results.forEach((r, i) => {
+      const key = tasks[i][0];
+      if (r.status === 'fulfilled' && r.value?.ok) STATE[key] = r.value;
+      else STATE[key] = null;
+    });
+    app.briefing.context(STATE);
+    buildSearchIndex();
+    if (document.activeElement === $('wcGlobalSearch')) renderSearch();
+    renderHealth();
+    scheduleEnhance();
   }
 
   function boot() {
     installOpsBar();
 
     syncOpsVisibility();
-    dashboardPanel();
-    syncDashboardVisibility();
+
     enhanceActionFlows();
     scheduleEnhance();
     watchClicks();
-    document.addEventListener('warden:workspace', syncDashboardVisibility);
+
     app.onRefresh((feed, manual) => {
       syncOpsVisibility();
       loadRemembered();
@@ -865,6 +847,7 @@ Warden.define('dashboard', (app) => {
     app.onDetail(scheduleEnhance);
   }
   boot();
+  return { renderHealth, contextFromSession };
 });
 
 Warden.define('missions', (app) => {
@@ -944,6 +927,7 @@ Warden.define('missions', (app) => {
     host.innerHTML = '';
     const missions = visibleMissions();
     if (!missions.length) {
+      host.closest('section').hidden = true;
       const empty = document.createElement('div');
       empty.className = 'wc-numbered-empty';
       empty.textContent = 'NO UNCOMPLETED NUMBERED MISSIONS.';

@@ -16,6 +16,7 @@ Warden.start([
   'workspace',
   'managers',
   'evidence',
+  'briefing',
   'dashboard',
   'missions',
   'classifieds',

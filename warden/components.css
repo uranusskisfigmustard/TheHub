@@ -2540,3 +2540,101 @@ body[data-wc-workspace='contracts'] .panel {
   color: #aaa79f;
   font-size: 0.72rem;
 }
+
+/* Warden briefing and workspace jump controls. */
+#console .wc-workspace-hidden, #console .wc-filtered,
+#console #wcSourceIssues[hidden], #wcNumberedMissions[hidden] { display:none!important }
+#console .metrics { grid-template-columns:repeat(4,minmax(0,1fr))!important }
+#console button.metric {
+  display:flex!important; align-items:center; justify-content:space-between;
+  gap:8px; padding:12px 16px!important; text-align:left; min-width:0;
+}
+#console button.metric strong { color:var(--accent)!important;font-size:1.35rem!important;margin:0!important }
+#console button.metric:hover, #console button.metric:focus-visible { border-color:var(--accent)!important }
+#wcLiveDashboard { margin:0 0 18px!important; min-width:0 }
+.wc-brief-heading, .wc-brief-actions, .wc-shortcuts, #wcSourceIssues, .wc-find {
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+}
+.wc-brief-heading { justify-content:space-between; padding:6px 0 14px }
+.wc-brief-heading h2 { color:var(--text);font-size:clamp(1.15rem,2vw,1.45rem);letter-spacing:.04em;text-transform:uppercase;margin:1px 0 0 }
+#wcBriefDate { color:var(--accent)!important }
+.wc-brief-grid { display:grid; grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:14px;align-items:start }
+.wc-brief-col { display:grid;gap:14px;min-width:0;grid-template-columns:minmax(0,1fr) }
+.wc-box { background:var(--panel);border:1px solid var(--line);border-radius:4px;min-width:0;overflow-wrap:anywhere }
+.wc-box h3,#wcSessionPrep h3 { margin:0;padding:11px 14px;background:#202428;border-bottom:1px solid var(--line);font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;gap:8px }
+.wc-box h3 button, #wcLiveDashboard summary { border:0;background:none;color:var(--accent);font-size:.78rem;cursor:pointer;letter-spacing:0;font-weight:600 }
+.wc-box h3 button { padding:3px 0 }
+.wc-box h4 { padding:10px 14px 0; margin:0;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted) }
+#wcReviewCount { color:var(--accent) }
+#wcReviewList:not(:has(.wc-empty)) {border-left:3px solid var(--accent)}
+.wc-record,.wc-stress { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; font-size:.85rem; padding:12px 14px; text-align:left; color:var(--text); background:transparent; border:0 }
+.wc-record span:first-child {min-width:0;overflow-wrap:anywhere}
+.wc-record span:last-child,.wc-stress strong { color:var(--accent) }
+.wc-record small { display:block; font-size:.75rem; color:var(--muted); margin-top:3px }
+.wc-stress { flex-wrap:wrap; padding-block:10px }
+.wc-stress span {color:var(--muted);font-size:.78rem}
+.wc-stress strong {font-size:.92rem}
+.wc-record+.wc-record,.wc-stress+.wc-stress,.wc-context-group+.wc-context-group,.wc-box h4 { border-top:1px solid #31363a }
+.wc-record:hover,.wc-record:focus-visible {background:#2b2a23}
+.wc-empty {padding:10px 14px; margin:0;color:var(--muted);font-size:.8rem;overflow-wrap:anywhere}
+#wcLiveDashboard summary {padding:10px 14px}
+.wc-context-group details {margin-top:-10px}
+#wcDiagnostics {margin-top:12px;border:1px solid var(--line);background:#15181b}
+#wcDiagnostics[open] {padding-bottom:12px}
+#wcChecks,#wcDiagnostics .small {padding:3px 14px;white-space:pre-line;overflow-wrap:anywhere;font-size:.8rem}
+#wcSystemHealth {cursor:pointer;min-height:34px}
+#wcSourceIssues {justify-content:space-between;padding:10px 14px;border:1px solid #9b665a;background:#261d1b;color:#eab2a2;font-size:.8rem;margin:0 0 12px}
+.wc-shortcuts {margin-bottom:12px}
+.wc-find {margin-bottom:12px}
+.wc-find .field {max-width:32rem;min-width:0;flex:1 1 240px;font-size:.82rem}
+.wc-find span {color:var(--muted);font-size:.75rem}
+#wcSessionPrep {border-top:1px solid var(--line);margin-top:12px}
+#wcSessionPrep .wc-empty {padding-block:6px}
+body[data-wc-workspace="session"] .wc-brief-actions,body[data-wc-workspace="dashboard"] #wardenWorkspaceTitle {display:none}
+#console :is(button,summary):focus-visible, #wcSystemHealth:focus-visible,#console [tabindex="-1"]:focus {outline:2px solid var(--accent);outline-offset:-2px}
+#console .panel:focus-within {content-visibility:visible}
+#wcContextRail:has(#wcContextMain:not(:has(strong))),#wcRecent:has(.wc-recent-empty){display:none!important}
+#wcOpsBar #wcSystemHealth { grid-column:3!important }
+@media(max-width:980px){
+  #wcOpsBar #wcSystemHealth {grid-column:auto!important}
+  #console button.metric {padding:9px!important}
+}
+@media(max-width:760px), (max-height:650px){
+  body[data-warden-connection] header {position:relative!important}
+}
+@media(max-width:760px){
+  #console .metrics {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+  #console button.metric .label {font-size:.66rem!important;letter-spacing:.03em!important}
+  .wc-brief-grid {grid-template-columns:minmax(0,1fr);gap:10px}
+  .wc-brief-col {gap:10px}
+  .wc-brief-actions {width:100%}
+  .wc-brief-actions button {flex:1 1 auto}
+  .wc-brief-heading {gap:12px}
+  .wc-box h3 button {min-height:34px}
+  #wcLiveDashboard summary {padding-block:14px}
+  .wc-shortcuts button {flex:1 1 auto}
+  #wcOpsBar {grid-template-columns:minmax(0,1fr) auto!important;gap:6px!important}
+  #wcOpsBar #wcSystemHealth {grid-column:2!important;grid-row:1!important;justify-self:end!important;font-size:.6rem!important}
+  #wcOpsBar #wcContextRail,#wcOpsBar #wcRecent {grid-column:1/-1!important}
+  #wcOpsBar .wc-search-results{width:calc(100vw - 28px);max-width:calc(100vw - 28px)}
+}
+@media(min-width:981px){
+  #wcOpsBar:has(#wcContextMain:not(:has(strong))) .wc-global-wrap {grid-column:1/3}
+}
+@media(max-width:760px){
+  header .top {gap:6px!important}
+  body[data-warden-connection="ready"] header .sub {display:none}
+  #wardenWorkspaceNav .wc-nav-primary {grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:4px!important;padding-bottom:6px!important;margin-bottom:0!important}
+  #wardenWorkspaceNav .wc-primary-btn {grid-column:span 2;padding-inline:3px!important;letter-spacing:.03em!important}
+  #wardenWorkspaceNav .wc-primary-btn:nth-child(-n+2) {grid-column:span 3}
+  #wardenWorkspaceNav .wc-nav-secondary:not(:empty) {margin-top:5px!important}
+  #wcOpsBar {margin-top:6px!important;padding-top:0!important;border-top:0!important}
+  #console .metrics {margin-bottom:8px!important}
+}
+@media(max-width:520px){
+  header .actions {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px!important}
+  header .actions #wcConnectionState {justify-content:center;letter-spacing:0;font-size:.59rem}
+  header .actions #playerPage {grid-column:span 2}
+  header .actions .btn {padding:5px 2px!important;letter-spacing:.03em!important}
+}
+#wcSourceIssues.wc-checking {color:var(--muted);background:var(--panel);border-color:var(--line)}

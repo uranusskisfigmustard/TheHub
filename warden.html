@@ -9,25 +9,26 @@
 <link rel="stylesheet" href="warden/base.css?v=4">
 <link rel="stylesheet" href="warden-player-visual.css?v=20260920a">
 <link rel="stylesheet" href="warden-performance.css?v=20260920a">
-<link rel="stylesheet" href="warden/components.css?v=20261220-4">
+<link rel="stylesheet" href="warden/components.css?v=c3b14724a9b02000">
 <script defer src="warden-api.js?v=20261220-api2"></script>
 <script defer src="warden/runtime.js?v=20261220-4"></script>
-<script defer src="warden/console.js?v=20261220-4"></script>
+<script defer src="warden/console.js?v=4c4867112fa6c253"></script>
 <script defer src="warden/corporate.js?v=20261220-4"></script>
 <script defer src="warden/rewards.js?v=20261220-4"></script>
-<script defer src="warden/session.js?v=20261220-4"></script>
+<script defer src="warden/session.js?v=767f8583d1181bf9"></script>
 <script defer src="warden/progression.js?v=20261220-4"></script>
 <script defer src="warden/npcs.js?v=20261220-4"></script>
 <script defer src="warden/factions.js?v=20261220-4"></script>
-<script defer src="warden/navigation.js?v=20261220-4"></script>
+<script defer src="warden/navigation.js?v=8423e9004a17334c"></script>
 <script defer src="warden/managers.js?v=20261220-4"></script>
-<script defer src="warden/dashboard.js?v=20261220-4"></script>
-<script defer src="warden/contracts.js?v=20261220-4"></script>
+<script defer src="warden/briefing.js?v=727909179db8944e"></script>
+<script defer src="warden/dashboard.js?v=739591b663a74b26"></script>
+<script defer src="warden/contracts.js?v=53e469c9df492cd7"></script>
 <script defer src="warden/reference.js?v=20261220-4"></script>
 <script defer src="warden/between.js?v=20261220-4"></script>
 <script defer src="warden/admin.js?v=20261220-4"></script>
 <script defer src="warden/connection.js?v=20261220-4"></script>
-<script defer src="warden/start.js?v=20261220-4"></script>
+<script defer src="warden/start.js?v=b2df1e68d2ee31f7"></script>
 </head>
 <body>
 <header><div class="top"><div><h1>The Hub // Warden Console</h1><div class="sub">Private campaign administration — closeout v1.2 // audited progression rewards</div></div><div class="actions"><button id="playerPage" class="btn return">RETURN TO PLAYER PAGE</button><button id="refresh" class="btn hidden">REFRESH</button><a id="shipRepairEditor" class="btn hidden" href="warden-ship-repairs.html" style="text-decoration:none">SHIP REPAIRS</a><button id="lock" class="btn danger hidden">LOCK</button></div></div><nav id="wardenWorkspaceNav" class="wc-workspaces wc-tiered-nav hidden" aria-label="Warden console workspaces">
@@ -39,7 +40,34 @@
 <main>
 <section id="auth" class="panel auth"><h2>Warden Authentication</h2><form id="authForm"><label class="label">WARDEN ACCESS CODE</label><input id="pin" class="field" type="password" autocomplete="current-password" required><button id="authBtn" disabled class="btn primary" style="margin-top:10px">UNLOCK WARDEN CONSOLE</button></form><div id="authResult" class="notice hidden"></div></section>
 <section id="console" class="hidden">
-<div class="metrics"><div class="metric"><span class="label">ACTIVE CONTRACTS</span><strong id="ac">0</strong></div><div class="metric"><span class="label">RECENT CLOSEOUTS</span><strong id="hc">0</strong></div><div class="metric"><span class="label">AUDIT EVENTS</span><strong id="auc">0</strong></div><div class="metric"><span class="label">PAYOUT METHOD</span><strong style="font-size:.9rem">EXISTING WAGES LEDGER</strong></div></div>
+<div id="wcSessionReceipt" class="notice ok" role="status" hidden></div>
+<div class="metrics" aria-label="Open a workspace">
+  <button type="button" class="metric" data-wc-go="contracts"><span class="label">Active contracts</span><strong id="ac">—</strong></button>
+  <button type="button" class="metric" data-wc-go="requests"><span class="label">Classified requests</span><strong id="wcRequestCount">—</strong></button>
+  <button type="button" class="metric" data-wc-go="history"><span class="label">Recent closeouts</span><strong id="hc">—</strong></button>
+  <button type="button" class="metric" data-wc-go="audit"><span class="label">Audit events</span><strong id="auc">—</strong></button>
+</div>
+<section id="wcLiveDashboard" data-workspaces="dashboard session" aria-label="Session briefing">
+  <div class="wc-brief-heading">
+    <div><span class="label" id="wcBriefDate">CAMPAIGN</span><h2>Session briefing</h2></div>
+    <div class="wc-brief-actions">
+      <button type="button" class="btn" data-wc-go="session">Session prep</button>
+      <button type="button" class="btn primary" data-wc-go="close">Open session close</button>
+    </div>
+  </div>
+  <div id="wcSourceIssues" role="status" hidden></div>
+  <div class="wc-brief-grid">
+    <div class="wc-brief-col">
+      <section class="wc-box"><h3>Needs review <span id="wcReviewCount"></span></h3><div id="wcReviewList"></div></section>
+      <section class="wc-box"><h3>Active contracts <button type="button" data-wc-go="contracts">View all →</button></h3><div id="wcContractList"></div></section>
+    </div>
+    <div class="wc-brief-col">
+      <section class="wc-box"><h3>Crew <button type="button" data-wc-go="progression">Progression →</button></h3><div id="wcCrewList"></div></section>
+      <section class="wc-box"><h3>Campaign context</h3><div id="wcPressureList"></div></section>
+    </div>
+  </div>
+  <details id="wcDiagnostics"><summary>System details</summary><div id="wcChecks"></div><div class="small">Payout method · Existing wages ledger</div></details>
+</section>
 <div id="consoleResult" class="notice hidden"></div>
 <section class="panel" style="margin-top:15px"><h2>Contracts Awaiting Closeout</h2><div id="cards" class="cards"></div><button id="gsc-open" class="btn" type="button">CORPORATE SETTLEMENT / RECONCILIATION</button><div id="gsc-panel" hidden style="margin-top:16px"><button id="gsc-load" class="btn" type="button">REFRESH CORPORATE RECORDS</button><p id="gsc-notice" role="status" aria-live="polite"></p>
 <div id="gsc-workspace" hidden>

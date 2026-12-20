@@ -15,18 +15,32 @@ Deferred script order is pinned in `tools/check-production.py`. The existing `wa
 | session.js and progression.js | Context and session review, Stress and training edits, adjustments, progression, evidence and undo. Discard stale reviews. |
 | npcs.js, factions.js and managers.js | Record selection, reviewed edits, portraits, labels, evidence, manager layout. Use warden:detail for rendered selections. |
 | navigation.js and dashboard.js | One group and workspace controller, warden:workspace notifications, mission context, counts, health, search and recent activity. Presentation observers remain for dynamic status and list changes. |
+| briefing.js | Read-only briefing, review list, shortcuts, filters, service details and session prep. Receives the feed through onRefresh, manager results from dashboard.js, and request and submission updates from contracts.js. |
 | reference.js and admin.js | Reference draft, seed guard, tables, rich text and chunked saves. Purchase test state, backup, review, rollback and diagnostics. |
 
 The legacy root-level patch files, base HTML and POST bridge are retained for rollback and comparison only. The old bridge test is a historical regression. Production must never wrap script insertion, intercept callbacks or retry transactions through another transport.
+
+## Dashboard and administrative workflows
+
+- The four dashboard counts open active contracts, classified requests, recent closeouts and the audit trail. The review list uses pending classifieds, FAILED or PENDING audit records and reported weekly or interest flags. It covers the current feed only. Check audit and source records before retrying uncertain work.
+- Open a contract to read its submissions. Resolve, correct participants, reject, amend and undo remain separate actions in Contracts. Only that workspace displays classified decisions. GSC settlement uses its own existing checks. Admin links open audit, adjustments or purchase tests. The two text filters narrow loaded records only.
+- Session prep shows returned weekly and interest checkpoints and active training requirements. Session Close loads fresh context. Changing a field cancels preview authorization. The service must explicitly allow commit. Selected state changes require the returned review and token. Review Stress, training, eligible interest and warnings before committing. Payroll is separate. If the receipt is missing, check the session log before any retry.
+- Service details compare numeric versions to the dashboard baseline. Individual feature checks remain authoritative. An empty result and a missing source are distinct. Retry refresh reloads records and never replays a decision. A failed primary feed locks workspace controls until recovery. Lock clears the briefing, filters and session receipt.
+- Keep `warden/briefing.js` ahead of `warden/dashboard.js` in the shell and factory order. Update changed Warden asset query versions in the shell using the first 16 hex digits of the file SHA-256.
 
 ## Release checklist
 
 1. Use a maintenance branch. Run the validation workflow including the offline negative tests, API guards, runtime, closeout and isolated Chrome tests. Keep mock responses and network denial in place. Run the protected-route smoke workflow using read-only and authentication-rejection checks only.
 2. Check five navigation groups, search, modal gating, lock and page width at 1280 and 390 pixels. Desktop fixtures also exercise simulated mutations, failures and recovery. Compare the same post-ready two-second sample, including authentication. Baseline run [50655205395](https://github.com/uranusskisfigmustard/TheHub/actions/runs/50655205395) recorded 30 and 33 calls respectively. The consolidated fixture expects 11 each. This measures requests, not elapsed production time.
-3. The console uses 18 external scripts and four stylesheets versus 36 scripts, two stylesheets and one fetched base page. The release graph covers 13 entry pages, 76 assets, 10 inline blocks and six snapshots. Review any changes to those counts. Require the explicit live verification result for the promoted SHA after Pages deploys. A superseded run is insufficient.
-4. Have the Warden check authenticated display, preview cancellation and lock. Reserve live commits for actual approved work.
+3. The console uses 19 external scripts and four stylesheets versus 36 scripts, two stylesheets and one fetched base page. The release graph covers 13 entry pages, 119 assets (including 41 directory images), 10 inline blocks and six snapshots. Review any changes to those counts. Require the explicit live verification result for the promoted SHA after Pages deploys. A superseded run is insufficient.
+4. At both widths, exercise direct links, audit and closeout filters, service details, preview refusal, feed errors, empty results, partial reads, retry and lock. The first review row should begin within the initial viewport.
+5. Have the Warden check authenticated display, preview cancellation and lock. Reserve live commits for actual approved work.
 
 ## Recovery
+
+For Task 6, the verified preceding release is `481e68ac88917bf058cf8aedc35dc440096201ca`. Branch from current main. Set TASK6_TIP to the deployed SHA in the deployment audit. Review the commit list, then run `git revert --no-commit 481e68ac88917bf058cf8aedc35dc440096201ca..$TASK6_TIP` for the contiguous Task 6 range only. Inspect the diff including the graph and tests. Commit, validate the branch, promote with an expected-head check and verify Pages at the new SHA. Preserve later unrelated work and all campaign records.
+
+### Historical Task 4 reversal
 
 Create a recovery branch from current main. Identify the last Task 4 commit from deployment records. Review the range and revert just those commits, newest first, preserving later unrelated work. For a contiguous Task 4 range, set TASK4_TIP to that commit and run `git revert --no-commit 5a0358f5c685918a8f832f295306421d083cb9d0..$TASK4_TIP`. Resolve conflicts, inspect and commit the reversal. Restore the matching graph verifier and tests along with the shell. Run branch checks, fast-forward main with an expected head check, then verify the new Pages revision and live assets. Never force-reset main or reverse campaign records as part of a frontend rollback.
 

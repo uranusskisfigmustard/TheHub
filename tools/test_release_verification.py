@@ -27,6 +27,7 @@ class ReleaseTests(unittest.TestCase):
         source=(r.ROOT/"warden.html").read_text()
         r.check_warden(source)
         for change in (source.replace("warden-api.js","wrong.js"),
+                       source.replace("warden/briefing.js","warden/dashboard.js"),
                        source.replace("defer","async",1),
                        source.replace("warden-api.js","https://fixture.invalid/warden-api.js"),
                        source+'<script defer src="warden-api.js"></script>',
@@ -42,6 +43,7 @@ class ReleaseTests(unittest.TestCase):
     def test_live_checkout_graph(self):
         graph,_=r.release_graph()
         self.assertIn("warden-api.js",graph)
+        self.assertIn("warden/briefing.js",graph)
         self.assertNotIn("warden-base-v1.html",graph)
         self.assertTrue(set(r.WARDEN_ASSETS)<=set(graph))
         self.assertIn("data/hub-news.json",graph)

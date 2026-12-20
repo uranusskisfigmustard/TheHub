@@ -13,7 +13,8 @@ Warden.define('workspace', (app) => {
     const map = [
       [document.querySelector('#console > .metrics'), 'dashboard'],
       [$('sessionClosePanel'), 'session'],
-      [panelOf('cards'), 'dashboard contracts'],
+      [panelOf('cards'), 'contracts'],
+      [$('wardenClassifiedRequestsPanel'), 'contracts'],
       [panelOf('history'), 'contracts'],
       [$('progressionManager'), 'progression'],
       [$('npcManager'), 'npcs'],
@@ -36,7 +37,7 @@ Warden.define('workspace', (app) => {
         npcs: 'NPC Operations',
         factions: 'Faction / Institution Operations',
         progression: 'Progression',
-        session: 'Session Close',
+        session: 'Session Preparation & Close',
         reference: 'Player Reference Preview',
         admin: 'Audit / Corrections',
       }[key] || key
@@ -67,7 +68,7 @@ Warden.define('workspace', (app) => {
     if (title) title.textContent = workspaceLabel(currentWorkspace);
     renderNavigation();
     document.dispatchEvent(new CustomEvent('warden:workspace', { detail: currentWorkspace }));
-    if (focusTop) document.querySelector('main')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (focusTop) window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
   function syncAuthVisibility() {
@@ -81,7 +82,6 @@ Warden.define('workspace', (app) => {
     if (!metrics) return;
     const ms = [...metrics.children].filter((x) => x.classList.contains('metric'));
     if (ms[0]) ms[0].classList.add('wc-primary-metric');
-    if (ms[3]) ms[3].classList.add('wc-config-metric');
   }
 
   function installTableHeaders() {
