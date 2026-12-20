@@ -4,11 +4,7 @@ Warden.define('sessionClose', (app) => {
   const STATE = { context: null, preview: null, stateToken: '', mutations: [] };
   let revision = 0;
   const $ = (id) => document.getElementById(id);
-  const esc = (s) =>
-    String(s ?? '').replace(
-      /[&<>"']/g,
-      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-    );
+  const esc = app.esc;
   const money = (v) =>
     (Number(v) || 0).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + 'cr';
 

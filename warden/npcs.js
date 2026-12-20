@@ -2,11 +2,7 @@ Warden.define('npcs', (app) => {
   'use strict';
   const S = { feed: null, ready: false, current: null, preview: null, loading: false };
   const $ = (x) => document.getElementById(x),
-    esc = (s) =>
-      String(s ?? '').replace(
-        /[&<>"']/g,
-        (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-      );
+    esc = app.esc;
   function installDom() {
     if ($('npcManager')) return;
     const anchor = $('progressionManager') || $('wardenAdjustPanel') || $('audit')?.closest('.panel');
@@ -314,11 +310,6 @@ Warden.define('portraits', (app) => {
     if (!el) return;
     el.textContent = text || '';
     el.className = 'npcportrait-status' + (bad ? ' bad' : '');
-  }
-  function clearStatus(name) {
-    const s = selected();
-    if (s.name !== name) return;
-    s.detail?.querySelector('.npcportrait-status')?.remove();
   }
   function insertPortrait(name, entry) {
     const s = selected();

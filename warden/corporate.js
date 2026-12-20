@@ -191,7 +191,7 @@ Warden.define('corporate', (app) => {
           confirmation: 'WARDEN CONFIRMED ACTUAL RELEASE',
         });
         await refresh();
-        document.getElementById('refresh')?.click();
+        await app.console.feed(true);
         show(
           'settlementResult',
           'VERIFIED: ' +

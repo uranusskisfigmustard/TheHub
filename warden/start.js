@@ -14,7 +14,6 @@ Warden.start([
   'factions',
   'labels',
   'workspace',
-  'navigation',
   'managers',
   'evidence',
   'dashboard',

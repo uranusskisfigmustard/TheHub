@@ -2,7 +2,7 @@ Warden.define('purchase', (app) => {
   'use strict';
 
   const BUILD = '20260920-warden-purchase-test-admin-3';
-  const POST_SOURCE = 'mothership-contract-service-post';
+
   const $ = (id) => document.getElementById(id);
 
   let state = null;
@@ -65,7 +65,7 @@ Warden.define('purchase', (app) => {
   function syncVisibility() {
     const panel = $('wardenPurchaseTestPanel');
     if (!panel) return;
-    const active = document.querySelector('.wc-workspace-btn.active')?.dataset.workspace || 'dashboard';
+    const active = app.workspace.current();
     panel.classList.toggle('wc-workspace-hidden', active !== 'admin');
   }
 
@@ -271,6 +271,9 @@ Warden.define('purchase', (app) => {
     previewToken = '';
     rollbackPreview = null;
     state = null;
+    supported = false;
+    noticeMessage = '';
+    render();
   });
   window.HubWardenPurchaseTestAdmin = Object.freeze({ build: BUILD, refresh: loadState });
 });
@@ -293,10 +296,11 @@ Warden.define('diagnostic', (app) => {
   }
 
   const observer = new MutationObserver(rewrite);
-  observer.observe(
-    document.getElementById('wardenPurchaseTestPanel'),
-    { subtree: true, childList: true, characterData: true },
-  );
+  observer.observe(document.getElementById('wardenPurchaseTestPanel'), {
+    subtree: true,
+    childList: true,
+    characterData: true,
+  });
   rewrite();
 
   window.HubWardenPurchaseTestDiagnostic = Object.freeze({ build: BUILD, refresh: rewrite });

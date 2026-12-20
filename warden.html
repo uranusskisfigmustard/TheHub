@@ -30,7 +30,11 @@
 <script defer src="warden/start.js?v=20261220-4"></script>
 </head>
 <body>
-<header><div class="top"><div><h1>The Hub // Warden Console</h1><div class="sub">Private campaign administration — closeout v1.2 // audited progression rewards</div></div><div class="actions"><button id="playerPage" class="btn return">RETURN TO PLAYER PAGE</button><button id="refresh" class="btn hidden">REFRESH</button><a id="shipRepairEditor" class="btn hidden" href="warden-ship-repairs.html" style="text-decoration:none">SHIP REPAIRS</a><button id="lock" class="btn danger hidden">LOCK</button></div></div></header>
+<header><div class="top"><div><h1>The Hub // Warden Console</h1><div class="sub">Private campaign administration — closeout v1.2 // audited progression rewards</div></div><div class="actions"><button id="playerPage" class="btn return">RETURN TO PLAYER PAGE</button><button id="refresh" class="btn hidden">REFRESH</button><a id="shipRepairEditor" class="btn hidden" href="warden-ship-repairs.html" style="text-decoration:none">SHIP REPAIRS</a><button id="lock" class="btn danger hidden">LOCK</button></div></div><nav id="wardenWorkspaceNav" class="wc-workspaces wc-tiered-nav hidden" aria-label="Warden console workspaces">
+  <div class="wc-nav-primary" aria-label="Warden console sections"></div>
+  <div class="wc-nav-secondary" aria-label="Warden console workspaces"></div>
+</nav>
+</header>
 <div class="statusbar"><div class="statusin"><span id="status">WARDEN AUTHENTICATION REQUIRED</span><span id="date"></span></div></div>
 <main>
 <section id="auth" class="panel auth"><h2>Warden Authentication</h2><form id="authForm"><label class="label">WARDEN ACCESS CODE</label><input id="pin" class="field" type="password" autocomplete="current-password" required><button id="authBtn" disabled class="btn primary" style="margin-top:10px">UNLOCK WARDEN CONSOLE</button></form><div id="authResult" class="notice hidden"></div></section>

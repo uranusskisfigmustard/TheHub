@@ -36,13 +36,10 @@ Warden.define('managers', (app) => {
   function restoreWorkspace() {
     const saved = safeGet(WK);
     if (!saved) return;
-    const b = document.querySelector(`.wc-workspace-btn[data-workspace="${CSS.escape(saved)}"]`);
-    if (b && !b.classList.contains('active')) b.click();
+    if (saved !== app.workspace.current()) app.workspace.set(saved);
   }
   function persistWorkspace() {
-    const active = document.querySelector('.wc-workspace-btn.active');
-    if (!active) return;
-    const key = active.dataset.workspace || 'dashboard';
+    const key = app.workspace.current();
     safeSet(WK, key);
     document.body.dataset.wcWorkspace = key;
   }
@@ -426,12 +423,7 @@ Warden.define('managers', (app) => {
 Warden.define('evidence', (app) => {
   'use strict';
   const LABELS = ['Reliability', 'Safety', 'Worker Fairness', 'Discretion', 'Legal / Commercial'];
-  function esc(s) {
-    return String(s ?? '').replace(
-      /[&<>"']/g,
-      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-    );
-  }
+  const esc = app.esc;
   function improve() {
     const box = document.getElementById('progRep');
     if (!box) return;

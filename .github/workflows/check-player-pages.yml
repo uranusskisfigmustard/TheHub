@@ -40,7 +40,7 @@ jobs:
           node --check tools/test-between-session-scenes.js
           node tools/test-between-session-scenes.js
 
-      - name: Validate POST migration and legacy Warden adapter
+      - name: Validate POST cutover and archived adapter regression
         run: |
           node --check warden-api.js
           node --check warden-post-bridge.js
@@ -57,7 +57,9 @@ jobs:
       - name: Validate full production release graph and snapshots
         run: python3 tools/check-production.py
       - name: Run Warden closeout and between-session regression
-        run: node tools/test-warden-closeout.cjs
+        run: |
+          node tools/test-warden-closeout.cjs
+          node tools/test-warden-runtime.cjs
       - name: Run offline exporter and release negative tests
         run: python3 -m unittest discover -s tools -p 'test_*.py'
 

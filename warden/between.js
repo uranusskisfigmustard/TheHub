@@ -17,7 +17,7 @@ Warden.define('between', (app) => {
     stressCommits: [],
     preparing: false,
   };
-  let scheduled = false;
+
   const normalize = (v) =>
     String(v ?? '')
       .toLowerCase()
@@ -28,11 +28,7 @@ Warden.define('between', (app) => {
       .trim()
       .toUpperCase();
   const $ = (id) => document.getElementById(id);
-  const esc = (s) =>
-    String(s ?? '').replace(
-      /[&<>"']/g,
-      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-    );
+  const esc = app.esc;
   const money = (n) =>
     (Number(n) || 0).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + 'cr';
   const CLOCK_ICON =
@@ -60,11 +56,11 @@ Warden.define('between', (app) => {
     }
   }
   function title(card) {
-    return String(card?.querySelector('.title')?.textContent || '').trim();
+    return app.console.record(card)?.title || '';
   }
   function key(card) {
-    const text = String(card?.querySelector('.meta')?.textContent || '').trim();
-    return text.split('·')[0].trim() || title(card);
+    const record = app.console.record(card);
+    return record?.contractId || record?.jobId || title(card);
   }
   function creditAmount(value) {
     const m = String(value || '').match(/([\d,]+(?:\.\d+)?)\s*cr/i);
@@ -216,14 +212,6 @@ Warden.define('between', (app) => {
   function run() {
     document.querySelectorAll('#cards article.card').forEach(updateCard);
   }
-  function schedule() {
-    if (scheduled) return;
-    scheduled = true;
-    setTimeout(() => {
-      scheduled = false;
-      run();
-    }, 80);
-  }
 
   function installGeneratedPanel() {
     const shell = $('modal')?.querySelector('.shell');
@@ -336,10 +324,9 @@ Warden.define('between', (app) => {
   function renderGenerated() {
     const box = $('bswGenerated');
     if (!box || !FLOW.contract) return;
-    const c = FLOW.contract,
-      stress = FLOW.stressPreviews.length
-        ? FLOW.stressPreviews.map((x) => `${esc(x.name)}: ${esc(x.from)} → ${esc(x.to)}`).join('<br>')
-        : 'Not resolved';
+    const stress = FLOW.stressPreviews.length
+      ? FLOW.stressPreviews.map((x) => `${esc(x.name)}: ${esc(x.from)} → ${esc(x.to)}`).join('<br>')
+      : 'Not resolved';
     box.innerHTML = `<div class="label">GENERATED BETWEEN-SESSION CLOSEOUT</div><div class="small">Review the generated values. Nothing is committed until you approve the audited closeout.</div><div class="bsw-generated-grid">
     <div class="bsw-generated-item"><span class="label">STATUS</span><div class="bsw-value">Completed</div></div>
     <div class="bsw-generated-item"><span class="label">CLOSED DATE</span><div class="bsw-value">${esc($('closed')?.value || '')}</div></div>
@@ -413,7 +400,7 @@ Warden.define('between', (app) => {
       }
       if ($('preview')) {
         $('preview').disabled = false;
-        $('preview').click();
+        await app.console.preview();
       }
     } catch (e) {
       if (generation !== FLOW.generation) return;

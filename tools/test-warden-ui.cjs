@@ -52,6 +52,12 @@ async function exercise(browser, width) {
     assert.ok(stats.width <= width + 1, 'horizontal overflow');
     for (const key of ['world', 'campaign', 'admin', 'dashboard', 'operations'])
       await page.click('[data-wc-group=' + key + ']');
+    await page.click('[data-wc-workspace=session]');
+    await page.waitForSelector('#openSessionClose');
+    await page.click('[data-wc-workspace=contracts]');
+    await page.fill('#wcGlobalSearch', 'Sample');
+    await page.waitForSelector('button.wc-search-result');
+    await page.fill('#wcGlobalSearch', '');
     await page.click('[data-r="0"]');
     await page.waitForSelector('#modal:not(.hidden)');
     assert.equal(await page.inputValue('#outcome'), '');
@@ -98,6 +104,9 @@ function simulate() {
       submissions: [],
       campaignDate: '2237-010',
     };
+    if (action === 'wardenpurchaseteststate') return { ...base, active: true };
+    if (action === 'wardenpurchasetestpreview')
+      return { ...base, integrityOk: true, stateToken: 'rollback-review' };
     if (action === 'wardenauth') return { ...base, session: 'simulation', expiresAt: Date.now() + 600000 };
     if (action === 'wardenfeed') {
       if (window.feedError) return { ok: false, error: 'Unavailable' };
@@ -230,6 +239,12 @@ async function transactions(page) {
     );
   const last = (action) => page.evaluate((a) => calls.filter((c) => c.action === a).at(-1)?.params, action);
   const open = (i) => click('[data-r="' + i + '"]');
+  await click('[data-wc-group=admin]');
+  assert.ok(await page.isDisabled('#wardenPurchaseTestRollback'));
+  await click('#wardenPurchaseTestPreview');
+  await click('#wardenPurchaseTestRollback');
+  assert.equal((await last('wardenpurchasetestrollback')).stateToken, 'rollback-review');
+  await click('[data-wc-group=operations]');
   await click('.warden-edit-crew');
   assert.equal((await last('wardenparticipants')).contract, 'CT-0100');
   assert.ok(await page.isDisabled('.warden-crew-editor button.primary'));

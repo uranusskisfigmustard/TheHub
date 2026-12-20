@@ -1377,45 +1377,6 @@ main {
 .wc-workspaces.hidden {
   display: none !important;
 }
-.wc-workspace-btn {
-  flex: 0 0 auto;
-  border: 1px solid #30363a;
-  background: #15191c;
-  color: var(--muted);
-  padding: 7px 10px;
-  border-radius: 3px;
-  font: inherit;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.065em;
-  text-transform: uppercase;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.wc-workspace-btn:hover {
-  border-color: var(--accent);
-  color: var(--text);
-}
-.wc-workspace-btn.active {
-  border-color: var(--accent);
-  background: rgba(212, 168, 75, 0.13);
-  color: var(--text);
-}
-.wc-workspace-btn .wc-count {
-  display: inline-block;
-  min-width: 1.5em;
-  margin-left: 5px;
-  padding: 1px 5px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  text-align: center;
-  font-size: 0.65rem;
-  color: var(--muted);
-}
-.wc-workspace-btn.active .wc-count {
-  border-color: rgba(212, 168, 75, 0.6);
-  color: var(--accent);
-}
 .wc-workspace-hidden {
   display: none !important;
 }
@@ -1522,10 +1483,6 @@ main {
   box-shadow: inset 0 0 0 1px rgba(212, 168, 75, 0.12);
 }
 .btn:focus-visible,
-.wc-workspace-btn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
 
 .wc-collapsible {
   padding: 0 !important;
@@ -2357,9 +2314,6 @@ body[data-wc-workspace='contracts'] .panel {
   padding-bottom: 0 !important;
 }
 .wc-workspaces.wc-tiered-nav.hidden {
-  display: none !important;
-}
-.wc-workspaces.wc-tiered-nav > .wc-nav-source {
   display: none !important;
 }
 .wc-nav-primary,

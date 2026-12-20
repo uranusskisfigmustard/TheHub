@@ -9,11 +9,7 @@ Warden.define('continuity', (app) => {
     pendingContinuity: [],
   };
 
-  const esc = (s) =>
-    String(s ?? '').replace(
-      /[&<>"']/g,
-      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-    );
+  const esc = app.esc;
   const opt = (value, label, selected) =>
     `<option value="${esc(value)}"${selected ? ' selected' : ''}>${esc(label)}</option>`;
 
@@ -185,11 +181,7 @@ Warden.define('payout', (app) => {
 
   const STATE = { feed: null, current: null, mode: 'close', backendReady: false, loading: false };
   const $ = (id) => document.getElementById(id);
-  const esc = (s) =>
-    String(s ?? '').replace(
-      /[&<>"']/g,
-      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-    );
+  const esc = app.esc;
   const money = (n) =>
     (Number(n) || 0).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + 'cr';
 
@@ -403,11 +395,7 @@ Warden.define('defaults', (app) => {
 
   const STATE = { current: null, mode: 'close', applying: false, campaignDate: '' };
   const $ = (id) => document.getElementById(id);
-  const esc = (s) =>
-    String(s ?? '').replace(
-      /[&<>"']/g,
-      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-    );
+  const esc = app.esc;
 
   function normalizeStatus(value) {
     return String(value || '')
@@ -639,11 +627,7 @@ Warden.define('contacts', (app) => {
     loading: false,
   };
   const $ = (id) => document.getElementById(id);
-  const esc = (s) =>
-    String(s ?? '').replace(
-      /[&<>"']/g,
-      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-    );
+  const esc = app.esc;
 
   function invalidate() {
     const c = $('commit');

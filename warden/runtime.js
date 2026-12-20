@@ -23,10 +23,13 @@ window.Warden = (() => {
   function clear() {
     ++generation;
     clearTimeout(timer);
+    // A different tab may have just installed a newer session.
+    if (!token || token === localStorage.getItem(key)) {
+      localStorage.removeItem(key);
+      localStorage.removeItem(expiryKey);
+    }
     token = '';
     expiry = 0;
-    localStorage.removeItem(key);
-    localStorage.removeItem(expiryKey);
     locks.forEach((fn) => fn());
   }
   function unlock(value, expiresAt) {
@@ -87,7 +90,13 @@ window.Warden = (() => {
     }
     return true;
   }
+  const esc = (s) =>
+    String(s ?? '').replace(
+      /[&<>"']/g,
+      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+    );
   const app = {
+    esc,
     session,
     unlock,
     clear,

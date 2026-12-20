@@ -2,11 +2,7 @@ Warden.define('factions', (app) => {
   'use strict';
   const S = { feed: null, ready: false, current: null, preview: null, loading: false };
   const $ = (x) => document.getElementById(x),
-    esc = (s) =>
-      String(s ?? '').replace(
-        /[&<>"']/g,
-        (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-      );
+    esc = app.esc;
   function installDom() {
     if ($('factionManager')) return;
     const anchor =

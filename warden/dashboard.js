@@ -28,12 +28,7 @@ Warden.define('dashboard', (app) => {
       .replace(/\s+/g, ' ')
       .trim();
   }
-  function esc(s) {
-    return String(s ?? '').replace(
-      /[&<>"']/g,
-      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot', "'": '&#39;' })[c],
-    );
-  }
+  const esc = app.esc;
   function nonempty(v) {
     const x = normalize(v);
     return Boolean(x && x !== '—' && x !== 'none' && x !== 'unknown' && x !== 'no restrictions');
@@ -347,8 +342,7 @@ Warden.define('dashboard', (app) => {
   }
 
   function workspace(key) {
-    const b = document.querySelector(`.wc-workspace-btn[data-workspace="${cssEscape(key)}"]`);
-    if (b) b.click();
+    app.workspace.set(key, true);
   }
 
   function flash(el) {
@@ -845,7 +839,7 @@ Warden.define('dashboard', (app) => {
   function syncDashboardVisibility() {
     const p = $('wcLiveDashboard');
     if (!p) return;
-    const active = document.querySelector('.wc-workspace-btn.active')?.dataset.workspace || 'dashboard';
+    const active = app.workspace.current();
     p.classList.toggle('wc-workspace-hidden', active !== 'dashboard');
   }
 
@@ -991,8 +985,7 @@ Warden.define('missions', (app) => {
     if (anchor) anchor.insertAdjacentElement('afterend', panel);
     else consoleRoot.prepend(panel);
 
-    const activeWorkspace =
-      document.querySelector('.wc-workspace-btn.active')?.dataset.workspace || 'dashboard';
+    const activeWorkspace = app.workspace.current();
     panel.classList.toggle('wc-workspace-hidden', activeWorkspace !== 'dashboard');
     render();
   }

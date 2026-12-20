@@ -9,36 +9,6 @@ Warden.define('workspace', (app) => {
     return $(id)?.closest('.panel') || null;
   }
 
-  function installWorkspaceNav() {
-    if ($('wardenWorkspaceNav')) return;
-    const header = document.querySelector('header');
-    if (!header) return;
-    const nav = document.createElement('nav');
-    nav.id = 'wardenWorkspaceNav';
-    nav.className = 'wc-workspaces hidden';
-    nav.setAttribute('aria-label', 'Warden console workspaces');
-    const items = [
-      ['dashboard', 'Dashboard'],
-      ['contracts', 'Contracts'],
-      ['npcs', 'NPCs'],
-      ['factions', 'Factions'],
-      ['progression', 'Progression'],
-      ['session', 'Session'],
-      ['reference', 'Player Reference'],
-      ['admin', 'Admin'],
-    ];
-    nav.innerHTML = items
-      .map(
-        ([key, label]) =>
-          `<button type="button" class="wc-workspace-btn" data-workspace="${key}">${label}${key === 'contracts' ? '<span id="wcContractCount" class="wc-count">0</span>' : ''}</button>`,
-      )
-      .join('');
-    header.appendChild(nav);
-    nav
-      .querySelectorAll('[data-workspace]')
-      .forEach((b) => b.addEventListener('click', () => setWorkspace(b.dataset.workspace, true)));
-  }
-
   function assignWorkspaces() {
     const map = [
       [document.querySelector('#console > .metrics'), 'dashboard'],
@@ -86,7 +56,8 @@ Warden.define('workspace', (app) => {
   }
 
   function setWorkspace(key, focusTop = false) {
-    currentWorkspace = key || 'dashboard';
+    if (!ORDER.includes(key)) return;
+    currentWorkspace = key;
     assignWorkspaces();
     document.querySelectorAll('#console [data-workspaces]').forEach((el) => {
       const keys = String(el.dataset.workspaces || '').split(/\s+/);
@@ -94,11 +65,7 @@ Warden.define('workspace', (app) => {
     });
     const title = ensureWorkspaceTitle();
     if (title) title.textContent = workspaceLabel(currentWorkspace);
-    document.querySelectorAll('.wc-workspace-btn').forEach((b) => {
-      const active = b.dataset.workspace === currentWorkspace;
-      b.classList.toggle('active', active);
-      b.setAttribute('aria-current', active ? 'page' : 'false');
-    });
+    renderNavigation();
     document.dispatchEvent(new CustomEvent('warden:workspace', { detail: currentWorkspace }));
     if (focusTop) document.querySelector('main')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -115,8 +82,6 @@ Warden.define('workspace', (app) => {
     const ms = [...metrics.children].filter((x) => x.classList.contains('metric'));
     if (ms[0]) ms[0].classList.add('wc-primary-metric');
     if (ms[3]) ms[3].classList.add('wc-config-metric');
-    const count = $('wcContractCount');
-    if (count && $('ac')) count.textContent = $('ac').textContent || '0';
   }
 
   function installTableHeaders() {
@@ -262,7 +227,6 @@ Warden.define('workspace', (app) => {
     if (applying) return;
     applying = true;
     try {
-      installWorkspaceNav();
       assignWorkspaces();
       ensureWorkspaceTitle();
       enhanceMetrics();
@@ -278,8 +242,6 @@ Warden.define('workspace', (app) => {
       applying = false;
     }
   }
-
-  applyEnhancements();
 
   app.onRefresh(() => {
     enhanceMetrics();
@@ -301,12 +263,6 @@ Warden.define('workspace', (app) => {
       childList: true,
       subtree: false,
     });
-
-  return { set: setWorkspace };
-});
-
-Warden.define('navigation', (app) => {
-  'use strict';
 
   const ORDER = [
     'dashboard',
@@ -345,42 +301,7 @@ Warden.define('navigation', (app) => {
     reference: 'Player Reference',
     admin: 'Admin',
   };
-  let queued = false;
-  let normalizing = false;
-
-  function sourceButtons(nav) {
-    return [...nav.querySelectorAll(':scope > .wc-workspace-btn[data-workspace]')];
-  }
-  function sourceFor(nav, key) {
-    return nav.querySelector(`:scope > .wc-workspace-btn[data-workspace="${key}"]`);
-  }
-  function activeWorkspace(nav) {
-    return (
-      sourceButtons(nav).find((button) => button.classList.contains('active'))?.dataset.workspace ||
-      'dashboard'
-    );
-  }
-  function ensureHosts(nav) {
-    let primary = nav.querySelector(':scope > .wc-nav-primary'),
-      secondary = nav.querySelector(':scope > .wc-nav-secondary');
-    if (!primary) {
-      primary = document.createElement('div');
-      primary.className = 'wc-nav-primary';
-      primary.setAttribute('aria-label', 'Warden console sections');
-      nav.insertBefore(primary, nav.firstChild);
-    }
-    if (!secondary) {
-      secondary = document.createElement('div');
-      secondary.className = 'wc-nav-secondary';
-      secondary.setAttribute('aria-label', 'Warden console workspaces');
-      primary.insertAdjacentElement('afterend', secondary);
-    }
-    return { primary, secondary };
-  }
-  function activateWorkspace(nav, key) {
-    sourceFor(nav, key)?.click();
-  }
-  function renderPrimary(nav, primary, activeGroup) {
+  function renderPrimary(primary, activeGroup) {
     GROUPS.forEach((group) => {
       let button = primary.querySelector(`[data-wc-group="${group.key}"]`);
       if (!button) {
@@ -390,8 +311,8 @@ Warden.define('navigation', (app) => {
         button.dataset.wcGroup = group.key;
         button.textContent = group.label;
         button.addEventListener('click', () => {
-          const current = WORKSPACE_GROUP[activeWorkspace(nav)] || 'dashboard';
-          if (current !== group.key) activateWorkspace(nav, group.defaultWorkspace);
+          const current = WORKSPACE_GROUP[currentWorkspace] || 'dashboard';
+          if (current !== group.key) setWorkspace(group.defaultWorkspace, true);
         });
         primary.appendChild(button);
       }
@@ -400,25 +321,9 @@ Warden.define('navigation', (app) => {
       button.setAttribute('aria-current', active ? 'page' : 'false');
     });
   }
-  function syncCount(proxy, source) {
-    const sourceCount = source?.querySelector('.wc-count');
-    let proxyCount = proxy.querySelector('.wc-count');
-    if (!sourceCount) {
-      proxyCount?.remove();
-      return;
-    }
-    if (!proxyCount) {
-      proxyCount = document.createElement('span');
-      proxyCount.className = 'wc-count';
-      proxy.appendChild(proxyCount);
-    }
-    const text = sourceCount.textContent || '0';
-    if (proxyCount.textContent !== text) proxyCount.textContent = text;
-  }
-  function renderSecondary(nav, secondary, workspace, activeGroup) {
+  function renderSecondary(secondary, workspace, activeGroup) {
     const keys = ORDER.filter(
-      (key) =>
-        WORKSPACE_GROUP[key] === activeGroup && !['dashboard', 'admin'].includes(key) && sourceFor(nav, key),
+      (key) => WORKSPACE_GROUP[key] === activeGroup && !['dashboard', 'admin'].includes(key),
     );
     const wanted = new Set(keys);
     [...secondary.children].forEach((child) => {
@@ -435,40 +340,30 @@ Warden.define('navigation', (app) => {
         label.className = 'wc-secondary-label';
         label.textContent = WORKSPACE_LABEL[key] || key;
         button.appendChild(label);
-        button.addEventListener('click', () => activateWorkspace(nav, key));
+        button.addEventListener('click', () => setWorkspace(key, true));
         secondary.appendChild(button);
       }
-      syncCount(button, sourceFor(nav, key));
+      if (key === 'contracts') {
+        let count = button.querySelector('.wc-count');
+        if (!count) {
+          count = document.createElement('span');
+          count.id = 'wcContractCount';
+          count.className = 'wc-count';
+          button.append(count);
+        }
+        count.textContent = $('ac').textContent;
+      }
       const active = key === workspace;
       if (button.classList.contains('active') !== active) button.classList.toggle('active', active);
       button.setAttribute('aria-current', active ? 'page' : 'false');
     });
   }
-  function normalize() {
-    if (normalizing) return false;
-
-    const nav = document.getElementById('wardenWorkspaceNav');
-    if (!nav) return false;
-    normalizing = true;
-    try {
-      if (!nav.classList.contains('wc-tiered-nav')) nav.classList.add('wc-tiered-nav');
-      const sources = sourceButtons(nav);
-      sources.forEach((button) => {
-        if (!button.classList.contains('wc-nav-source')) button.classList.add('wc-nav-source');
-      });
-      const ordered = ORDER.map((key) => sourceFor(nav, key)).filter(Boolean),
-        current = sources.filter((button) => ORDER.includes(button.dataset.workspace));
-      if (current.length !== ordered.length || !ordered.every((button, index) => current[index] === button))
-        ordered.forEach((button) => nav.appendChild(button));
-      const workspace = activeWorkspace(nav),
-        activeGroup = WORKSPACE_GROUP[workspace] || 'dashboard',
-        hosts = ensureHosts(nav);
-      renderPrimary(nav, hosts.primary, activeGroup);
-      renderSecondary(nav, hosts.secondary, workspace, activeGroup);
-    } finally {
-      normalizing = false;
-    }
+  function renderNavigation() {
+    const group = WORKSPACE_GROUP[currentWorkspace];
+    renderPrimary(document.querySelector('#wardenWorkspaceNav .wc-nav-primary'), group);
+    renderSecondary(document.querySelector('#wardenWorkspaceNav .wc-nav-secondary'), currentWorkspace, group);
   }
-  normalize();
-  document.addEventListener('warden:workspace', normalize);
+  applyEnhancements();
+  renderNavigation();
+  return { set: setWorkspace, current: () => currentWorkspace };
 });

@@ -22,6 +22,7 @@ Warden.define('connection', (app) => {
     $('console').inert = state !== 'READY';
     const nav = $('wardenWorkspaceNav');
     if (nav) nav.inert = state !== 'READY';
+    if ($('wcOpsBar')) $('wcOpsBar').inert = state !== 'READY';
     const body = document.body;
     const consoleEl = $('console');
     if (!body) return;

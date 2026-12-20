@@ -2,11 +2,7 @@ Warden.define('adjustments', (app) => {
   'use strict';
   const S = { feed: null, ready: false, preview: null, loading: false };
   const $ = (id) => document.getElementById(id);
-  const esc = (s) =>
-    String(s ?? '').replace(
-      /[&<>"']/g,
-      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-    );
+  const esc = app.esc;
   function installDom() {
     if ($('wardenAdjustPanel')) return;
     const audit = $('audit')?.closest('.panel');
@@ -217,11 +213,7 @@ Warden.define('progression', (app) => {
   'use strict';
   const S = { feed: null, ready: false, preview: null, action: '', loading: false };
   const $ = (x) => document.getElementById(x),
-    esc = (s) =>
-      String(s ?? '').replace(
-        /[&<>"']/g,
-        (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-      );
+    esc = app.esc;
   function installDom() {
     if ($('progressionManager')) return;
     const adj = $('wardenAdjustPanel');

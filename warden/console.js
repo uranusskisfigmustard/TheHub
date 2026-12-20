@@ -14,11 +14,7 @@ Warden.define('console', (app) => {
       minimumFractionDigits: Number.isInteger(Number(v) || 0) ? 0 : 2,
       maximumFractionDigits: 2,
     }) + 'cr';
-  const esc = (s) =>
-    String(s ?? '').replace(
-      /[&<>"']/g,
-      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-    );
+  const esc = app.esc;
   function show(el, msg, kind = 'warn') {
     el.textContent = msg;
     el.className = 'notice ' + kind;
@@ -270,6 +266,7 @@ Warden.define('console', (app) => {
   function invalidate() {
     ++serial;
     S.preview = null;
+    S.reviewed = null;
     $('commit').disabled = true;
   }
   function opt(value, label, selected) {
@@ -308,8 +305,7 @@ Warden.define('console', (app) => {
       o = S.rewardOptions;
     el.querySelector('.rewardType').value = type;
     if (type === 'EVIDENCE') {
-      const inst = data.institution || o.reputation?.[0]?.institution || '',
-        rec = o.reputation.find((x) => x.institution === inst) || o.reputation[0] || {};
+      const inst = data.institution || o.reputation?.[0]?.institution || '';
       box.innerHTML = `<label><span class="label">INSTITUTION</span><select class="select rInstitution">${(o.reputation || []).map((x) => opt(x.institution, x.institution, x.institution === inst)).join('')}</select></label><label><span class="label">EVIDENCE DIMENSION</span><select class="select rDimension">${(o.evidenceDimensions || []).map((x) => opt(x, x, x === (data.dimension || 'Reliability'))).join('')}</select></label><label><span class="label">NEW EVIDENCE STATE</span><select class="select rLevel">${(o.evidenceLevels || []).map((x) => opt(x, x, x === (data.level || 'Demonstrated'))).join('')}</select></label><label class="wide"><span class="label">EVIDENCE / REASON</span><textarea class="textarea rEvidence" maxlength="600" style="min-height:70px">${esc(data.evidence || '')}</textarea></label>`;
       const update = () => {
         const x = o.reputation.find((v) => v.institution === el.querySelector('.rInstitution').value) || {};
@@ -350,8 +346,7 @@ Warden.define('console', (app) => {
     }
     if (type === 'EQUIPMENT') {
       const target = data.target || S.current?.participants?.[0] || 'Crew',
-        item = data.item || o.equipment?.[0]?.item || '',
-        rec = o.equipment.find((x) => x.item === item) || o.equipment[0] || {};
+        item = data.item || o.equipment?.[0]?.item || '';
       const targets = [...(S.current?.participants || []), 'Crew'];
       box.innerHTML = `<label><span class="label">AWARD TO</span><select class="select rTarget">${targets.map((x) => opt(x, x, x === target)).join('')}</select></label><label><span class="label">CONDITION</span><select class="select rCondition">${opt('New', 'New', (data.condition || 'Serviceable') === 'New')}${opt('Serviceable', 'Serviceable', (data.condition || 'Serviceable') === 'Serviceable')}</select></label><label class="wide"><span class="label">CANON CATALOG ITEM</span><select class="select rItem">${(o.equipment || []).map((x) => opt(x.item, x.category + ' // ' + x.item, x.item === item)).join('')}</select></label><label class="wide"><span class="label">ACQUIRED FROM</span><input class="field rAcquired" maxlength="200" value="${esc(data.acquiredFrom ?? S.current?.employer ?? '')}"></label>`;
       const update = () => {
@@ -373,8 +368,7 @@ Warden.define('console', (app) => {
       update();
     }
     if (type === 'SHIP') {
-      const milestone = data.milestone || o.ship?.[0]?.milestone || '',
-        rec = o.ship.find((x) => x.milestone === milestone) || o.ship[0] || {};
+      const milestone = data.milestone || o.ship?.[0]?.milestone || '';
       box.innerHTML = `<label class="wide"><span class="label">EXISTING SHIP MILESTONE</span><select class="select rMilestone">${(o.ship || []).map((x) => opt(x.milestone, x.milestone, x.milestone === milestone)).join('')}</select></label><label><span class="label">RESTRICTED CONTRIBUTION (CR)</span><input class="field rShipAmount" type="number" min="0" step="0.01" value="${esc(data.amount ?? 0)}"></label><label class="wide"><span class="label">NOTE (OPTIONAL)</span><textarea class="textarea rShipNote" maxlength="600" style="min-height:65px">${esc(data.note || '')}</textarea></label>`;
       const update = () => {
         const x = o.ship.find((v) => v.milestone === el.querySelector('.rMilestone').value) || {};
@@ -528,7 +522,7 @@ Warden.define('console', (app) => {
       );
       setTimeout(async () => {
         close();
-        await feed();
+        if (app.session() === fields.session) await feed();
       }, 650);
     } catch (e) {
       show($('result'), String(e.message || e), 'bad');
@@ -611,5 +605,9 @@ Warden.define('console', (app) => {
     if (app.restore()) enter().catch(lock);
     else lock();
   }
-  return { start, lock, feed, invalidate };
+  function record(card) {
+    const index = card.querySelector('[data-r]')?.dataset.r;
+    return S.feed?.active?.[index];
+  }
+  return { start, lock, feed, invalidate, preview, record };
 });

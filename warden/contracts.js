@@ -2,14 +2,9 @@ Warden.define('classifieds', (app) => {
   'use strict';
 
   const PANEL_ID = 'wardenClassifiedRequestsPanel';
-  let installed = false,
-    busy = false;
+  let busy = false;
 
-  const esc = (s) =>
-    String(s ?? '').replace(
-      /[&<>"']/g,
-      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-    );
+  const esc = app.esc;
   const money = (v) => (Number(v) || 0).toLocaleString(undefined, { maximumFractionDigits: 2 }) + 'cr';
 
   function panel() {
@@ -21,7 +16,7 @@ Warden.define('classifieds', (app) => {
     p.className = 'panel hidden';
     p.innerHTML = `<h2>Classified Purchase Requests</h2><div class="small" style="margin:-6px 0 12px">Approve deducts the listed price and records the item. Deny makes no financial change. Either decision keeps the listing off-market for at least six months.</div><div id="wcrResult" class="notice hidden"></div><div id="wcrCards"></div>`;
     const host = document.getElementById('console');
-    const first = host?.querySelector('.metrics')?.nextSibling;
+
     if (host) {
       const metrics = host.querySelector('.metrics');
       metrics?.insertAdjacentElement('afterend', p);
@@ -131,15 +126,9 @@ Warden.define('reject', (app) => {
     el.classList.add(kind);
   }
 
-  function contractIdFromCard(card) {
-    const firstMeta = card.querySelector('.meta');
-    const text = String(firstMeta?.textContent || '').trim();
-    return text.split('·')[0].trim();
-  }
-
   async function rejectMission(card, button) {
     const title = String(card.querySelector('.title')?.textContent || 'this mission').trim();
-    const contract = contractIdFromCard(card);
+    const contract = app.console.record(card)?.contractId;
     const session = app.session();
 
     if (!session) {
@@ -171,9 +160,7 @@ Warden.define('reject', (app) => {
         `MISSION REJECTED\n\n${response.title || title}\nReturned to the public Mission Board.`,
         'ok',
       );
-      const refresh = document.getElementById('refresh');
-      if (refresh) refresh.click();
-      else window.location.reload();
+      await app.console.feed(true);
     } catch (error) {
       const message = String(error?.message || error);
       showResult(
@@ -219,24 +206,11 @@ Warden.define('reject', (app) => {
 Warden.define('participants', (app) => {
   'use strict';
 
-  let scheduled = false;
-
-  function participantsFromCard(card) {
-    const metas = [...card.querySelectorAll('.meta')];
-    const line = metas.find((x) => /^participants\s*:/i.test(String(x.textContent || '').trim()));
-    if (!line) return [];
-    return String(line.textContent || '')
-      .replace(/^participants\s*:\s*/i, '')
-      .split(',')
-      .map((x) => x.trim())
-      .filter(Boolean);
-  }
-
   // This is a pre-closeout correction, not a client-side payout override.
   async function participantRequest(params) {
     const session = app.session();
     if (!session) throw new Error('Warden authentication required.');
-    if (!window.HubWardenApi?.request) throw new Error('Warden service transport unavailable.');
+
     const result = await app.request('wardenparticipants', { session, ...params });
     if (!result?.ok) {
       const message = String(result?.error || result?.message || 'Participant request failed.');
@@ -260,9 +234,7 @@ Warden.define('participants', (app) => {
     button.title = 'Correct actual PCs before opening closeout.';
     box.appendChild(button);
     button.addEventListener('click', async () => {
-      const contract = String(card.querySelector('.meta')?.textContent || '')
-        .split('·')[0]
-        .trim();
+      const contract = app.console.record(card)?.contractId;
       if (!contract) return;
       const wasDisabled = resolve.disabled;
       resolve.disabled = true;
@@ -383,7 +355,7 @@ Warden.define('participants', (app) => {
   }
 
   function decorate(card) {
-    const participants = participantsFromCard(card);
+    const participants = app.console.record(card)?.participants || [];
     let box = card.querySelector('.warden-selected-crew');
     if (!box) {
       box = document.createElement('div');
@@ -424,18 +396,11 @@ Warden.define('participants', (app) => {
 Warden.define('submissions', (app) => {
   'use strict';
 
-  const POST_MESSAGE_SOURCE = 'mothership-contract-service-post';
   const $ = (id) => document.getElementById(id);
   let submissions = [],
-    loading = false,
-    scheduled = false;
+    loading = false;
 
-  function esc(s) {
-    return String(s ?? '').replace(
-      /[&<>"']/g,
-      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-    );
-  }
+  const esc = app.esc;
   function norm(s) {
     return String(s || '')
       .trim()
@@ -443,10 +408,8 @@ Warden.define('submissions', (app) => {
   }
 
   function cardIdentifier(card) {
-    const meta = card?.querySelector('.meta');
-    return String(meta?.textContent || '')
-      .split(' · ')[0]
-      .trim();
+    const record = app.console.record(card);
+    return record?.contractId || record?.jobId || '';
   }
   function groupFor(identifier, title) {
     const id = norm(identifier),
@@ -485,14 +448,6 @@ Warden.define('submissions', (app) => {
       if (resolve) card.insertBefore(details, resolve);
       else card.appendChild(details);
     });
-  }
-  function schedule() {
-    if (scheduled) return;
-    scheduled = true;
-    setTimeout(() => {
-      scheduled = false;
-      render();
-    }, 40);
   }
   async function load() {
     const token = app.session();
