@@ -1,11 +1,5 @@
-(() => {
-  const API =
-    'https://script.google.com/macros/s/AKfycbzeW8vTooOCNEBia3_EMQ10r7BcbakXIwCD4ZaEOUEBOdCXl09tRHj76oxcUcsOKQK0/exec';
-  const SK = 'mothership_hub_warden_session_v1',
-    EK = 'mothership_hub_warden_session_expiry_v1';
+Warden.define('console', (app) => {
   const S = {
-    session: '',
-    expiry: 0,
     feed: null,
     current: null,
     preview: null,
@@ -33,45 +27,21 @@
     el.textContent = '';
     el.className = 'notice hidden';
   }
-  function jsonp(action, p = {}) {
-    if (!window.HubWardenPostBridge?.installed)
-      return Promise.reject(new Error('POST transport unavailable. Reload the Warden console.'));
-    return new Promise((resolve, reject) => {
-      const cb = '__wc' + Date.now() + Math.random().toString(36).slice(2),
-        sc = document.createElement('script'),
-        t = setTimeout(() => done(new Error('Warden service timed out.')), 30000);
-      function done(err, data) {
-        clearTimeout(t);
-        try {
-          delete window[cb];
-        } catch (_) {
-          window[cb] = undefined;
-        }
-        sc.remove();
-        err ? reject(err) : resolve(data);
-      }
-      window[cb] = (d) => done(null, d);
-      sc.onerror = () => done(new Error('Could not reach Warden service.'));
-      sc.src = API + '?' + new URLSearchParams({ action, callback: cb, ...p });
-      document.head.appendChild(sc);
-    });
-  }
-  function clearSession() {
-    S.session = '';
-    S.expiry = 0;
-    localStorage.removeItem(SK);
-    localStorage.removeItem(EK);
-  }
   function lock() {
     window.HubGscCloseout?.clear();
-    clearSession();
+    ++feedId;
+    close();
+    app.clear();
+    app.connection.set('AUTH');
     S.feed = null;
+    S.reviewed = null;
     S.current = null;
     S.preview = null;
     S.mode = 'close';
     S.transaction = '';
     S.rewardOptions = null;
     S.rewardOptionsError = '';
+    invalidate();
     $('modal').classList.add('hidden');
     document.body.style.overflow = '';
     $('console').classList.add('hidden');
@@ -89,17 +59,6 @@
     lock();
     location.replace('index.html');
   }
-  function loadSession() {
-    const t = localStorage.getItem(SK) || '',
-      e = Number(localStorage.getItem(EK) || 0);
-    if (t && e > Date.now() + 5000) {
-      S.session = t;
-      S.expiry = e;
-      return true;
-    }
-    clearSession();
-    return false;
-  }
   async function enter() {
     $('auth').classList.add('hidden');
     $('console').classList.remove('hidden');
@@ -107,16 +66,25 @@
     $('lock').classList.remove('hidden');
     await feed();
   }
-  async function feed() {
+  let feedId = 0;
+  async function feed(manual = false) {
+    const id = ++feedId;
+    app.connection.set('CONNECTING');
     $('status').textContent = 'LOADING WARDEN RECORDS…';
     try {
-      const r = await jsonp('wardenfeed', { session: S.session });
-      if (!r?.ok) throw new Error(r?.error || r?.message || 'Could not load Warden records.');
+      const r = await app.request('wardenfeed', { session: app.session() });
+      if (id !== feedId) return;
+      if (!r?.ok || !Array.isArray(r.active))
+        throw new Error(r?.error || r?.message || 'Could not load Warden records.');
       S.feed = r;
       render();
+      app.refreshed(r, manual);
+      app.connection.set('READY');
       $('status').textContent = 'WARDEN CONSOLE READY';
       $('date').textContent = r.campaignDate ? 'CAMPAIGN DATE ' + r.campaignDate : '';
     } catch (e) {
+      if (id !== feedId) return;
+      app.connection.set('ERROR');
       show($('consoleResult'), String(e.message || e), 'bad');
       if (/session|auth/i.test(String(e.message || e))) lock();
       else $('status').textContent = 'WARDEN SERVICE ERROR';
@@ -126,8 +94,9 @@
     if (S.rewardOptions) return S.rewardOptions;
     if (S.rewardOptionsError) throw new Error(S.rewardOptionsError);
     try {
-      const r = await jsonp('wardenrewardoptions', { session: S.session });
+      const r = await app.request('wardenrewardoptions', { session: app.session() });
       if (!r?.ok) throw new Error(r?.error || r?.message || 'Structured progression options unavailable.');
+      app.continuity.options(r);
       S.rewardOptions = r;
       return r;
     } catch (e) {
@@ -248,6 +217,8 @@
     $('addReward').disabled = true;
     $('modal').classList.remove('hidden');
     document.body.style.overflow = 'hidden';
+    app.continuity.open(c, mode);
+    app.contacts.open(c, mode, S.feed);
     document.dispatchEvent(
       new CustomEvent('warden:contract-open', {
         detail: {
@@ -260,11 +231,14 @@
     );
     try {
       await ensureRewardOptions();
+      if (c !== S.current) return;
       $('rewardAvailability').textContent =
         'Current Progression Ledger options loaded. Structured reward changes will be audited with this closeout.';
       $('addReward').disabled = false;
       const prior = mode === 'amend' ? c.audit?.structuredRewards || [] : [];
-      prior.forEach((x) => addReward(x));
+      prior
+        .filter((x) => !['CONTACT', 'CONTINUITY'].includes(String(x?.type).toUpperCase()))
+        .forEach(addReward);
     } catch (e) {
       $('rewardAvailability').textContent =
         'Structured rewards unavailable: ' +
@@ -273,10 +247,15 @@
     }
   }
   function close() {
+    app.continuity.clear();
+    app.contacts.clear();
+    app.between.reset();
+    S.reviewed = null;
     S.current = null;
     S.preview = null;
     S.mode = 'close';
     S.transaction = '';
+    invalidate();
     $('modal').classList.add('hidden');
     document.body.style.overflow = '';
   }
@@ -289,6 +268,7 @@
     invalidate();
   }
   function invalidate() {
+    ++serial;
     S.preview = null;
     $('commit').disabled = true;
   }
@@ -459,7 +439,7 @@
   }
   function params() {
     const p = {
-      session: S.session,
+      session: app.session(),
       job: S.current?.jobId || '',
       contract: S.current?.contractId || '',
       status: $('cstatus').value,
@@ -468,17 +448,27 @@
       contractorCost: String(Number($('contractor').value)),
       summary: $('summary').value.trim(),
       outcome: $('outcome').value.trim(),
-      rewards: JSON.stringify(collectRewards()),
     };
     if (S.mode === 'amend') p.transaction = S.transaction;
-    return p;
+    return {
+      ...p,
+      contractorName: $('contractorName').value.trim(),
+      ...app.payout.fields(),
+      rewards: JSON.stringify([...collectRewards(), ...app.contacts.collect(), ...app.continuity.collect()]),
+    };
   }
+  let serial = 0;
   async function preview() {
     hide($('result'));
     $('details').classList.add('hidden');
     $('commit').disabled = true;
     try {
-      const r = await jsonp('wardenpreview', params());
+      invalidate();
+      const id = serial,
+        fields = params();
+      const r = await app.request('wardenpreview', fields);
+      if (id !== serial || !S.current || JSON.stringify(fields) !== JSON.stringify(params())) return;
+      S.reviewed = fields;
       if (!r?.ok) throw new Error(r?.error || r?.message || 'Preview failed.');
       S.preview = r;
       show(
@@ -497,15 +487,21 @@
       $('details').innerHTML =
         `<table class="ptable"><thead><tr><th>Participant</th><th class="num">Gross wage</th><th class="num">Debt %</th><th class="num">Est. debt</th><th class="num">Est. personal</th></tr></thead><tbody>${people}</tbody></table>${rewards ? `<div class="review"><div class="label">STRUCTURED PROGRESSION</div><ul>${rewards}</ul></div>` : ''}<div class="review"><div class="label">${r.amendment ? 'AMEND WILL UPDATE' : 'COMMIT WILL UPDATE'}</div><ul>${records}</ul></div>`;
       $('details').classList.remove('hidden');
+      app.payout.preview(r);
       $('commit').disabled = false;
     } catch (e) {
       show($('result'), String(e.message || e), 'bad');
     }
   }
   async function commit() {
-    if (!S.preview) return;
+    if (!S.preview || $('commit').disabled) return;
+    if (JSON.stringify(params()) !== JSON.stringify(S.reviewed)) {
+      invalidate();
+      show($('result'), 'Fields changed. Preview again.', 'warn');
+      return;
+    }
     const amend = S.mode === 'amend',
-      rewardCount = collectRewards().length,
+      rewardCount = JSON.parse(S.reviewed.rewards).length,
       warning = amend
         ? 'The prior audited payout and progression rewards will be replaced; the superseded transaction remains in the audit trail.'
         : 'This posts ledger transactions, closes campaign records, and applies the selected structured progression rewards.';
@@ -519,7 +515,11 @@
     $('preview').disabled = true;
     show($('result'), amend ? 'COMMITTING AMENDMENT…' : 'COMMITTING CLOSEOUT…', 'warn');
     try {
-      const r = await jsonp(amend ? 'wardenamend' : 'wardenclose', params());
+      const fields = S.reviewed;
+      const stress = amend ? null : app.between.plan();
+      invalidate();
+      const r = await app.request(amend ? 'wardenamend' : 'wardenclose', fields);
+      if (r?.ok && stress) await app.between.apply(stress, r.transactionId);
       if (!r?.ok) throw new Error(r?.error || r?.message || 'Commit failed.');
       show(
         $('result'),
@@ -532,12 +532,13 @@
       }, 650);
     } catch (e) {
       show($('result'), String(e.message || e), 'bad');
-      $('commit').disabled = false;
+      invalidate();
     } finally {
       $('preview').disabled = false;
     }
   }
   async function undo(c, b) {
+    if (app.between.handles(c)) return app.between.undo(c, b);
     const tx = c?.audit?.transactionId;
     if (!tx) return;
     const n = Array.isArray(c.audit?.structuredRewards) ? c.audit.structuredRewards.length : 0;
@@ -553,7 +554,7 @@
     b.textContent = 'UNDOING…';
     $('status').textContent = 'UNDOING AUDITED CLOSEOUT…';
     try {
-      const r = await jsonp('wardenundo', { session: S.session, transaction: tx });
+      const r = await app.request('wardenundo', { session: app.session(), transaction: tx });
       if (!r?.ok) throw new Error(r?.error || r?.message || 'Undo failed.');
       show(
         $('consoleResult'),
@@ -569,17 +570,16 @@
       b.textContent = old;
     }
   }
+  $('modal').addEventListener('input', invalidate);
+  $('modal').addEventListener('change', invalidate);
   $('authForm').onsubmit = async (e) => {
     e.preventDefault();
     hide($('authResult'));
     $('authBtn').disabled = true;
     try {
-      const r = await jsonp('wardenauth', { pin: $('pin').value });
+      const r = await app.request('wardenauth', { pin: $('pin').value });
       if (!r?.ok || !r.session) throw new Error(r?.error || r?.message || 'Warden authentication failed.');
-      S.session = r.session;
-      S.expiry = Number(r.expiresAt) || 0;
-      localStorage.setItem(SK, S.session);
-      localStorage.setItem(EK, String(S.expiry));
+      app.unlock(r.session, r.expiresAt);
       $('pin').value = '';
       await enter();
     } catch (e) {
@@ -588,7 +588,7 @@
       $('authBtn').disabled = false;
     }
   };
-  $('refresh').onclick = feed;
+  $('refresh').onclick = () => feed(true);
   $('lock').onclick = lock;
   $('playerPage').onclick = returnToPlayer;
   $('x').onclick = close;
@@ -606,15 +606,10 @@
     if (e.key === 'Escape' && !$('modal').classList.contains('hidden')) close();
   });
   $('authBtn').disabled = true;
-  function startWarden() {
-    if (!window.HubWardenPostBridge?.installed) {
-      $('status').textContent = 'POST TRANSPORT UNAVAILABLE — RELOAD CONSOLE';
-      return;
-    }
+  function start() {
     $('authBtn').disabled = false;
-    if (loadSession()) enter().catch(() => lock());
+    if (app.restore()) enter().catch(lock);
     else lock();
   }
-  if (document.readyState === 'complete') startWarden();
-  else document.addEventListener('DOMContentLoaded', startWarden, { once: true });
-})();
+  return { start, lock, feed, invalidate };
+});

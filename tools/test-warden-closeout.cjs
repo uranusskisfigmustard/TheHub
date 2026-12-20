@@ -3,7 +3,9 @@ process.chdir(path.resolve(__dirname,'..'));
 class Element extends EventTarget {constructor(){super();this.value='';this.dataset={};this.readOnly=false;this.innerHTML='';this.textContent='';} }
 const ids={};for(const id of ['wardenCloseoutPrefillStyles','closeoutReferenceBox','closeoutReferenceBody','closed','contractor','contractorName','gross','manualPayoutReason','summary','cstatus'])ids[id]=new Element();
 let rows=[];const doc=new EventTarget();doc.getElementById=id=>ids[id];doc.querySelectorAll=s=>s==='.paycomp'?rows:s==='.payoutDecision'?rows.map(x=>x.select):[];
-vm.runInNewContext(fs.readFileSync('warden-closeout-prefill-v1.js','utf8'),{document:doc,Event});
+const features={}; const Warden={define(name,install){features[name]=install}};
+vm.runInNewContext(fs.readFileSync('warden/rewards.js','utf8'),{Warden,document:doc,Event});
+features.defaults({});
 function open(c,mode='close'){ids.cstatus.value='Completed';ids.summary.value='';ids.gross.value='';ids.contractor.value='0';const e=new Event('warden:contract-open');e.detail={contract:c,mode,campaignDate:'2237-290'};doc.dispatchEvent(e)}
 const c={title:'Fixed job',participants:['John','Prue','Violet'],basePay:'1,800cr +1 Stress',contractorName:'Luca',contractorCompensation:75};
 open(c);assert.equal(ids.gross.value,'1800');assert.equal(ids.closed.value,'2237-290');assert.equal(ids.contractor.value,'75');assert.equal(ids.contractorName.value,'Luca');assert.match(ids.summary.value,/John and Prue and Violet/);
@@ -18,9 +20,10 @@ const e=new Event('warden:contract-open');e.detail={mode:'amend',contract:c,camp
 const base=fs.readFileSync('warden/console.js','utf8');assert.ok(base.indexOf("new CustomEvent('warden:contract-open'")>base.indexOf("$('modal').classList.remove('hidden')"));
 console.log('PASS: current date; fixed payout; three participants; contractor defaults; failed status; preserved edits; conditional pay left for review; structured status defaults; manual decision preserved; amendment preserved.');
 
-const workflow=fs.readFileSync('warden-between-session-v1.js','utf8');
-const ctx={localStorage:{getItem:()=>null},document:doc};
-vm.runInNewContext(workflow.slice(0,workflow.indexOf("document.addEventListener('warden:contract-open'"))+"globalThis.acceptedRow=rowForContract;globalThis.kind=kindForRow;})();",ctx);
+const workflow=fs.readFileSync('warden/between.js','utf8');
+const ctx={Warden,localStorage:{getItem:()=>null},document:doc};
+vm.runInNewContext(workflow.slice(0,workflow.indexOf("document.addEventListener('warden:contract-open'"))+"globalThis.acceptedRow=rowForContract;globalThis.kind=kindForRow;});",ctx);
+features.between({});
 const accepted=ctx.acceptedRow({jobId:'J3',title:'Simple job',basePay:'500cr +1 Stress'});
 assert.equal(accepted.Pay,'500cr +1 Stress');assert.equal(ctx.kind(accepted),'simple');
 console.log('PASS: simple between-session job recognized from accepted contract with no player-page cache.');

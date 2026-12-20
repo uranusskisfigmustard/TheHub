@@ -1,8 +1,6 @@
-(() => {
+Warden.define('corporate', (app) => {
   'use strict';
-  const $ = (id) => document.getElementById('gsc-' + id),
-    key = 'mothership_hub_warden_session_v1',
-    expiryKey = 'mothership_hub_warden_session_expiry_v1';
+  const $ = (id) => document.getElementById('gsc-' + id);
   let setup = null,
     feed = null,
     settlement = null,
@@ -11,18 +9,11 @@
   const money = (n) =>
     Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' cr';
   const session = () => {
-    const t = localStorage.getItem(key) || '',
-      exp = Number(localStorage.getItem(expiryKey) || 0);
-    if (!t || (exp && exp <= Date.now()))
-      throw Error('Warden authentication required. Unlock the Warden Console.');
-    return t;
+    if (!app.session()) throw Error('Warden authentication required. Unlock the Warden Console.');
+    return app.session();
   };
   const api = async (action, args = {}) => {
-    const r = await window.HubWardenApi.request(
-      action,
-      { ...args, session: session() },
-      { timeoutMs: 60000 },
-    );
+    const r = await app.request(action, { ...args, session: session() }, { timeoutMs: 60000 });
     if (!r?.ok) {
       const e = Error(String(r?.error || r?.message || 'Request failed.'));
       e.payload = r;
@@ -255,4 +246,4 @@
       document.getElementById('gsc-panel').hidden = true;
     },
   };
-})();
+});

@@ -75,10 +75,12 @@ const flush = () => new Promise(resolve => setImmediate(resolve));
   parent.appendChild(local);
   assert.equal(parent.children[0],local);
   const loader=read('warden.html');
-  assert.ok(loader.indexOf('warden-api.js?v=20261220-api2') < loader.indexOf('warden-post-bridge.js?v=20261220-api2'));
-  assert.ok(loader.indexOf('warden-post-bridge.js?v=20261220-api2') < loader.indexOf('warden-v1-3.js'));
-  assert.match(read('warden/console.js'), /DOMContentLoaded', startWarden/);
-  assert.match(read('warden/console.js'), /HubWardenPostBridge\?\.installed/);
+  assert.ok(loader.includes('warden-api.js?v=20261220-api2'));
+  assert.ok(loader.indexOf('warden-api.js') < loader.indexOf('warden/runtime.js'));
+  assert.doesNotMatch(loader,/post-bridge|document.write|warden-base/);
+  for(const file of fs.readdirSync('warden').filter(x=>x.endsWith('.js'))){
+    assert.doesNotMatch(read('warden/'+file),/createElement\(['"]script|appendChild\s*=|head.append\s*=|JSONP|HubWardenPostBridge|script.google.com|\.submit\(/i,file);
+  }
   assert.doesNotMatch(read('purchases.js'), /function jsonpRequest|LEGACY JSONP/);
   assert.doesNotMatch(read('contract-logs.js'), /function jsonpFeed/);
   assert.match(read('statements.js'), /requestOnce\('statements'/);

@@ -64,7 +64,7 @@ def page_roots(root=ROOT):
     require(all(names) and len(set(names))==len(names),"Duplicate or invalid player route")
     return sorted(set(names)|set(WARDEN_ROOTS))
 
-WARDEN_ASSETS = """warden/base.css warden-player-visual.css warden-performance.css warden-api.js warden-post-bridge.js warden/console.js warden/links.js warden/corporate.js warden-v1-3.js warden-v1-4.js warden-v1-5.js warden-v1-6.js warden-closeout-prefill-v1.js warden-v1-7.js warden-v1-8.js warden-v1-9.js warden-v2-0.js warden-v2-1.js warden-v2-2.js warden-v2-3.js warden-v2-6.js warden-portrait-render-guard.js warden-evidence-labels.js warden-layout-v1.js warden-layout-v2.js warden-layout-v2-1.js warden-layout-v3.js warden-numbered-missions.js warden-classified-requests.js warden-reject-v1.js warden-participants-v1.js warden-player-reference-preview.js warden-player-reference-grouping-seed.js warden-player-reference-richtext-styles.js warden-player-reference-richtext.js warden-player-reference-editor-patch.js warden-contract-submissions-v1.js warden-between-session-v1.js warden-purchase-test-admin.js warden-purchase-test-diagnostic.js warden-header-nav-v1.js warden-readiness-v1.js""".split()
+WARDEN_ASSETS = """warden/base.css warden-player-visual.css warden-performance.css warden/components.css warden-api.js warden/runtime.js warden/console.js warden/corporate.js warden/rewards.js warden/session.js warden/progression.js warden/npcs.js warden/factions.js warden/navigation.js warden/managers.js warden/dashboard.js warden/contracts.js warden/reference.js warden/between.js warden/admin.js warden/connection.js warden/start.js""".split()
 
 def check_warden(source):
     page=Page()
