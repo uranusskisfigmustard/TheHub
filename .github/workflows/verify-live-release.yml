@@ -1,0 +1,23 @@
+name: Verify live production revision
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: thehub-live-release-verification
+  cancel-in-progress: true
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare deployed assets to exact checked-out revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_URL: https://uranusskisfigmustard.github.io/TheHub/
+        run: python3 tools/verify-live-release.py

@@ -2,67 +2,7 @@ name: Validate player page navigation
 
 on:
   push:
-    paths:
-      - '*.html'
-      - 'player-shell.js'
-      - 'warden-api.js'
-      - 'board.js'
-      - 'contract-log-submissions.js'
-      - 'tools/test-api-hardening.cjs'
-      - 'warden-post-bridge.js'
-      - 'statements.js'
-      - 'contract-logs.js'
-      - 'tools/test-post-migration.cjs'
-      - 'player-shell.css'
-      - 'player-routes.js'
-      - 'contacts.js'
-      - 'contacts.css'
-      - 'data/player-contacts.json'
-      - 'data/shared-equipment.json'
-      - 'pharmaceuticals.js'
-      - 'purchases.js'
-      - 'purchases.css'
-      - 'special-requests.js'
-      - 'tools/test-special-requests.js'
-      - 'between-sessions-data-post-relay.js'
-      - 'tools/test-between-session-scenes.js'
-      - 'tools/build-player-equipment.py'
-      - 'tools/test_player_equipment.py'
-      - 'assets/portraits/**'
-      - 'tools/check-player-contacts.py'
-      - 'tools/check-player-pages.py'
-      - '.github/workflows/check-player-pages.yml'
   pull_request:
-    paths:
-      - '*.html'
-      - 'player-shell.js'
-      - 'warden-api.js'
-      - 'board.js'
-      - 'contract-log-submissions.js'
-      - 'tools/test-api-hardening.cjs'
-      - 'warden-post-bridge.js'
-      - 'statements.js'
-      - 'contract-logs.js'
-      - 'tools/test-post-migration.cjs'
-      - 'player-shell.css'
-      - 'player-routes.js'
-      - 'contacts.js'
-      - 'contacts.css'
-      - 'data/player-contacts.json'
-      - 'data/shared-equipment.json'
-      - 'pharmaceuticals.js'
-      - 'purchases.js'
-      - 'purchases.css'
-      - 'special-requests.js'
-      - 'tools/test-special-requests.js'
-      - 'between-sessions-data-post-relay.js'
-      - 'tools/test-between-session-scenes.js'
-      - 'tools/build-player-equipment.py'
-      - 'tools/test_player_equipment.py'
-      - 'assets/portraits/**'
-      - 'tools/check-player-contacts.py'
-      - 'tools/check-player-pages.py'
-      - '.github/workflows/check-player-pages.yml'
   workflow_dispatch:
 
 permissions:
@@ -113,3 +53,10 @@ jobs:
           node --check board.js
           node --check contract-log-submissions.js
           node tools/test-api-hardening.cjs
+
+      - name: Validate full production release graph and snapshots
+        run: python3 tools/check-production.py
+      - name: Run Warden closeout and between-session regression
+        run: node tools/test-warden-closeout.cjs
+      - name: Run offline exporter and release negative tests
+        run: python3 -m unittest discover -s tools -p 'test_*.py'

@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""Validate the active player/Warden release graph and published JSON, offline."""
+import datetime as dt
+import json
+import math
+import re
+import subprocess
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urlsplit
+
+ROOT=Path(__file__).resolve().parents[1]
+ROUTE_RE=re.compile(r"\{\s*id:\s*'([^']+)',\s*label:\s*'[^']+',\s*href:\s*'([^']+)'")
+WARDEN_ROOTS=("warden.html","warden-ship-repairs.html")
+PUBLIC_DATA=("campaign-date.json","hub-news.json","player-contacts.json","shared-equipment.json",
+             "player-statements.json","business-statement.json")
+
+def require(condition,message):
+    if not condition:
+        raise ValueError(message)
+
+def local_path(value, parent="index.html"):
+    u=urlsplit(value)
+    if u.scheme or u.netloc or not u.path or u.path.startswith("/"):
+        return None
+    path=Path(parent).parent / u.path
+    require(".." not in path.parts,"Unexpected parent-relative release dependency")
+    return "index.html" if str(path)=="." else path.as_posix()
+
+class Page(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=False)
+        self.refs=[]
+        self.scripts=[]
+        self.inline=None
+
+    def handle_starttag(self,tag,attrs):
+        a=dict(attrs)
+        if tag=="script":
+            if a.get("src"):
+                self.refs.append(a["src"])
+            elif a.get("type","").lower() in ("","text/javascript","application/javascript","module"):
+                self.inline=[]
+        elif tag=="link" and "stylesheet" in (a.get("rel") or "").split() and a.get("href"):
+            self.refs.append(a["href"])
+        elif tag in ("img","audio","video","source") and a.get("src"):
+            self.refs.append(a["src"])
+        elif tag=="a" and a.get("href") and urlsplit(a["href"]).path.endswith(".html"):
+            self.refs.append(a["href"])
+
+    def handle_data(self,data):
+        if self.inline is not None:
+            self.inline.append(data)
+
+    def handle_endtag(self,tag):
+        if tag=="script" and self.inline is not None:
+            self.scripts.append("".join(self.inline))
+            self.inline=None
+
+def page_roots(root=ROOT):
+    routes=ROUTE_RE.findall((root/"player-routes.js").read_text(encoding="utf-8"))
+    require(bool(routes),"No production player routes")
+    names=[local_path(href) for _,href in routes]
+    require(all(names) and len(set(names))==len(names),"Duplicate or invalid player route")
+    return sorted(set(names)|set(WARDEN_ROOTS))
+
+def warden_loader_refs(source):
+    base=re.search(r"\bconst\s+base\s*=\s*'([^']+)'",source)
+    styles=re.search(r"\bconst\s+styles\s*=\s*\[([^\]]*)\]",source)
+    scripts=re.search(r"\bconst\s+scripts\s*=\s*\[([^\]]*)\]",source)
+    require(base and styles and scripts,"Warden boot loader dependency list not found; update release graph")
+    st=re.findall(r"'([^']+)'",styles.group(1))
+    js=re.findall(r"'([^']+)'",scripts.group(1))
+    require(st and js,"Warden boot loader dependency list empty")
+    require(len(js)==len(set(js)),"Duplicate Warden boot scripts")
+    require(js[0].startswith("warden-api.js?") and js[1].startswith("warden-post-bridge.js?"),
+            "Warden shared API and compatibility bridge must load before patches")
+    return [base.group(1),*st,*js]
+
+def release_graph(root=ROOT):
+    pending=page_roots(root)+["data/"+name for name in PUBLIC_DATA]
+    seen=set()
+    inline={}
+    while pending:
+        name=pending.pop()
+        if name in seen:
+            continue
+        file=root/name
+        require(file.is_file(),"Missing release asset: "+name)
+        seen.add(name)
+        if file.suffix.lower()==".html":
+            source=file.read_text(encoding="utf-8")
+            p=Page()
+            p.feed(source)
+            p.close()
+            if name=="warden.html":
+                p.refs.extend(warden_loader_refs(source))
+            inline[name]=p.scripts
+            pending.extend(x for ref in p.refs if (x:=local_path(ref,name)) is not None)
+    return sorted(seen),inline
+
+def unique_object(pairs):
+    result={}
+    for key,value in pairs:
+        require(key not in result,"Duplicate JSON object key")
+        result[key]=value
+    return result
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8"),object_pairs_hook=unique_object,
+                      parse_constant=lambda x: (_ for _ in ()).throw(ValueError("Non-finite JSON number")))
+
+def stamp(value):
+    require(isinstance(value,str) and re.fullmatch(r"\d{4}-\d{3}",value) is not None,"Invalid campaign date")
+    year,day=map(int,value.split("-"))
+    parsed=dt.date(year,1,1)+dt.timedelta(days=day-1)
+    require(day>=1 and parsed.year==year,"Invalid campaign ordinal")
+    return parsed
+
+def nonempty(value):
+    return isinstance(value,str) and bool(value.strip())
+
+def number(value):
+    return type(value) in (int,float) and math.isfinite(value)
+
+def validate_snapshots(root=ROOT):
+    d={name:read_json(root/"data"/name) for name in PUBLIC_DATA}
+    clock=d["campaign-date.json"]
+    require(clock["schemaVersion"]==1,"Campaign clock schema")
+    stamp(clock["asOf"]);stamp(clock["anchorCampaignDate"]);dt.date.fromisoformat(clock["anchorRealDate"])
+    news=d["hub-news.json"]
+    require(news["schemaVersion"]==1 and isinstance(news["posts"],list),"News schema")
+    end=stamp(news["asOf"]);ids=set()
+    for post in news["posts"]:
+        require(post["visibility"]=="PUBLIC" and post["id"] not in ids,"News visibility or duplicate ID")
+        ids.add(post["id"])
+        start=stamp(post["date"])
+        require(start<=end,"News post after snapshot release date")
+        require(post["category"] in ("local","outside","discussion"),"Unknown News category")
+        require(all(nonempty(post[k]) for k in ("title","typeLabel","source","summary")),"Missing News field")
+        require(isinstance(post["body"],list) and all(nonempty(x) for x in post["body"]),"News body invalid")
+        for comment in post.get("comments",[]):
+            require(set(comment)=={"by","date","text"} and nonempty(comment["by"]) and nonempty(comment["text"]),"News comment schema")
+            require(start<=stamp(comment["date"])<=end,"News comment outside release interval")
+    equip=d["shared-equipment.json"]
+    require(number(equip["resaleRate"]) and 0<=equip["resaleRate"]<=1,"Invalid equipment resale rate")
+    require(isinstance(equip["items"],list),"Equipment items invalid")
+    for item in equip["items"]:
+        require(nonempty(item["item"]) and all(number(item[k]) and item[k]>=0 for k in ("quantity","marketPrice")),"Invalid equipment value")
+    def statement(row):
+        require(set(row)=={"key","character","asOf","statementText"},"Unexpected statement fields")
+        require(nonempty(row["character"]) and nonempty(row["statementText"]),"Empty statement")
+        stamp(row["asOf"])
+    players=d["player-statements.json"]
+    rows=players["statements"]
+    require(players["ok"] is True and players["count"]==len(rows),"Player statement count mismatch")
+    require(len(rows)==3 and {x["key"] for x in rows}=={"john","prue","cassidy"},"Player statement keys")
+    for row in rows:statement(row)
+    business=d["business-statement.json"]
+    require(business["ok"] is True and business["statement"]["key"]=="business","Business statement missing")
+    statement(business["statement"])
+    require(isinstance(d["player-contacts.json"]["entries"],list),"Contacts schema")
+
+def check(root=ROOT):
+    graph,inline=release_graph(root)
+    for name in graph:
+        if name.endswith(".js"):
+            subprocess.run(["node","--check",str(root/name)],check=True)
+    count=0
+    for name,scripts in inline.items():
+        for i,script in enumerate(scripts,1):
+            if not script.strip():
+                continue
+            result=subprocess.run(["node","--check","-"],input=script,text=True,capture_output=True)
+            if result.returncode:
+                raise ValueError(f"{name}: inline script {i} syntax error\n{result.stderr}")
+            count+=1
+    validate_snapshots(root)
+    print(f"PASS: {len(page_roots(root))} active entry pages, {len(graph)} release assets, {count} inline scripts and {len(PUBLIC_DATA)} public data snapshots.")
+    return graph
+
+if __name__=="__main__":
+    check()
