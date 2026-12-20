@@ -98,7 +98,10 @@ def validate(action,p):
         # Estimates and completion are campaign data, not invariant constants.
 
 def check(action):
-    validate(action,request(action))
+    from export_audit import audit
+    payload=request(action)
+    validate(action,payload)
+    audit(action,payload)
     print(action+": PASS",flush=True)
 
 def main():

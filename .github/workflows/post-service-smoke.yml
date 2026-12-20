@@ -11,6 +11,10 @@ on:
       - 'contract-logs.js'
       - 'contract-log-submissions.js'
       - 'tools/check-live-service.py'
+      - 'tools/export_audit.py'
+      - 'tools/statement_sync.py'
+      - 'data/*statement*.json'
+      - 'statements.js'
       - '.github/workflows/post-service-smoke.yml'
   workflow_dispatch:
 permissions:
