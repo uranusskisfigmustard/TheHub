@@ -19,8 +19,13 @@
     delete params.action;
     delete params.callback;
     delete params.requestId;
-    const fail = () => {
-      if (typeof window[callback] === 'function' && typeof node.onerror === 'function') node.onerror(new Event('error'));
+    const fail = error => {
+      if (typeof window[callback] !== 'function') return;
+      // An uncertain mutation must be displayed as such; the legacy callbacks
+      // treat ok:false as a failed/unconfirmed operation and do not run rewards.
+      if (error?.outcomeUnknown === true) {
+        window[callback]({ok:false,error:String(error.message),outcomeUnknown:true});
+      } else if (typeof node.onerror === 'function') node.onerror(new Event('error'));
     };
     if (!action || !callback || !/^[A-Za-z_$][0-9A-Za-z_$]*$/.test(callback) || typeof window[callback] !== 'function') return node;
     Promise.resolve().then(() => api.requestOnce(action, params)).then(payload => {

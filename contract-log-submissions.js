@@ -2,66 +2,19 @@
   'use strict';
 
   const BUILD = '20260919-contract-submissions-prod-1';
-  const POST_SOURCE = 'mothership-contract-service-post';
   const MAX_CHARS = 2000;
 
   function createPostRequest(api) {
     return function postRequest(action, params = {}, timeoutMs = 18000) {
-      return new Promise((resolve, reject) => {
-        const requestId = `contract-submit-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-        const iframe = document.createElement('iframe');
-        const form = document.createElement('form');
-        const frameName = `contractSubmit_${requestId.replace(/[^A-Za-z0-9_]/g, '_')}`;
-        let settled = false;
-
-        iframe.name = frameName;
-        iframe.hidden = true;
-        form.method = 'POST';
-        form.action = api;
-        form.target = frameName;
-        form.hidden = true;
-
-        Object.entries({ action, requestId, ...params }).forEach(([name, value]) => {
-          if (value === undefined || value === null) return;
-          const input = document.createElement('input');
-          input.type = 'hidden';
-          input.name = name;
-          input.value = String(value);
-          form.appendChild(input);
-        });
-
-        const finish = (error, payload) => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timer);
-          window.removeEventListener('message', onMessage);
-          form.remove();
-          iframe.remove();
-          error ? reject(error) : resolve(payload || {});
-        };
-
-        function onMessage(event) {
-          const data = event.data;
-          if (!data || data.source !== POST_SOURCE || data.requestId !== requestId) return;
-          finish(null, data.payload);
-        }
-
-        window.addEventListener('message', onMessage);
-        document.body.append(iframe, form);
-        const timer = setTimeout(() => finish(new Error('Contract service timed out.')), timeoutMs);
-        try { form.submit(); } catch (error) { finish(error); }
-      });
+      if (!window.HubApi || api !== window.HubApi.endpoint) return Promise.reject(new Error('Contract service unavailable. Reload the page.'));
+      return window.HubApi.requestOnce(action,params,{timeoutMs});
     };
   }
 
   function authenticationError(value) {
-    const text = String(value?.error || value?.message || value || '').toLowerCase();
-    return text.includes('board authentication required') ||
-      text.includes('invalid board access code') ||
-      text.includes('invalid board session') ||
-      text.includes('expired board session') ||
-      text.includes('session expired') ||
-      text.includes('authentication required');
+    // Only the exact rejection emitted by verifyBoardAccess_ before any write
+    // permits the existing reauthentication/resubmission workflow.
+    return value?.ok === false && String(value.error || value.message || '').trim() === 'Board authentication required.';
   }
 
   function attach(root, records, options = {}) {

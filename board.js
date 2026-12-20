@@ -2,8 +2,7 @@
   'use strict';
 
   const BUILD = '20261220-gsc3';
-  const API = 'https://script.google.com/macros/s/AKfycbzeW8vTooOCNEBia3_EMQ10r7BcbakXIwCD4ZaEOUEBOdCXl09tRHj76oxcUcsOKQK0/exec';
-  const POST_SOURCE = 'mothership-contract-service-post';
+  const API = window.HubApi?.endpoint;
   const JOBS_CACHE = 'mothership_hub_jobs_v5';
   const CLASSIFIEDS_CACHE = 'mothership_hub_classifieds_v2';
   const JOBS_TIME = JOBS_CACHE + '_time';
@@ -417,54 +416,8 @@ COMPENSATION
   }
 
   function postRequest(action, params = {}, timeoutMs = 30000) {
-    return new Promise((resolve, reject) => {
-      const requestId = `board-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-      const frame = document.createElement('iframe');
-      const form = document.createElement('form');
-      const frameName = `boardPost_${requestId.replace(/[^A-Za-z0-9_]/g, '_')}`;
-      let settled = false;
-      let timer = null;
-
-      frame.name = frameName;
-      frame.hidden = true;
-      frame.setAttribute('aria-hidden', 'true');
-      form.method = 'POST';
-      form.action = API;
-      form.target = frameName;
-      form.hidden = true;
-
-      Object.entries({ ...params, action, requestId }).forEach(([name, value]) => {
-        if (value === undefined || value === null) return;
-        const input = document.createElement('input');
-        input.type = 'hidden';
-        input.name = name;
-        input.value = Array.isArray(value) ? JSON.stringify(value) : String(value);
-        form.appendChild(input);
-      });
-
-      function cleanup() {
-        window.removeEventListener('message', onMessage);
-        if (timer) clearTimeout(timer);
-        form.remove();
-        setTimeout(() => frame.remove(), 0);
-      }
-      function finish(fn, value) {
-        if (settled) return;
-        settled = true;
-        cleanup();
-        fn(value);
-      }
-      function onMessage(event) {
-        const data = event?.data;
-        if (!data || data.source !== POST_SOURCE || data.requestId !== requestId) return;
-        finish(resolve, data.payload || {});
-      }
-
-      window.addEventListener('message', onMessage);
-      document.body.append(frame, form);
-      timer = setTimeout(() => finish(reject, new Error('POST compatibility transport timed out.')), timeoutMs);
-      try { form.submit(); } catch (error) { finish(reject, error); }
-    });
+    if (!window.HubApi || !API) return Promise.reject(new Error('Board service unavailable. Reload the page.'));
+    return window.HubApi.requestOnce(action,params,{timeoutMs});
   }
 
   async function loadJobsFeed() {

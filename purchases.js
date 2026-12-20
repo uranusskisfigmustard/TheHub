@@ -2,7 +2,6 @@
   'use strict';
   const BUILD = '20261123-special-request-exclusive1';
   const pharma = window.HubPharmaceuticals || { category:'PHARMACEUTICALS', serviceListings:[], rules:[] };
-  const POST_SOURCE = 'mothership-contract-service-post';
   const DEFAULT_SESSION_KEY = 'mothership_hub_board_session_v1';
   const DEFAULT_EXPIRY_KEY = 'mothership_hub_board_session_expiry_v1';
   const BUNDLE_CACHE_KEY = 'mothership_hub_purchase_bundle_v5';
@@ -230,51 +229,8 @@
       try { localStorage.setItem(BUNDLE_CACHE_KEY, JSON.stringify(normalized)); } catch (_) {}
     }
     function postRequest(action, params = {}, timeoutMs = 18000) {
-      return new Promise((resolve, reject) => {
-        const requestId = `purchase-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-        const frame = document.createElement('iframe');
-        const form = document.createElement('form');
-        const frameName = `purchasePost_${requestId.replace(/[^A-Za-z0-9_]/g, '_')}`;
-        let settled = false;
-        let timer = null;
-        frame.name = frameName;
-        frame.hidden = true;
-        frame.setAttribute('aria-hidden', 'true');
-        form.method = 'POST';
-        form.action = api;
-        form.target = frameName;
-        form.hidden = true;
-        Object.entries({ ...params, action, requestId }).forEach(([name, value]) => {
-          if (value === undefined || value === null) return;
-          const input = document.createElement('input');
-          input.type = 'hidden';
-          input.name = name;
-          input.value = String(value);
-          form.appendChild(input);
-        });
-        const cleanup = () => {
-          window.removeEventListener('message', onMessage);
-          if (timer) clearTimeout(timer);
-          form.remove();
-          setTimeout(() => frame.remove(), 0);
-        };
-        const finish = (fn, value) => {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          fn(value);
-        };
-        function onMessage(event) {
-          const data = event?.data;
-          if (!data || data.source !== POST_SOURCE || data.requestId !== requestId) return;
-          finish(resolve, data.payload || {});
-        }
-        window.addEventListener('message', onMessage);
-        document.body.appendChild(frame);
-        document.body.appendChild(form);
-        timer = setTimeout(() => finish(reject, new Error('Purchase service timed out.')), timeoutMs);
-        try { form.submit(); } catch (error) { finish(reject, error); }
-      });
+      if (!window.HubApi || api !== window.HubApi.endpoint) return Promise.reject(new Error('Purchase service unavailable. Reload the page.'));
+      return window.HubApi.requestOnce(action,params,{timeoutMs});
     }
     async function request(action, params = {}) {
       // No automatic GET fallback or replay after an uncertain write.
