@@ -1,6 +1,36 @@
 # Warden Console maintenance
 
-## Rollback and parity baseline
+## Current production path
+
+Edit `warden.html` directly. It owns the locked shell, forms and modals. Styles load in cascade order from `warden/base.css`, the existing player visual and performance sheets, then `warden/components.css`. Keep layout rules out of request code. There is no build step. The separate ship page remains a second release root.
+
+Deferred script order is pinned in `tools/check-production.py`. The existing `warden-api.js` supplies HubApi. All other files below live under `warden/`. Domain files register factories. `start.js` lists the complete initialization order. Update the shell, registry and graph test together when adding modules. Do not launch a second bootstrap.
+
+| Owner | Responsibilities and integration points |
+|---|---|
+| runtime.js and start.js | Registration, shared session and expiry, generation check, refresh and lock subscriptions, escaping, version checks, common manager preview tickets. Share identical allowlisted reads only during synchronous dispatch of one refresh. All service calls use HubApi.requestOnce. |
+| console.js and connection.js | Sign-in, lock, authoritative feed, audit, modal and transaction lifecycle, readiness and recovery. Dispatch warden:contract-open after the contract is selected. |
+| rewards.js and between.js | Structured amounts, conditional decisions, contractor, continuity, Contacts and Favors. Prepare reviewed fields before POST. Link Stress to confirmed closeouts and reverse confirmed steps on failure. On uncertain writes check audit before retrying. |
+| corporate.js and contracts.js | GSC setup, prepare, expected state, settlement and reconcile. Personal contracts retain classifieds, rejection, participant correction and submission rendering. |
+| session.js and progression.js | Context and session review, Stress and training edits, adjustments, progression, evidence and undo. Discard stale reviews. |
+| npcs.js, factions.js and managers.js | Record selection, reviewed edits, portraits, labels, evidence, manager layout. Use warden:detail for rendered selections. |
+| navigation.js and dashboard.js | One group and workspace controller, warden:workspace notifications, mission context, counts, health, search and recent activity. Presentation observers remain for dynamic status and list changes. |
+| reference.js and admin.js | Reference draft, seed guard, tables, rich text and chunked saves. Purchase test state, backup, review, rollback and diagnostics. |
+
+The legacy root-level patch files, base HTML and POST bridge are retained for rollback and comparison only. The old bridge test is a historical regression. Production must never wrap script insertion, intercept callbacks or retry transactions through another transport.
+
+## Release checklist
+
+1. Use a maintenance branch. Run the validation workflow including the offline negative tests, API guards, runtime, closeout and isolated Chrome tests. Keep mock responses and network denial in place. Run the protected-route smoke workflow using read-only and authentication-rejection checks only.
+2. Check five navigation groups, search, modal gating, lock and page width at 1280 and 390 pixels. Desktop fixtures also exercise simulated mutations, failures and recovery. Compare the same post-ready two-second sample, including authentication. Baseline run [50655205395](https://github.com/uranusskisfigmustard/TheHub/actions/runs/50655205395) recorded 30 and 33 calls respectively. The consolidated fixture expects 11 each. This measures requests, not elapsed production time.
+3. The console uses 18 external scripts and four stylesheets versus 36 scripts, two stylesheets and one fetched base page. The release graph covers 13 entry pages, 76 assets, 10 inline blocks and six snapshots. Review any changes to those counts. Require the explicit live verification result for the promoted SHA after Pages deploys. A superseded run is insufficient.
+4. Have the Warden check authenticated display, preview cancellation and lock. Reserve live commits for actual approved work.
+
+## Recovery
+
+Create a recovery branch from current main. Identify the last Task 4 commit from deployment records. Review the range and revert just those commits, newest first, preserving later unrelated work. For a contiguous Task 4 range, set TASK4_TIP to that commit and run `git revert --no-commit 5a0358f5c685918a8f832f295306421d083cb9d0..$TASK4_TIP`. Resolve conflicts, inspect and commit the reversal. Restore the matching graph verifier and tests along with the shell. Run branch checks, fast-forward main with an expected head check, then verify the new Pages revision and live assets. Never force-reset main or reverse campaign records as part of a frontend rollback.
+
+## Historical inventory and parity baseline
 
 [5a0358f](https://github.com/uranusskisfigmustard/TheHub/tree/5a0358f5c685918a8f832f295306421d083cb9d0) is the pre-consolidation source. Pages run 50653537731 and exact-release run 50653539214 passed. Keep this commit and the original standalone files for recovery. The console at this revision replaced the document with warden-base-v1.html, injected player-visual and performance CSS after two inline style blocks, and deferred 36 scripts after three inline controllers. Original order below uses warden- prefixes and .js suffixes unless stated. Service names omit the warden prefix except GSC. Rows describe the original dependencies and the regression checks to preserve.
 

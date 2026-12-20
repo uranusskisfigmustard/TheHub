@@ -1,5 +1,7 @@
 # Player console page checklist
 
+For console ownership, tests and recovery see [Warden maintenance](WARDEN_ARCHITECTURE.md).
+
 All player-facing pages in TheHub must expose the unobtrusive bottom-right
 "//" link to warden.html. This is a standing site rule.
 
