@@ -133,13 +133,18 @@ def number(value):
 
 def validate_snapshots(root=ROOT):
     d={name:read_json(root/"data"/name) for name in PUBLIC_DATA}
+    import statement_sync as sync
     clock=d["campaign-date.json"]
+    require(set(clock) == {"schemaVersion","asOf","role","anchorCampaignDate","anchorRealDate"}, "Unexpected clock field")
     require(clock["schemaVersion"]==1,"Campaign clock schema")
     stamp(clock["asOf"]);stamp(clock["anchorCampaignDate"]);dt.date.fromisoformat(clock["anchorRealDate"])
     news=d["hub-news.json"]
+    require(set(news)=={"schemaVersion","asOf","publicationMode","posts"}, "Unexpected News field")
     require(news["schemaVersion"]==1 and isinstance(news["posts"],list),"News schema")
     end=stamp(news["asOf"]);ids=set()
     for post in news["posts"]:
+        require(set(post) <= {"id","visibility","date","source","title","typeLabel","body","summary",
+                              "category","comments","originDate","receivedDate"}, "Unexpected News field")
         require(post["visibility"]=="PUBLIC" and post["id"] not in ids,"News visibility or duplicate ID")
         ids.add(post["id"])
         start=stamp(post["date"])
@@ -151,9 +156,13 @@ def validate_snapshots(root=ROOT):
             require(set(comment)=={"by","date","text"} and nonempty(comment["by"]) and nonempty(comment["text"]),"News comment schema")
             require(start<=stamp(comment["date"])<=end,"News comment outside release interval")
     equip=d["shared-equipment.json"]
-    require(number(equip["resaleRate"]) and 0<=equip["resaleRate"]<=1,"Invalid equipment resale rate")
-    require(isinstance(equip["items"],list),"Equipment items invalid")
+    require(number(equip["resaleRate"]) and equip["resaleRate"]==0.5,"Invalid equipment resale rate")
+    require(set(equip)=={"updated","scope","resaleRate","items"}, "Unexpected equipment field")
+    require(isinstance(equip["items"],list) and equip["items"],"Equipment items invalid")
+    dt.date.fromisoformat(equip["updated"])
     for item in equip["items"]:
+        require(all(nonempty(item[k]) for k in ("unit","category","notes")), "Invalid public inventory metadata")
+        require(set(item)=={"item","quantity","marketPrice","category","unit","notes"}, "Unexpected inventory field")
         require(nonempty(item["item"]) and all(number(item[k]) and item[k]>=0 for k in ("quantity","marketPrice")),"Invalid equipment value")
     def statement(row):
         require(set(row)=={"key","character","asOf","statementText"},"Unexpected statement fields")
@@ -167,6 +176,9 @@ def validate_snapshots(root=ROOT):
     business=d["business-statement.json"]
     require(business["ok"] is True and business["statement"]["key"]=="business","Business statement missing")
     statement(business["statement"])
+    require(set(players)=={"ok","count","statements"} and set(business)=={"ok","statement"}, "Unexpected statement fields")
+    sync.parse(players, "player")
+    sync.validate_row(business["statement"])
     require(isinstance(d["player-contacts.json"]["entries"],list),"Contacts schema")
 
 def check(root=ROOT):

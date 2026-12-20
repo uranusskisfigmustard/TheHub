@@ -76,6 +76,8 @@ def validate(action,p):
         require(len({row["Job ID"] for row in rows})==len(rows),"Duplicate job IDs")
     elif action=="classifiedsfeed":
         require(isinstance(p.get("classifieds"),list),"Classifieds rows missing")
+        require(all(isinstance(row,dict) and row.get("Title") and str(row.get("Status","")).upper()=="POSTED"
+                    and row.get("Price") not in ("",None) for row in p["classifieds"]),"Invalid public classified")
     elif action=="contractfeed":
         require(isinstance(p.get("active"),list) and isinstance(p.get("history"),list),"Contract portfolio schema")
         for row in p["active"]+p["history"]:

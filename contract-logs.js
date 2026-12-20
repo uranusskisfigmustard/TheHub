@@ -228,6 +228,13 @@
       status.dataset.state = state;
     }
 
+    function validPortfolio(payload) {
+      return payload?.ok === true && [payload.active, payload.history].every(rows =>
+        Array.isArray(rows) && rows.every(row => row && typeof row === 'object' &&
+          !Array.isArray(row) && (row.participants == null ||
+          (Array.isArray(row.participants) && !row.participants.includes('GSC')))));
+    }
+
     function saveCache(payload) {
       try {
         localStorage.setItem(cacheKey, JSON.stringify(payload));
@@ -239,7 +246,7 @@
       try {
         const payload = JSON.parse(localStorage.getItem(cacheKey) || 'null');
         const cachedAt = Number(localStorage.getItem(cacheTimeKey) || 0);
-        return payload && typeof payload === 'object' ? { payload, cachedAt } : null;
+        return validPortfolio(payload) ? { payload, cachedAt } : null;
       } catch (_) {
         return null;
       }
@@ -398,7 +405,7 @@
 
       try {
         const payload = await requestFeed();
-        if (!payload || payload.ok === false) throw new Error(payload?.error || 'Invalid contract feed.');
+        if (!validPortfolio(payload)) throw new Error(payload?.error || 'Invalid contract feed.');
         active = Array.isArray(payload.active) ? payload.active : [];
         history = Array.isArray(payload.history) ? payload.history : [];
         saveCache(payload);

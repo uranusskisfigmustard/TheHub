@@ -1,0 +1,65 @@
+name: Publish verified statement snapshot
+on:
+  workflow_call:
+    inputs:
+      group:
+        required: true
+        type: string
+      expected_as_of:
+        type: string
+        default: ''
+      expected_sha256:
+        type: string
+        default: ''
+permissions:
+  contents: write
+  pages: write
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && (inputs.group == 'business' || inputs.group == 'player')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    concurrency:
+      group: statement-sync-${{ inputs.group }}
+      cancel-in-progress: false
+    env:
+      GROUP: ${{ inputs.group }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Validate and stage exactly one export
+        env:
+          SERVICE_URL: https://script.google.com/macros/s/AKfycbzeW8vTooOCNEBia3_EMQ10r7BcbakXIwCD4ZaEOUEBOdCXl09tRHj76oxcUcsOKQK0/exec
+          EXPECTED_AS_OF: ${{ inputs.expected_as_of }}
+          EXPECTED_SHA256: ${{ inputs.expected_sha256 }}
+        run: python3 tools/statement_sync.py "$GROUP"
+      - name: Validate checkout and approved public boundaries
+        run: |
+          python3 tools/check-player-pages.py
+          python3 tools/check-player-contacts.py
+          python3 tools/player_assets.py
+          python3 tools/check-production.py
+          python3 -m unittest discover -s tools -p 'test_*.py'
+          node tools/test-player-data.cjs
+          node tools/test-api-hardening.cjs
+      - name: Publish only reviewed changes without force
+        run: |
+          case "$GROUP" in
+            player) file=data/player-statements.json ;;
+            business) file=data/business-statement.json ;;
+            *) exit 1 ;;
+          esac
+          if ! git diff --quiet -- "$file"; then
+            test "$(git diff --name-only)" = "$file"
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add -- "$file"
+            git commit -m "Sync verified $GROUP statement snapshot" -- "$file"
+            git push origin HEAD:refs/heads/main
+          fi
+      - name: Check published bytes and request Pages build only if behind
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_URL: https://uranusskisfigmustard.github.io/TheHub/
+        run: python3 tools/publish_snapshot.py

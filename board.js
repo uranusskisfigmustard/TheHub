@@ -420,9 +420,25 @@ COMPENSATION
     return window.HubApi.requestOnce(action,params,{timeoutMs});
   }
 
+  // Partial feeds must not replace a previously validated catalog.
+  function validBoardRows(key, rows) {
+    if (!Array.isArray(rows)) return false;
+    const ids = new Set();
+    return rows.every(row => {
+      if (!row || typeof row.Title !== 'string' || !row.Title.trim()) return false;
+      if (key === CLASSIFIEDS_CACHE) {
+        return String(row.Status || '').toUpperCase() === 'POSTED' && String(row.Price ?? '').trim() !== '';
+      }
+      const id = String(row['Job ID'] || '').trim();
+      if (!id || ids.has(id)) return false;
+      ids.add(id);
+      return true;
+    });
+  }
+
   async function loadJobsFeed() {
     const response = await postRequest('jobsfeed', {}, 30000);
-    if (!response?.ok || !Array.isArray(response.jobs)) {
+    if (!response?.ok || !validBoardRows(JOBS_CACHE, response.jobs)) {
       throw new Error(response?.error || 'Contract feed unavailable.');
     }
     return response.jobs;
@@ -439,7 +455,7 @@ COMPENSATION
     try {
       const rows = JSON.parse(localStorage.getItem(key) || '[]');
       const time = String(localStorage.getItem(timeKey) || '');
-      return { rows: Array.isArray(rows) ? rows : [], time };
+      return { rows: validBoardRows(key, rows) ? rows : [], time };
     } catch (_) {
       return { rows: [], time: '' };
     }
@@ -832,7 +848,7 @@ COMPENSATION
       renderCurrent();
       try {
         const response = await postRequest('classifiedsfeed', {}, 30000);
-        if (!response?.ok || !Array.isArray(response.classifieds)) {
+        if (!response?.ok || !validBoardRows(CLASSIFIEDS_CACHE, response.classifieds)) {
           throw new Error(response?.error || 'Classifieds feed unavailable.');
         }
         state.classifieds = response.classifieds.sort((a, b) => Number(a['Sort Order'] || 9999) - Number(b['Sort Order'] || 9999));

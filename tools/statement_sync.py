@@ -81,3 +81,60 @@ def compare(payload):
             print(f'{group} statements match verified checkout')
         else:
             print(f'::warning::{group} statement content differs from checkout. Reconcile before publication.')
+
+def candidate(group, payload, previous, date='', digest=''):
+    outgoing = parse(payload, group)
+    if group == 'business':
+        row = outgoing['statement']
+        check(date == row['asOf'], 'Business verification date mismatch')
+        check(isinstance(digest, str) and
+              hashlib.sha256(row['statementText'].encode('utf8')).hexdigest() == digest.lower(),
+              'Business verification hash mismatch')
+        old_date = previous['statement']['asOf']
+    else:
+        old_date = max(x['asOf'] for x in previous['statements'])
+        date = outgoing['statements'][0]['asOf']
+    check(date >= old_date, 'Refusing to replace a newer statement export')
+    return outgoing
+
+def stage(group, fetch, path, date='', digest='', dry_run=False):
+    original = path.read_bytes()
+    previous = json.loads(original)
+    first = candidate(group, fetch(), previous, date, digest)
+    if equivalent(first, previous):
+        return 'MATCH'
+    # Check again only for a proposed change. Prevent publishing a moving export.
+    second = candidate(group, fetch(), previous, date, digest)
+    check(first == second and path.read_bytes() == original, 'Statement source changed during comparison')
+    if dry_run:
+        return 'DIFF'
+    import tempfile
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
+        pending = Path(handle.name)
+        handle.write((json.dumps(first, ensure_ascii=False, indent=2) + '\n').encode('utf8'))
+    try:
+        check(json.loads(pending.read_bytes()) == first, 'Staged statement readback failed')
+        pending.replace(path)
+    finally:
+        pending.unlink(missing_ok=True)
+    return 'UPDATED'
+
+if __name__ == '__main__':
+    import argparse
+    import os
+    import runpy
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('group', choices=FILES)
+    parser.add_argument('--check', action='store_true', help='Read-only comparison')
+    args = parser.parse_args()
+    service = runpy.run_path(str(Path(__file__).with_name('check-live-service.py')))
+    try:
+        result = stage(args.group, lambda: service['request']('statements'), DATA/FILES[args.group],
+                       os.getenv('EXPECTED_AS_OF', ''), os.getenv('EXPECTED_SHA256', ''), args.check)
+        print(f'{args.group} statement export {result}')
+        if result == 'DIFF':
+            raise SystemExit(1)
+    except ValueError as exc:
+        raise SystemExit(f'Statement sync refused. {exc}') from None
+    except Exception:
+        raise SystemExit('Statement sync failed. Review the public service and retry.') from None
