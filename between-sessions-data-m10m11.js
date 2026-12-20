@@ -23,6 +23,17 @@ window.BETWEEN_SESSION_PERIODS["m10-m11-2237-353"] = {
             "Luca mentions that once they've been working for a few weeks, they should have a better idea of what they can afford in the way of housing. “I'd still like for us to get residency on our own eventually. I don't know how long that's going to take, though.”",
             "For the time being, they're occupied with getting everything unpacked and figuring out how fourteen people are going to live in their new accommodations."
           ]
+        },
+        {
+          "title": "Talking Shop",
+          "paragraphs": [
+            "Following Moving Day, you find some time to sit down with Mirek aboard the ship. He's had a chance to look over the life support systems and some of the equipment you picked up at the Shipbreakers' Cup. He's hoping they can salvage more of the original equipment than they'll have to replace.",
+            "“One of the things I want to look at before we start replacing motors is what's putting a load on them. I've seen people go through two or three motors before bothering to check the bearings.”",
+            "Mirek has some complaints about how industrial equipment is designed, particularly when it comes to servicing it. “Some of this stuff is great until you actually have to work on it. Why should I have to take apart half the assembly to replace a bearing?”",
+            "He'd like to make some changes where it makes sense to do so, particularly if it'll make things easier for the people maintaining the ship later on. He's also pretty particular about documenting any modifications they make.",
+            "“I don't intend to be crawling around inside this thing five years from now trying to remember what I did.”",
+            "Mirek is curious about your own experience with industrial equipment and mechanical repair. “What sort of stuff do people usually bring you to fix? Luca's mentioned some of the work you do, but I haven't really had a chance to talk to you about it.”"
+          ]
         }
       ]
     },
