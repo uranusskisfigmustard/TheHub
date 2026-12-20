@@ -65,8 +65,8 @@ def page_roots(root=ROOT):
     return sorted(set(names)|set(WARDEN_ROOTS))
 
 WARDEN_ASSETS = """
-warden/base.css warden-player-visual.css warden-performance.css warden/components.css
-warden-api.js warden/runtime.js warden/console.js warden/corporate.js
+warden/base.css warden-player-visual.css warden-performance.css warden/components.css hub-access.css
+hub-dialog.js warden-api.js warden/runtime.js warden/console.js warden/corporate.js
 warden/rewards.js warden/session.js warden/progression.js warden/npcs.js
 warden/factions.js warden/navigation.js warden/managers.js warden/briefing.js warden/dashboard.js
 warden/contracts.js warden/reference.js warden/between.js warden/admin.js

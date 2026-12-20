@@ -231,10 +231,13 @@
     return el;
   }
 
-  function blockNode(block) {
+  function blockNode(block, title) {
     if (block.type === 'table') {
       const wrap = document.createElement('div');
       wrap.className = 'table-wrap';
+      wrap.tabIndex = 0;
+      wrap.setAttribute('role', 'region');
+      wrap.setAttribute('aria-label', title + ' table');
       const table = document.createElement('table');
       table.className = 'ref-table';
       const thead = document.createElement('thead');
@@ -283,7 +286,7 @@
       details.appendChild(summary);
       const body = document.createElement('div');
       body.className = 'grade-body';
-      item.blocks.forEach(block => body.appendChild(blockNode(block)));
+      item.blocks.forEach(block => body.appendChild(blockNode(block, item.title)));
       details.appendChild(body);
       return details;
     }
@@ -293,7 +296,7 @@
     const heading = document.createElement('h2');
     heading.textContent = item.title;
     article.appendChild(heading);
-    item.blocks.forEach(block => article.appendChild(blockNode(block)));
+    item.blocks.forEach(block => article.appendChild(blockNode(block, item.title)));
     return article;
   }
 

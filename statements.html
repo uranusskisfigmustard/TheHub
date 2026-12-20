@@ -10,11 +10,13 @@
   <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="player-shell.css?v=baa610bc680c358d">
   <link rel="stylesheet" href="statements.css?v=d794d004866df329">
+<link rel="stylesheet" href="hub-access.css?v=91f5c0b8143ef4f1">
 </head>
 <body data-page="statements">
+<a class="hub-skip" href="#hubContent">Skip to content</a>
   <div id="playerShell"></div>
 
-  <main class="player-main statements-mode">
+  <main id="hubContent" tabindex="-1" class="player-main statements-mode">
     <section id="statementsPage" class="statements-page" aria-labelledby="statementsTitle">
       <div class="statements-heading">
         <h1 id="statementsTitle">Statements</h1>
@@ -45,7 +47,7 @@
   <script src="player-shell.js?v=e06b8b66e302d04c"></script>
   <script src="warden-api.js?v=dde866c8757ce71a"></script>
   <script src="hub-data.js?v=9297d5b490c2e9cd"></script>
-  <script src="statements.js?v=ba649abb6906eea8"></script>
+  <script src="statements.js?v=629a4dbefa798ce5"></script>
   <script>
     (() => {
       const STATEMENTS_API = window.HubApi?.endpoint || '';

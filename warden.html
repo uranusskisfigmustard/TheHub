@@ -10,15 +10,17 @@
 <link rel="stylesheet" href="warden-player-visual.css?v=20260920a">
 <link rel="stylesheet" href="warden-performance.css?v=20260920a">
 <link rel="stylesheet" href="warden/components.css?v=c3b14724a9b02000">
+<link rel="stylesheet" href="hub-access.css?v=91f5c0b8143ef4f1">
+<script defer src="hub-dialog.js?v=763100de750ec128"></script>
 <script defer src="warden-api.js?v=20261220-api2"></script>
 <script defer src="warden/runtime.js?v=20261220-4"></script>
-<script defer src="warden/console.js?v=4c4867112fa6c253"></script>
+<script defer src="warden/console.js?v=e4d21782614c7418"></script>
 <script defer src="warden/corporate.js?v=20261220-4"></script>
 <script defer src="warden/rewards.js?v=20261220-4"></script>
-<script defer src="warden/session.js?v=767f8583d1181bf9"></script>
-<script defer src="warden/progression.js?v=20261220-4"></script>
-<script defer src="warden/npcs.js?v=20261220-4"></script>
-<script defer src="warden/factions.js?v=20261220-4"></script>
+<script defer src="warden/session.js?v=9d85bcf97c8639db"></script>
+<script defer src="warden/progression.js?v=7bdf16d3522448ff"></script>
+<script defer src="warden/npcs.js?v=a3c9b2e949db9e76"></script>
+<script defer src="warden/factions.js?v=42f0bcb3af5591ca"></script>
 <script defer src="warden/navigation.js?v=8423e9004a17334c"></script>
 <script defer src="warden/managers.js?v=20261220-4"></script>
 <script defer src="warden/briefing.js?v=727909179db8944e"></script>
@@ -31,14 +33,15 @@
 <script defer src="warden/start.js?v=b2df1e68d2ee31f7"></script>
 </head>
 <body>
+<a class="hub-skip" href="#hubContent">Skip to content</a>
 <header><div class="top"><div><h1>The Hub // Warden Console</h1><div class="sub">Private campaign administration — closeout v1.2 // audited progression rewards</div></div><div class="actions"><button id="playerPage" class="btn return">RETURN TO PLAYER PAGE</button><button id="refresh" class="btn hidden">REFRESH</button><a id="shipRepairEditor" class="btn hidden" href="warden-ship-repairs.html" style="text-decoration:none">SHIP REPAIRS</a><button id="lock" class="btn danger hidden">LOCK</button></div></div><nav id="wardenWorkspaceNav" class="wc-workspaces wc-tiered-nav hidden" aria-label="Warden console workspaces">
   <div class="wc-nav-primary" aria-label="Warden console sections"></div>
   <div class="wc-nav-secondary" aria-label="Warden console workspaces"></div>
 </nav>
 </header>
 <div class="statusbar"><div class="statusin"><span id="status">WARDEN AUTHENTICATION REQUIRED</span><span id="date"></span></div></div>
-<main>
-<section id="auth" class="panel auth"><h2>Warden Authentication</h2><form id="authForm"><label class="label">WARDEN ACCESS CODE</label><input id="pin" class="field" type="password" autocomplete="current-password" required><button id="authBtn" disabled class="btn primary" style="margin-top:10px">UNLOCK WARDEN CONSOLE</button></form><div id="authResult" class="notice hidden"></div></section>
+<main id="hubContent" tabindex="-1">
+<section id="auth" class="panel auth"><h2>Warden Authentication</h2><form id="authForm"><label class="label" for="pin">WARDEN ACCESS CODE</label><input id="pin" class="field" type="password" autocomplete="current-password" required><button id="authBtn" disabled class="btn primary" style="margin-top:10px">UNLOCK WARDEN CONSOLE</button></form><div id="authResult" class="notice hidden"></div></section>
 <section id="console" class="hidden">
 <div id="wcSessionReceipt" class="notice ok" role="status" hidden></div>
 <div class="metrics" aria-label="Open a workspace">

@@ -10,18 +10,21 @@
   <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="player-shell.css?v=baa610bc680c358d">
   <link rel="stylesheet" href="board.css?v=b4403a8a8bb0e8c3">
+<link rel="stylesheet" href="hub-access.css?v=91f5c0b8143ef4f1">
 </head>
 <body data-page="classifieds">
+<a class="hub-skip" href="#hubContent">Skip to content</a>
   <div id="playerShell"></div>
-  <main class="player-main board-mode">
+  <main id="hubContent" tabindex="-1" class="player-main board-mode">
     <section class="board-page" aria-label="Classifieds"><div id="boardRoot"></div></section>
   </main>
   <a class="warden-shortcut" href="warden.html" aria-label="Console">//</a>
   <noscript><div class="hub-shell-fatal">JavaScript is required for the player console.</div></noscript>
   <script src="player-routes.js?v=32b6f8c2ced9fc83"></script>
+  <script src="hub-dialog.js?v=763100de750ec128"></script>
   <script src="player-shell.js?v=e06b8b66e302d04c"></script>
   <script src="warden-api.js?v=dde866c8757ce71a"></script>
-  <script src="board.js?v=e742d738454cc222"></script>
+  <script src="board.js?v=a0fa49563cf3f8e5"></script>
   <script>
     (() => {
       if (!window.HubBoardContent || typeof window.HubBoardContent.render !== 'function') throw new Error('Board content module failed to load.');

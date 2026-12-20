@@ -444,6 +444,7 @@
       currentItem = null;
       modal.hidden = true;
       modal.setAttribute('aria-hidden', 'true');
+      window.HubDialog.close(modal);
       modalBody.innerHTML = '';
       setBusy(busy);
     }
@@ -470,6 +471,7 @@
         confirmButton.textContent = 'SUBMIT REQUEST';
         modal.hidden = false;
         modal.setAttribute('aria-hidden', 'false');
+        window.HubDialog.open(modal, cancelButton);
         return;
       }
       modalTitle.textContent = 'Confirm Purchase';
@@ -502,6 +504,7 @@
       confirmButton.textContent = shortfall > 0.005 ? 'CONFIRM & FINANCE' : 'CONFIRM PURCHASE';
       modal.hidden = false;
       modal.setAttribute('aria-hidden', 'false');
+      window.HubDialog.open(modal, cancelButton);
     }
     function applyCatalog(character, bundle, live) {
       const source = bundle?.catalogs?.[character];

@@ -123,7 +123,7 @@
       const displayState = sources[selected];
       status.textContent = `${displayState ? displayState + ' // ' : ''}AS OF ${row.asOf || '—'}`;
       who.textContent = row.character || '';
-      view.innerHTML = `<article class="statement-sheet"><pre>${esc(displayText(row))}</pre></article>`;
+      view.innerHTML = `<article class="statement-sheet" tabindex="0" aria-label="Account statement"><pre>${esc(displayText(row))}</pre></article>`;
     }
 
     function setRefreshBusy(busy) {

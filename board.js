@@ -967,6 +967,7 @@ COMPENSATION
       if (!modal || modal.dataset.busy === '1') return;
       modal.classList.add('hidden');
       setModalOpen(false);
+      window.HubDialog.close(modal);
       state.acceptance = null;
     }
 
@@ -1058,6 +1059,7 @@ COMPENSATION
       modal.classList.remove('hidden');
       setModalOpen(true);
       setAcceptanceBusy(true);
+      window.HubDialog.open(modal, modal.querySelector('[data-accept-close]'));
       try {
         const setup = await postRequest('setup', { job: jobId }, 30000);
         if (!setup?.ok || !Array.isArray(setup.characters) || !setup.characters.length) {
@@ -1278,6 +1280,7 @@ COMPENSATION
       if (!modal || modal.dataset.busy === '1') return;
       modal.classList.add('hidden');
       setModalOpen(false);
+      window.HubDialog.close(modal);
       state.requestItem = null;
     }
 
@@ -1309,6 +1312,7 @@ COMPENSATION
       modal.classList.remove('hidden');
       setModalOpen(true);
       setRequestBusy(true);
+      window.HubDialog.open(modal, modal.querySelector('[data-request-close]'));
       try {
         if (!state.requestCharacters.length) {
           const setup = await postRequest('classifiedrequestsetup', {}, 30000);
@@ -1380,11 +1384,6 @@ COMPENSATION
       if (accept) { openAcceptance(String(accept.dataset.acceptJob || '').trim()); return; }
       const request = event.target.closest('[data-request-classified]');
       if (request) openClassifiedRequest(String(request.dataset.requestClassified || ''));
-    });
-    document.addEventListener('keydown', event => {
-      if (event.key !== 'Escape') return;
-      closeAcceptanceModal();
-      closeRequestModal();
     });
 
     root.dataset.rendered = 'true';

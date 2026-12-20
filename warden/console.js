@@ -212,6 +212,7 @@ Warden.define('console', (app) => {
     $('rewardAvailability').textContent = 'Loading current progression structures…';
     $('addReward').disabled = true;
     $('modal').classList.remove('hidden');
+    window.HubDialog.open($('modal'), $('x'));
     document.body.style.overflow = 'hidden';
     app.continuity.open(c, mode);
     app.contacts.open(c, mode, S.feed);
@@ -253,6 +254,7 @@ Warden.define('console', (app) => {
     S.transaction = '';
     invalidate();
     $('modal').classList.add('hidden');
+    window.HubDialog.close($('modal'));
     document.body.style.overflow = '';
   }
   function calc() {
@@ -598,9 +600,6 @@ Warden.define('console', (app) => {
   $('modal').onclick = (e) => {
     if (e.target === $('modal')) close();
   };
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !$('modal').classList.contains('hidden')) close();
-  });
   $('authBtn').disabled = true;
   function start() {
     $('authBtn').disabled = false;

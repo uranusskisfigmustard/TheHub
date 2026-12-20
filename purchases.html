@@ -11,11 +11,13 @@
   <link rel="stylesheet" href="player-shell.css?v=baa610bc680c358d">
   <link rel="stylesheet" href="purchases.css?v=3e5eaa09294b5269">
   <link rel="stylesheet" href="purchase-results.css?v=64ae5adb2b4b0936">
+<link rel="stylesheet" href="hub-access.css?v=91f5c0b8143ef4f1">
 </head>
 <body data-page="purchases">
+<a class="hub-skip" href="#hubContent">Skip to content</a>
   <div id="playerShell"></div>
 
-  <main class="player-main purchases-mode">
+  <main id="hubContent" tabindex="-1" class="player-main purchases-mode">
     <section id="purchasesPage" class="purchases-page" aria-label="Purchase Board">
       <div id="purchaseRoot"></div>
     </section>
@@ -24,11 +26,12 @@
   <noscript><div class="hub-shell-fatal">JavaScript is required for the player console.</div></noscript>
 
   <script src="player-routes.js?v=32b6f8c2ced9fc83"></script>
+  <script src="hub-dialog.js?v=763100de750ec128"></script>
   <script src="player-shell.js?v=e06b8b66e302d04c"></script>
   <script src="pharmaceuticals.js?v=abaa68ed9e6808f4"></script>
   <script src="special-requests.js?v=341359f0e53696a6"></script>
   <script src="warden-api.js?v=dde866c8757ce71a"></script>
-  <script src="purchases.js?v=d441728907fdfd37"></script>
+  <script src="purchases.js?v=322246ad282d57c7"></script>
   <script>
     (() => {
       const PURCHASES_API = window.HubApi?.endpoint || '';
