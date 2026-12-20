@@ -120,6 +120,13 @@ async function inspect(page, name) {
     const overflow = document.documentElement.scrollWidth - innerWidth;
     const res = {
       overflow,
+      clipped: unique(
+        els.filter(
+          (e) =>
+            e.matches('[role=dialog],.shell,.adjshell,.npcshell,.facshell,.progshell') &&
+            e.scrollWidth > e.clientWidth + 1,
+        ),
+      ),
       wide: overflow > 1 ? unique(els.filter((e) => rect(e).right > innerWidth + 1)) : [],
       top: Math.round(document.querySelector('header')?.offsetHeight || 0),
       tiny: unique(controls.filter((e) => Math.min(rect(e).width, rect(e).height) < 24)),
@@ -150,6 +157,8 @@ async function dialog(page, name, trigger) {
   await page.click(trigger);
   const box = page.locator('[role=dialog][aria-modal=true]:visible');
   await box.waitFor();
+  if (name === 'board') await page.waitForSelector('[data-accept-character]:enabled');
+  if (name === 'classifieds') await page.waitForSelector('[data-request-character]:enabled');
   await inspect(page, name + '-dialog');
   const check = async () =>
     assert.equal(await box.evaluate((e) => e.contains(document.activeElement)), true, name + ' focus');
@@ -246,11 +255,13 @@ async function run(browser, width, height) {
       session: ['#openSessionClose'],
       npcs: ['.wc-npc-action'],
       factions: ['.wc-fac-action'],
-      progression: ['#progTraining', '#progCredential', '#openAdjustment'],
+      progression: ['#progTraining', '#progCredential'],
+      admin: ['#openAdjustment'],
     };
     for (const trigger of buttons[key] || []) await dialog(page, 'wc-' + trigger, trigger);
   }
   await visit('warden-ship-repairs');
+  await page.waitForSelector('#items input');
   await inspect(page, 'ship-editor');
   console.log('AUDIT', results.length, errors);
   assert.deepEqual(errors, []);
@@ -261,6 +272,24 @@ async function run(browser, width, height) {
   try {
     await run(browser, 320, 640);
     await run(browser, 1280, 850);
+    await run(browser, 640, 360);
+    const failures = results.filter(
+      (s) =>
+        s.overflow > 1 ||
+        s.clipped.length ||
+        Object.keys(s.issues).length ||
+        (!s.name.startsWith('1280-') && (s.fields.length || s.tiny.length)),
+    );
+    assert.deepEqual(
+      failures.map((s) => s.name),
+      [],
+      'Review SCREEN and AXE findings',
+    );
+    console.log(
+      'PASS',
+      results.length,
+      'isolated viewport checks including dialog focus, cancellation and return',
+    );
   } finally {
     await browser.close();
   }
