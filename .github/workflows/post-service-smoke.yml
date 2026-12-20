@@ -22,14 +22,22 @@ jobs:
               body=urllib.parse.urlencode({'action':action,'requestId':rid}).encode()
               with urllib.request.urlopen(urllib.request.Request(os.environ['SERVICE_URL'],data=body),timeout=35) as response:
                   raw=response.read().decode()
+              # Decode one JavaScript string-escape layer at a time. In particular,
+              # don't turn JSON's escaped newlines into literal control characters
+              # while decoding an outer Apps Script HTML wrapper.
+              simple={'n':'\n','r':'\r','t':'\t','b':'\b','f':'\f','v':'\v','\\':'\\','"':'"',"'":"'",'/':'/'}
+              def unescape_layer(v):
+                  def decode(m):
+                      token=m.group(1)
+                      if token.startswith(('x','u')) and len(token)>1:
+                          return chr(int(token[1:],16))
+                      return simple[token]
+                  return re.sub(r'''\\(x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|[nrtbfv\\/"'])''',decode,v)
               candidates=[raw]
-              for _ in range(3):
+              for _ in range(4):
                   for v in candidates[:]:
-                      decoded=html_lib.unescape(v)
-                      decoded=re.sub(r'\\x([0-9a-fA-F]{2})',lambda m:chr(int(m.group(1),16)),decoded)
-                      decoded=re.sub(r'\\u([0-9a-fA-F]{4})',lambda m:chr(int(m.group(1),16)),decoded)
-                      decoded=decoded.replace(r'\"','"').replace(r"\'","'").replace(r'\/','/').replace(r'\\','\\')
-                      if decoded not in candidates: candidates.append(decoded)
+                      for decoded in (html_lib.unescape(v),unescape_layer(v)):
+                          if decoded not in candidates: candidates.append(decoded)
               for v in candidates:
                   for m in re.finditer(r'window\.top\.postMessage\(\s*(\{)',v):
                       try:
@@ -38,7 +46,7 @@ jobs:
                           continue
                       if envelope.get('requestId')==rid and envelope.get('source')=='mothership-contract-service-post':
                           return envelope['payload']
-              raise RuntimeError(action+': service envelope not decoded; no response data logged')
+              raise RuntimeError(action+': service envelope not decoded; response bytes='+str(len(raw))+'; marker='+str(any('window.top.postMessage' in v for v in candidates))+'; no response data logged')
           def check(action):
               p=request(action)
               if action=='statements':
