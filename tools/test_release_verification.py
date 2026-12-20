@@ -45,6 +45,8 @@ class ReleaseTests(unittest.TestCase):
         self.assertNotIn("warden-base-v1.html",graph)
         self.assertTrue(set(r.WARDEN_ASSETS)<=set(graph))
         self.assertIn("data/hub-news.json",graph)
+        self.assertTrue(set(r.contact_assets(r.ROOT)) <= set(graph))
+        self.assertIn("hub-data.js",graph)
         r.validate_snapshots()
 
 if __name__=="__main__":unittest.main()

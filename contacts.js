@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  const artVersion = document.currentScript.dataset.art;
 
   const results = document.getElementById('contactsResults');
   const detail = document.getElementById('contactsDetail');
@@ -151,7 +152,7 @@
       const isGroupLogo = entry.type === 'group';
       img.loading = isGroupLogo ? 'eager' : 'lazy';
       img.decoding = isGroupLogo ? 'sync' : 'async';
-      img.src = isGroupLogo ? entry.portrait + '?v=20261030-logo-final2' : entry.portrait + '?v=20261116-pella1';
+      img.src = entry.portrait + '?v=' + artVersion;
       img.addEventListener('error', () => img.remove(), { once: true });
       frame.appendChild(img);
     }

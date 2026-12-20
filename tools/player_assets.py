@@ -23,6 +23,13 @@ def verify(root=ROOT, write=False):
         path = root / name
         source = path.read_text(encoding='utf8')
         after = versioned(source, root)
+        if name == 'contacts.html':
+            digest = hashlib.sha256()
+            for asset in graph['contact_assets'](root):
+                digest.update(asset.encode() + b'\0' + hashlib.sha256((root / asset).read_bytes()).digest())
+            after, count = re.subn(r'data-art="[0-9a-f]*"', f'data-art="{digest.hexdigest()[:16]}"', after)
+            if count != 1:
+                raise ValueError('Expected the contact artwork version on contacts.html')
         page = graph['Page']()
         page.feed(after)
         page.close()

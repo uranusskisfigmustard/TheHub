@@ -85,6 +85,17 @@ def check_warden(source):
             all(re.search(r"\sdefer(?:\s|>)",tag) and not re.search(r"\sasync\b",tag) for tag in scripts),
             "Warden scripts must execute in deferred order")
 
+def contact_assets(root):
+    entries = read_json(root/'data/player-contacts.json')['entries']
+    paths = set()
+    for row in entries:
+        if 'portrait' in row:
+            name = row['portrait']
+            require(isinstance(name,str) and re.fullmatch(r'assets/(?:portraits|logos)/[a-z0-9-]+\.(?:png|jpe?g|webp)',name),
+                    'Unexpected public contact asset')
+            paths.add(name)
+    return sorted(paths)
+
 def release_graph(root=ROOT):
     pending=page_roots(root)+["data/"+name for name in PUBLIC_DATA]
     seen=set()
@@ -96,6 +107,8 @@ def release_graph(root=ROOT):
         file=root/name
         require(file.is_file(),"Missing release asset: "+name)
         seen.add(name)
+        if name == "data/player-contacts.json":
+            pending.extend(contact_assets(root))
         if file.suffix.lower()==".html":
             source=file.read_text(encoding="utf-8")
             p=Page()

@@ -66,8 +66,9 @@ jobs:
       - name: Run offline exporter and release negative tests
         run: python3 -m unittest discover -s tools -p 'test_*.py'
 
-      - name: Exercise Warden desktop and mobile on isolated synthetic data
+      - name: Exercise Warden and player exports at desktop and mobile sizes on isolated synthetic data
         timeout-minutes: 4
         run: |
           npm install --prefix "$RUNNER_TEMP/warden-test" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
           NODE_PATH="$RUNNER_TEMP/warden-test/node_modules" node tools/test-warden-ui.cjs
+          NODE_PATH="$RUNNER_TEMP/warden-test/node_modules" node tools/player-data-ui.cjs
