@@ -162,6 +162,8 @@ Warden.define('dashboard', (app) => {
     ++STATE.generation;
     clearTimeout(STATE.enhanceTimer);
     STATE.searchIndex = [];
+    $('wcSystemHealth').title = '';
+    $('wcSystemHealth').textContent = 'SYSTEM CHECK';
     if ($('wcGlobalSearch')) $('wcGlobalSearch').value = '';
     if ($('wcGlobalResults')) {
       $('wcGlobalResults').innerHTML = '';
@@ -497,7 +499,7 @@ Warden.define('dashboard', (app) => {
       `Session expires: ${expiry}`,
       ...moduleErrors.map((x) => 'Attention: ' + x),
     ];
-    if (!versionOk) details.push('Check service versions. Minimum supported backend 7.7 and Warden 2.6.');
+    if (!versionOk) details.push('Check service versions. Dashboard baseline backend 7.7 and Warden 2.6.');
     if (!$('wcSourceIssues').hidden) details.push($('wcSourceIssues').firstElementChild.textContent);
     app.briefing.health(details);
     el.title = details.join('\n');

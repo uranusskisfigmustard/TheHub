@@ -2618,3 +2618,22 @@ body[data-wc-workspace="session"] .wc-brief-actions,body[data-wc-workspace="dash
   #wcOpsBar #wcContextRail,#wcOpsBar #wcRecent {grid-column:1/-1!important}
   #wcOpsBar .wc-search-results{width:calc(100vw - 28px);max-width:calc(100vw - 28px)}
 }
+@media(min-width:981px){
+  #wcOpsBar:has(#wcContextMain:not(:has(strong))) .wc-global-wrap {grid-column:1/3}
+}
+@media(max-width:760px){
+  header .top {gap:6px!important}
+  body[data-warden-connection="ready"] header .sub {display:none}
+  #wardenWorkspaceNav .wc-nav-primary {grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:4px!important;padding-bottom:6px!important;margin-bottom:0!important}
+  #wardenWorkspaceNav .wc-primary-btn {grid-column:span 2;padding-inline:3px!important;letter-spacing:.03em!important}
+  #wardenWorkspaceNav .wc-primary-btn:nth-child(-n+2) {grid-column:span 3}
+  #wardenWorkspaceNav .wc-nav-secondary:not(:empty) {margin-top:5px!important}
+  #wcOpsBar {margin-top:6px!important;padding-top:0!important;border-top:0!important}
+  #console .metrics {margin-bottom:8px!important}
+}
+@media(max-width:520px){
+  header .actions {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px!important}
+  header .actions #wcConnectionState {justify-content:center;letter-spacing:0;font-size:.59rem}
+  header .actions #playerPage {grid-column:span 2}
+  header .actions .btn {padding:5px 2px!important;letter-spacing:.03em!important}
+}
