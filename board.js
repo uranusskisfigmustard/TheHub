@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const BUILD = '20261220-gsc1';
+  const BUILD = '20261220-gsc2';
   const API = 'https://script.google.com/macros/s/AKfycbzeW8vTooOCNEBia3_EMQ10r7BcbakXIwCD4ZaEOUEBOdCXl09tRHj76oxcUcsOKQK0/exec';
   const POST_SOURCE = 'mothership-contract-service-post';
   const JOBS_CACHE = 'mothership_hub_jobs_v5';
@@ -761,7 +761,7 @@ COMPENSATION
           ${details ? `<details class="board-details"><summary>View Details</summary><div>${esc(details)}</div></details>` : ''}
           ${betweenSessionBlock(job)}
           ${action}
-          ${jobId && state.liveReady && !isPersonalRequest(job) ? `<a class="board-action" style="display:block;text-align:center;text-decoration:none" href="gsc-contracts.html?job=${encodeURIComponent(jobId)}">GSC CONTRACTING (WARDEN)</a>` : ''}
+
         </article>`;
       }).join('');
     }
@@ -928,8 +928,13 @@ COMPENSATION
           <div class="board-modal-kicker">THE HUB // CONTRACTING SYSTEM</div>
           <h2 data-accept-title>Contract Acceptance</h2>
           <div class="board-modal-section">
-            <div class="board-modal-label">PARTICIPATING CHARACTERS</div>
+            <div class="board-modal-label">PARTICIPANTS</div>
             <div data-accept-characters class="board-character-list"></div>
+            <div data-gsc-options class="board-modal-muted hidden" style="margin-top:12px">
+              <p>GSC accepts as the sole corporate contractor. Qualification uses its pooled active employee Skills; the Warden resolves the mission.</p>
+              <label>GSC commission (%) <input data-gsc-commission type="number" min="20" max="40" step="0.01" value="30"></label>
+              <label><input type="checkbox" data-gsc-confirm> John authorized acceptance; employer terms, lawful access and credential scope are confirmed.</label>
+            </div>
             <div data-crew-invitation class="board-modal-muted hidden" style="margin-top:12px;padding:10px;border:1px solid #66879a;border-radius:3px">
               <strong>CREW PARTICIPATION</strong>
               <p style="margin:7px 0">This job pays 1,000 credits or more. Include all available PCs, or confirm that you invited the others and they declined.</p>
@@ -968,7 +973,15 @@ COMPENSATION
       modal.addEventListener('change', event => {
         if (event.target.matches('[data-accept-character]')) {
           modal.querySelector('[data-crew-declined]').checked = false;
+          updateGscSelection(modal, event.target);
           updateCrewInvitation(modal);
+          modal.querySelector('[data-contractor-action]').classList.add('hidden');
+          modal.querySelector('[data-authorization-action]').classList.add('hidden');
+          modal.querySelector('[data-accept-main-actions]').classList.remove('hidden');
+          modal.querySelector('[data-accept-result]').className = 'board-result hidden';
+          state.acceptance.authorization = false;
+          state.acceptance.contractorConfirmed = false;
+          state.acceptance.contractorRecord = null;
         }
       });
       modal.addEventListener('click', event => {
@@ -992,17 +1005,30 @@ COMPENSATION
       return [...modal.querySelectorAll('[data-accept-character]:checked')].map(input => input.value).filter(Boolean);
     }
 
+    function updateGscSelection(modal, changed) {
+      const gsc = modal.querySelector('[data-accept-character][value="GSC"]');
+      const pcs = [...modal.querySelectorAll('[data-accept-character]')].filter(input => input.value !== 'GSC');
+      const selected = Boolean(gsc?.checked);
+      if (changed === gsc && selected) state.acceptance.previousPcSelection = pcs.filter(input => input.checked).map(input => input.value);
+      if (selected) pcs.forEach(input => { input.checked = false; input.disabled = true; });
+      else {
+        pcs.forEach(input => { input.disabled = modal.dataset.busy === '1'; if (changed === gsc) input.checked = (state.acceptance.previousPcSelection || []).includes(input.value); });
+        if (changed === gsc) modal.querySelector('[data-gsc-confirm]').checked = false;
+      }
+      modal.querySelector('[data-gsc-options]').classList.toggle('hidden', !selected);
+    }
+
     function updateCrewInvitation(modal) {
-      const inputs = [...modal.querySelectorAll('[data-accept-character]')];
-      const required = Boolean(state.acceptance && requiresCrewInvitation(state.acceptance.job));
+      const inputs = [...modal.querySelectorAll('[data-accept-character]')].filter(input => input.value !== 'GSC');
+      const required = Boolean(state.acceptance && !acceptanceParticipants(modal).includes('GSC') && requiresCrewInvitation(state.acceptance.job));
       const missing = inputs.length > 0 && inputs.some(input => !input.checked);
       modal.querySelector('[data-crew-invitation]').classList.toggle('hidden', !required || !missing);
       if (!required || !missing) modal.querySelector('[data-crew-declined]').checked = false;
     }
 
     function crewInvitationConfirmed(modal) {
-      if (!state.acceptance || !requiresCrewInvitation(state.acceptance.job)) return true;
-      const inputs = [...modal.querySelectorAll('[data-accept-character]')];
+      if (!state.acceptance || acceptanceParticipants(modal).includes('GSC') || !requiresCrewInvitation(state.acceptance.job)) return true;
+      const inputs = [...modal.querySelectorAll('[data-accept-character]')].filter(input => input.value !== 'GSC');
       return inputs.length > 0 &&
         (inputs.every(input => input.checked) || modal.querySelector('[data-crew-declined]').checked);
     }
@@ -1021,6 +1047,7 @@ COMPENSATION
         if (el.matches('[data-accept-close], [data-accept-cancel]')) el.disabled = busy;
         else if (!el.closest('.hidden')) el.disabled = busy;
       });
+      if (!busy && state.acceptance) updateGscSelection(modal);
     }
 
     function showAcceptanceAction(kind, message) {
@@ -1048,6 +1075,9 @@ COMPENSATION
       modal.querySelector('[data-accept-terminal]').classList.add('hidden');
       modal.querySelector('[data-accept-main-actions]').classList.remove('hidden');
       modal.querySelector('[data-accept-pin]').value = '';
+      modal.querySelector('[data-gsc-options]').classList.add('hidden');
+      modal.querySelector('[data-gsc-commission]').value = '30';
+      modal.querySelector('[data-gsc-confirm]').checked = false;
       modal.querySelector('[data-contractor-name]').value = '';
       modal.querySelector('[data-contractor-type]').value = 'credits';
       modal.querySelector('[data-contractor-amount]').value = '';
@@ -1062,8 +1092,10 @@ COMPENSATION
           throw new Error(setup?.message || setup?.error || 'Contract setup unavailable.');
         }
         modal.querySelector('[data-accept-title]').textContent = setup.title || job.Title || 'Contract Acceptance';
-        modal.querySelector('[data-accept-characters]').innerHTML = setup.characters.map(character => `
-          <label class="board-character-option"><input type="checkbox" data-accept-character value="${esc(character)}" checked> <span>${esc(character)}</span></label>`).join('');
+        const pcs = setup.characters.filter(character => String(character).toUpperCase() !== 'GSC');
+        const gscAvailable = setup.gscModel === 'POOLED-BOARD-2.1' && !isPersonalRequest(job);
+        modal.querySelector('[data-accept-characters]').innerHTML = pcs.map(character => `
+          <label class="board-character-option"><input type="checkbox" data-accept-character value="${esc(character)}" checked> <span>${esc(character)}</span></label>`).join('') + (gscAvailable ? '<label class="board-character-option"><input type="checkbox" data-accept-character value="GSC"> <span>GSC (corporate contractor)</span></label>' : '');
         updateCrewInvitation(modal);
       } catch (error) {
         acceptanceResult(String(error?.message || error), 'bad');
@@ -1080,6 +1112,9 @@ COMPENSATION
         acceptanceResult('Select at least one participating character.', 'bad');
         return;
       }
+      if (participants.includes('GSC') && participants.length !== 1) {
+        acceptanceResult('GSC must be the sole participant.', 'bad'); return;
+      }
       if (!crewInvitationConfirmed(modal)) {
         acceptanceResult('Select all PCs, or confirm that you asked the other players and they declined.', 'bad');
         return;
@@ -1092,6 +1127,20 @@ COMPENSATION
         state.acceptance.contractorConfirmed = Boolean(contractorConfirmed);
         state.acceptance.contractorRecord = contractorRecord || null;
         modal.querySelector('[data-accept-pin-wrap]').classList.add('hidden');
+        if (participants[0] === 'GSC') {
+          const raw = modal.querySelector('[data-gsc-commission]').value;
+          const commission = Number(raw);
+          if (!raw || !Number.isFinite(commission) || commission < 20 || commission > 40 || Math.abs(Math.round(commission*100)-commission*100)>0.000001) throw new Error('Commission must be 20–40%.');
+          const v = await postRequest('gscboardpreview', {job: state.acceptance.jobId, participants, session, commission}, 35000);
+          if (!v?.ok || v.model !== 'POOLED-BOARD-2.1') throw new Error(v?.error || v?.message || 'Corporate service unavailable.');
+          const summary = 'Pooled Skills: '+(v.skills || []).join(', ')+'\nCommission: '+v.commission+'% | Employee pool: '+(100-v.commission)+'%\n'+v.message;
+          acceptanceResult(summary, v.eligible ? 'ok' : 'warn');
+          if (!v.eligible) return;
+          if (!modal.querySelector('[data-gsc-confirm]').checked) { acceptanceResult(summary+'\nConfirm authorization and terms, then validate again.', 'warn'); return; }
+          if (!window.confirm(summary+'\n\nAccept as GSC only? No payout is posted.')) return;
+          state.acceptance.gscCommission = v.commission;
+          await finalizeAcceptance(); return;
+        }
         const response = await postRequest('validate', {
           job: state.acceptance.jobId,
           participants,
@@ -1178,7 +1227,8 @@ COMPENSATION
       setAcceptanceBusy(true);
       try {
         const record = state.acceptance.contractorRecord || {};
-        const response = await postRequest('accept', {
+        const corporate = state.acceptance.participants?.length === 1 && state.acceptance.participants[0] === 'GSC';
+        const response = corporate ? await postRequest('gscboardaccept', {job:state.acceptance.jobId,participants:['GSC'],session:state.acceptance.session,commission:state.acceptance.gscCommission,confirmation:'JOHN AUTHORIZED / TERMS VERIFIED'}, 40000) : await postRequest('accept', {
           job: state.acceptance.jobId,
           participants: state.acceptance.participants || acceptanceParticipants(modal),
           session: state.acceptance.session,
