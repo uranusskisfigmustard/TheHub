@@ -33,6 +33,30 @@
     return { key, character: names[key], asOf, statementText: body };
   }
 
+  function normalizeThreshold(statementText) {
+    const text = String(statementText || '');
+    const principalMatch = text.match(/^PRINCIPAL:\s*([\d,]+(?:\.\d+)?)\s+CR$/m);
+    const nextMatch = text.match(/^NEXT:\s+(12,000\.0|6,000\.0) CR \/ [\d,]+(?:\.\d+)? CR TO THRESHOLD$/m);
+    if (!principalMatch || !nextMatch) return text;
+
+    const principal = Number(principalMatch[1].replaceAll(',', ''));
+    if (!Number.isFinite(principal) || principal <= 6000) return text;
+
+    const threshold = principal > 12000 ? 12000 : 6000;
+    const corrected = `NEXT:      ${threshold.toLocaleString('en-US', {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1
+    })} CR / ${(principal - threshold).toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    })} CR TO THRESHOLD`;
+    return text.replace(/^NEXT:.*$/m, corrected);
+  }
+
+  function displayText(row) {
+    return ['john', 'prue'].includes(row.key) ? normalizeThreshold(row.statementText) : row.statementText;
+  }
+
   function personalBatch(items) {
     if (!Array.isArray(items) || items.length !== players.length) throw Error('Incomplete roster.');
     const batch = items.map(validated);
@@ -99,7 +123,7 @@
       const displayState = sources[selected];
       status.textContent = `${displayState ? displayState + ' // ' : ''}AS OF ${row.asOf || '—'}`;
       who.textContent = row.character || '';
-      view.innerHTML = `<article class="statement-sheet"><pre>${esc(['john', 'prue'].includes(selected) ? normalizeThreshold(row.statementText) : row.statementText)}</pre></article>`;
+      view.innerHTML = `<article class="statement-sheet"><pre>${esc(displayText(row))}</pre></article>`;
     }
 
     function setRefreshBusy(busy) {
@@ -109,26 +133,6 @@
 
     function cacheRows(data) {
       try { localStorage.setItem(cacheKey, JSON.stringify(data)); } catch (_) {}
-    }
-
-    function normalizeThreshold(statementText) {
-      const text = String(statementText || '');
-      const principalMatch = text.match(/^PRINCIPAL:\s*([\d,]+(?:\.\d+)?)\s+CR$/m);
-      const nextMatch = text.match(/^NEXT:\s+(12,000\.0|6,000\.0) CR \/ [\d,]+(?:\.\d+)? CR TO THRESHOLD$/m);
-      if (!principalMatch || !nextMatch) return text;
-
-      const principal = Number(principalMatch[1].replaceAll(',', ''));
-      if (!Number.isFinite(principal) || principal <= 6000) return text;
-
-      const threshold = principal > 12000 ? 12000 : 6000;
-      const corrected = `NEXT:      ${threshold.toLocaleString('en-US', {
-        minimumFractionDigits: 1,
-        maximumFractionDigits: 1
-      })} CR / ${(principal - threshold).toLocaleString('en-US', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      })} CR TO THRESHOLD`;
-      return text.replace(/^NEXT:.*$/m, corrected);
     }
 
     const stale = 'CACHED / STALE';
@@ -263,6 +267,7 @@
   window.HubStatementsContent = Object.freeze({
     build: BUILD,
     personalBatch,
+    displayText,
     render
   });
 })();

@@ -194,8 +194,32 @@ def validate_snapshots(root=ROOT):
     sync.validate_row(business["statement"])
     require(isinstance(d["player-contacts.json"]["entries"],list),"Contacts schema")
 
+def check_home(root=ROOT):
+    """The Home preference never crosses into transactional pages or their controllers."""
+    routes=dict(ROUTE_RE.findall((root/"player-routes.js").read_text(encoding="utf-8")))
+    require(routes.get("home")=="./" and routes.get("contracts")=="board.html","Home and Contracts routes")
+    pages={}
+    for name in page_roots(root):
+        page=Page()
+        page.feed((root/name).read_text(encoding="utf-8"))
+        pages[name]=[local_path(ref) for ref in page.refs]
+        require(pages[name].count("home.js")==int(name=="index.html"),"Home script outside its single root")
+    home=pages["index.html"]
+    require("board.js" in pages["board.html"] and "purchases.js" in pages["purchases.html"],"Missing board controller")
+    require(not set(home).intersection({"board.js","purchases.js","purchase-results.js","contract-log-submissions.js"}),
+            "Transaction code on Home")
+    for asset in ("player-shell.js","hub-data.js","news-feed.js","statements.js","warden-api.js"):
+        require(asset in home and home.index(asset)<home.index("home.js"),"Home dependency: "+asset)
+    scenes=lambda links: [f for f in links if f and f.startswith("between-sessions-data") and f.endswith(".js")]
+    released=scenes(pages["between-sessions.html"])
+    require(released and scenes(home)==released[-1:],"Home must use the latest approved scene bundle")
+    for file in {ref for refs in pages.values() for ref in refs if ref and ref.endswith(".js") and ref!="home.js"}:
+        require("thehub.home.character" not in (root/file).read_text(encoding="utf-8"),
+                "Unexpected Home preference reader: "+file)
+
 def check(root=ROOT):
     graph,inline=release_graph(root)
+    check_home(root)
     for name in graph:
         if name.endswith(".js"):
             subprocess.run(["node","--check",str(root/name)],check=True)

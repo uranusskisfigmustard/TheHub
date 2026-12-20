@@ -30,6 +30,17 @@ Only the listed legacy Warden, template, and test HTML files are exempt.
 GitHub Actions detects problems but does not, by itself, prevent direct pushes
 or deployment unless repository protections require its check to pass.
 
+## Home and buyer isolation
+
+`index.html` serves Home. Board opens `board.html` for Contracts. The older `#classifieds` entry still works. `contracts.html` is Contract Logs. The shared player header owns navigation only.
+
+- Only `home.js` reads and writes `thehub.home.character.v1`. A valid value is `john`, `prue` or `cassidy`. Selecting the blank entry clears it. Home tabs in the same browser profile share the choice. Blocked storage leaves an in-memory choice for the current page.
+- The preference personalizes already public material. It grants no access. On a shared device clear it before leaving. Never pass the choice in a URL, API call, authentication session, buyer default or another page’s controls. In particular, keep GSC and John separate. Purchase Board starts with no buyer, uses its own live catalog and preserves the existing approval and receipt workflow.
+- Read scenes and the selected dated statement inside Home. The full Statements page owns refresh and account switching. For a new interval, include only the last approved scene bundle from `between-sessions.html` in Home. Verify the character names and visibility. The last scene for that character is featured. Optional teasers must describe published material. Refresh both pages' asset versions with `python3 tools/player_assets.py --write`.
+- The station feed uses the same public clock, comment checks and ordering as News. Crew commitments use one unfiltered, read-only contract feed. No Warden records or private training data belong here. The advancement link opens published Player Reference rules.
+- Run the player page, release graph and API checks. GitHub Actions runs `tools/home-ui.cjs` through the existing isolated player test. Check restoration, storage denial, malformed exports, separate John and GSC previews and cross-tab isolation. Cancel both previews. All responses are synthetic and submission routes are blocked.
+- Rollback baseline for Task 7 is `62197f7ea6f0e35f920fb71b81bff0c44a0ff6a6`. On a recovery branch from current main, review the range ending at the Task 7 revision in the release audit. Revert only those commits newest first. Preserve later publications, regenerate player cache keys and run branch tests. Promote with an expected-head check and verify the exact Pages release. No data or backend reversal is needed.
+
 ## NPCs & Factions notebook
 
 `contacts.html` is the player directory under Reference. Its only content source

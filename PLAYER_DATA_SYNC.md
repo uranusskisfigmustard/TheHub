@@ -4,6 +4,7 @@
 
 | Player view | Authority and delivery | Update and fallback |
 |---|---|---|
+| [Home](PLAYER_SITE_MAINTENANCE.md#home-and-buyer-isolation) | Latest approved scene bundle, dated personal statement snapshot, public clock and news, read-only contractfeed | Home stores a local display choice only. No buyer, login or transaction state. Missing data stays unavailable. |
 | Contracts and classifieds | Approved board exports through jobsfeed and classifiedsfeed | Read on open and refresh. Validate rows before replacing saved lists. Empty live lists are valid. Cached lists cannot establish permission. Keep existing approved posting edits in board.js under review when a prior ID returns. |
 | Contract logs and submissions | Accepted work and history through contractfeed. Authenticated submissions have separate access checks. | Cache only a valid public portfolio. Label stale results. Never put corporate records or private submissions into this cache. |
 | Player statements | Verified three-character web export through statements POST and data/player-statements.json | Existing player-statements-refreshed event or manual dispatch. Require three distinct identities, one date and matching body headers. |
@@ -17,7 +18,7 @@
 
 ## Cache and release checks
 
-After local script, style or portrait changes run `python3 tools/player_assets.py --write`. Review the affected HTML together with the assets. CI runs the same check without writing. Each active player page pins local scripts and styles to a digest of the bytes. The directory pins one digest of its referenced artwork. The release verifier walks the public image paths as well as the HTML dependencies.
+After local script, style, Home illustration or portrait changes run `python3 tools/player_assets.py --write`. Review the affected HTML together with the assets. CI runs the same check without writing. Each active player page pins local scripts and styles to a digest of the bytes. The directory pins one digest of its referenced artwork. The release verifier walks the public image paths as well as the HTML dependencies.
 
 The six JSON files use the common HubData reader with an explicit allowlist, no-store, a fresh request URL and a timeout. Each view owns its validation. Statements display source status and date for the selected account, including failed refreshes. An older response cannot roll back a newer personal or business date. Same-day live corrections are allowed. On a same-day conflict a previous validated live copy takes priority over a snapshot until a fresh live read succeeds. A campaign date alone cannot order two revisions within one day.
 

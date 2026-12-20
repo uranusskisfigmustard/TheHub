@@ -150,11 +150,13 @@ module.exports = async function exerciseHome(browser, width) {
   assert.equal(await first.inputValue('#viewer'), '');
   assert.ok(await first.isHidden('#amounts'));
   assert.equal(await first.getAttribute('[data-group-id=board]', 'href'), 'board.html');
+  assert.equal(await first.getAttribute('a[href="board.html"].row', 'href'), 'board.html');
   await first.waitForSelector('#headlines a');
   assert.equal(await first.locator('#headlines a').count(), 1);
   assert.match(await first.textContent('#headlines'), /Visible post/);
   assert.equal(await first.textContent('#commitments'), 'Fixture work');
   await fit(first);
+  assert.ok((await first.locator('#otherScenes button').count()) === 3);
   await first.click('#otherScenes button:first-child');
   assert.equal(await local(first, pref), 'john');
   assert.deepEqual(await first.evaluate(() => Object.keys(localStorage)), [pref]);
@@ -201,6 +203,20 @@ module.exports = async function exerciseHome(browser, width) {
       await page.click('[data-purchase-buy="7"]');
       assert.equal(await page.textContent('[data-purchase-confirm]'), confirm);
       assert.ok((await page.textContent('[data-purchase-modal-body]')).includes(name));
+      if (name === 'GSC') {
+        const home = await page.context().newPage();
+        home.on('pageerror', (e) => errors.push(e.message));
+        await home.goto(origin);
+        assert.equal(await home.inputValue('#viewer'), 'john');
+        await home.selectOption('#viewer', 'cassidy');
+        assert.equal(await local(page, pref), 'cassidy');
+        assert.equal(await page.getAttribute('[data-purchase-character="GSC"]', 'aria-pressed'), 'true');
+        assert.match(await page.textContent('[data-purchase-modal-body]'), /GSC/);
+        assert.equal(await page.textContent('[data-purchase-confirm]'), 'SUBMIT REQUEST');
+        assert.match(await page.textContent('[data-purchase-finance]'), /BUSINESS CASH/);
+        await home.selectOption('#viewer', 'john');
+        await home.close();
+      }
       await page.click('[data-purchase-cancel]');
       assert.equal(await local(page, pref), 'john');
       await page.click('[data-purchase-switch]');
@@ -245,7 +261,7 @@ module.exports = async function exerciseHome(browser, width) {
     assert.deepEqual(errors, []);
     assert.deepEqual(denied, []);
     console.log(
-      'PASS: restored Home in fresh context, PC scenes, clock and account gates, independent GSC and John purchase previews, cancellation and no submissions',
+      'PASS: restored Home in fresh context, PC scenes, clock and account gates, cross-tab GSC isolation, independent GSC and John purchase previews, cancellation and no submissions',
       width,
     );
   } finally {

@@ -41,6 +41,7 @@
     $('reading').replaceChildren();
     $('readerTitle').textContent = '';
   });
+  // Teasers describe released scenes only. New periods default to a neutral prompt.
   const teasers = {
     'Talking Shop': 'Mirek wants to hear about your repair work.',
     'The First Day': 'Meet the repair crew aboard the ship.',
@@ -76,7 +77,7 @@
       ? 'See your scenes and personal account. This choice applies only to Home.'
       : !story
         ? 'No current scene available here. Check Between Sessions for earlier records.'
-        : Object.hasOwn(teasers, story.title)
+        : period.label === 'M10 → M11' && Object.hasOwn(teasers, story.title)
           ? teasers[story.title]
           : 'Read your latest scene.';
     const open = (s) =>
@@ -130,17 +131,19 @@
       : accounts === undefined
         ? 'Checking statement…'
         : ready
-          ? 'Personal balance · ' + row.asOf
+          ? 'Statement balance · ' + row.asOf
           : 'Balance unavailable. Check Statements.';
     $('amounts').hidden = !ready;
     $('cash').textContent = ready ? cash : '';
     const paid =
       ready && owed === '0.00 CR' && /^MILESTONE:\s*PAID \/ SATISFACTION$/m.test(row.statementText);
-    $('debt').textContent = paid ? 'Paid in full ✓' : ready ? owed : '';
+    const pending =
+      ready && owed === '0.00 CR' && /^NEXT:\s*FINANCIAL TERMS PENDING$/m.test(row.statementText);
+    $('debt').textContent = paid ? 'Paid in full ✓' : pending ? 'Terms pending' : ready ? owed : '';
     $('debt').classList.toggle('paid', !!paid);
     $('statement').hidden = !row;
     $('statement').onclick = row
-      ? () => read(names[id] + ' · ' + row.asOf, [text('pre', row.statementText)])
+      ? () => read(names[id] + ' · ' + row.asOf, [text('pre', window.HubStatementsContent.displayText(row))])
       : null;
     $('allAccounts').hidden = !!row;
   }

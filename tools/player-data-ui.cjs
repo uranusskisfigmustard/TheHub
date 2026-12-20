@@ -139,7 +139,7 @@ async function exercise(browser, width) {
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   try {
     for (const w of [1280, 390]) await exercise(browser, w);
-    for (const w of [1280, 390]) await require("./home-ui.cjs")(browser, w);
+    for (const w of [1280, 768, 390, 320]) await require('./home-ui.cjs')(browser, w);
   } finally {
     await browser.close();
   }

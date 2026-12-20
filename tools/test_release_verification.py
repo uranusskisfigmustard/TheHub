@@ -40,6 +40,16 @@ class ReleaseTests(unittest.TestCase):
             (root/"player-routes.js").write_text("{id:'home',label:'Home',href:'./'}")
             with self.assertRaisesRegex(ValueError,"Missing release asset"):
                 r.release_graph(root)
+    def test_isolated_home(self):
+        r.check_home()
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            for file in ["player-routes.js",*r.page_roots()]:
+                (root/file).write_bytes((r.ROOT/file).read_bytes())
+            target=root/"purchases.html"
+            target.write_text(target.read_text()+'<script src="home.js"></script>')
+            with self.assertRaisesRegex(ValueError,"Home script outside"):
+                r.check_home(root)
     def test_live_checkout_graph(self):
         graph,_=r.release_graph()
         self.assertIn("warden-api.js",graph)
@@ -49,6 +59,8 @@ class ReleaseTests(unittest.TestCase):
         self.assertIn("data/hub-news.json",graph)
         self.assertTrue(set(r.contact_assets(r.ROOT)) <= set(graph))
         self.assertIn("hub-data.js",graph)
+        self.assertTrue({"index.html","board.html","home.css","home.js","life-support.svg",
+                         "microscope.svg","news-feed.js"} <= set(graph))
         r.validate_snapshots()
 
 if __name__=="__main__":unittest.main()
