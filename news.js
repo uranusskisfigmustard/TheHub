@@ -126,9 +126,7 @@
     try {
       // The campaign clock is derived from canon, never the real-world date.
       // Fail closed if the clock cannot be read.
-      const clockResponse = await fetch('./data/campaign-date.json', { cache: 'no-store' });
-      if (!clockResponse.ok) throw new Error('Campaign clock unavailable.');
-      const clock = await clockResponse.json();
+      const clock = await window.HubData.read('campaign-date');
       if (clock.schemaVersion !== 1 || !validStamp(clock.asOf)) throw new Error('Invalid campaign clock.');
       if (clock.anchorRealDate && clock.anchorCampaignDate) {
         const elapsed = dayNumber(nyToday()) - dayNumber(parseRealDate(clock.anchorRealDate));
@@ -136,9 +134,7 @@
       } else {
         campaignDate = clock.asOf; // Compatibility with older clock files.
       }
-      const response = await fetch('./data/hub-news.json', { cache: 'no-store' });
-      if (!response.ok) throw new Error('Public feed unavailable (' + response.status + ').');
-      const payload = await response.json();
+      const payload = await window.HubData.read('hub-news');
       if (payload.schemaVersion !== 1 || !Array.isArray(payload.posts) || !validStamp(payload.asOf)) {
         throw new Error('Public feed format is not valid.');
       }

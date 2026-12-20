@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const BUILD = '20261114-business-tab1';
+  const BUILD = '20261220-validated-exports';
 
   const esc = value => String(value ?? '')
     .replaceAll('&', '&amp;')
@@ -13,13 +13,10 @@
     if (root.dataset.rendered === 'true') return;
 
     const api = String(options.api || '').trim();
-    const snapshotUrl = String(options.snapshotUrl || '').trim();
-    const businessSnapshotUrl = String(options.businessSnapshotUrl || '').trim();
     const cacheKey = String(options.cacheKey || '').trim();
     const legacyCacheKeys = Array.isArray(options.legacyCacheKeys) ? options.legacyCacheKeys : [];
 
     if (!api) throw new Error('Statements API endpoint is unavailable.');
-    if (!snapshotUrl) throw new Error('Statements snapshot URL is unavailable.');
     if (!cacheKey) throw new Error('Statements cache key is unavailable.');
 
     const view = root.querySelector('[data-statement-view]');
@@ -42,7 +39,7 @@
 
     let rows = {};
     let selected = 'prue';
-    let loadState = '';
+    const sources = {};
     let requestSerial = 0;
     let liveRequest = 0;
     let snapshotController = null;
@@ -62,15 +59,14 @@
       if (!row) {
         view.innerHTML = '<div class="statement-error">Statement information unavailable.</div>';
         who.textContent = '';
-        if (!loadState) status.textContent = 'STATEMENT INFORMATION UNAVAILABLE';
+        status.textContent = 'STATEMENT INFORMATION UNAVAILABLE';
         return;
       }
 
-      const displayState = selected === 'business' && row.fromSnapshot ? 'SNAPSHOT / MAY BE STALE' :
-        row.fromSnapshot && loadState === 'LIVE' ? 'SNAPSHOT / LIVE ENTRY MISSING' : loadState;
+      const displayState = sources[selected];
       status.textContent = `${displayState ? displayState + ' // ' : ''}AS OF ${row.asOf || '—'}`;
       who.textContent = row.character || '';
-      view.innerHTML = `<article class="statement-sheet"><pre>${esc(row.statementText || '')}</pre></article>`;
+      view.innerHTML = `<article class="statement-sheet"><pre>${esc(['john', 'prue'].includes(selected) ? normalizeThreshold(row.statementText) : row.statementText)}</pre></article>`;
     }
 
     function setRefreshBusy(busy) {
@@ -102,56 +98,64 @@
       return text.replace(/^NEXT:.*$/m, corrected);
     }
 
-    function normalizePayload(payload) {
-      if (!payload || payload.ok !== true) {
-        throw new Error(payload?.error || 'Statement feed error.');
+    const names = { john: 'JOHN SOBIESKI', prue: 'PRUDENCE GREYMORE', cassidy: 'CASSIDY WRIGHT', business: 'GSC' };
+    const players = ['john', 'prue', 'cassidy'];
+    const stale = 'CACHED / STALE';
+    const snapshot = 'SNAPSHOT / MAY BE STALE';
+
+    function validated(item) {
+      const key = item?.key === 'cassidy-wright' ? 'cassidy' : item?.key;
+      const asOf = item?.asOf;
+      const text = item?.statementText;
+      if (!Object.hasOwn(names, key) || names[key] !== item.character ||
+          typeof asOf !== 'string' || !/^\d{4}-\d{3}$/.test(asOf) ||
+          typeof text !== 'string') throw Error('Statement identity or date mismatch.');
+      const [year, day] = asOf.split('-').map(Number);
+      const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+      const body = text.replace(/^\uFEFF?\u200B?/, '');
+      const heading = key === 'business' ? 'BUSINESS ACCOUNT / CREDIT' : 'CLAIMS REGISTRY / RECOVERY DEBT';
+      if (!year || day < 1 || day > (leap ? 366 : 365) ||
+          !body.startsWith('== HUB ' + heading + ' ==\n') || !body.endsWith('> _') ||
+          /#(?:REF!|N\/A|VALUE!|DIV\/0!|ERROR!|NAME\?|NUM!|NULL!)/.test(body))
+        throw Error('Invalid statement.');
+      for (const [field, value] of [['SUBJECT', names[key]], ['AS OF', asOf]]) {
+        const matches = body.split('\n').filter(line => line.startsWith(field + ':'));
+        if (matches.length !== 1 || matches[0].slice(field.length + 1).trim() !== value)
+          throw Error('Statement header mismatch.');
       }
-
-      const data = {};
-
-      (Array.isArray(payload.statements) ? payload.statements : []).forEach(item => {
-        const rawKey = String(item?.key || '').trim().toLowerCase();
-        // Older statement-generator exports may still use the full-name slug.
-        const key = rawKey === 'cassidy-wright' ? 'cassidy' : rawKey;
-        if (key !== 'john' && key !== 'prue' && key !== 'cassidy' && key !== 'business') return;
-        if (key === 'business' && (!/^\d{4}-\d{3}$/.test(String(item?.asOf || '')) ||
-            typeof item?.statementText !== 'string' || !item.statementText.trim() ||
-            (rows.business && rows.business.asOf > String(item.asOf)))) return;
-
-        data[key] = {
-          key,
-          character: String(item?.character || ''),
-          asOf: String(item?.asOf || ''),
-          statementText: key === 'john' || key === 'prue'
-            ? normalizeThreshold(item?.statementText)
-            : String(item?.statementText || '')
-        };
-      });
-
-      if (!data.john && !data.prue && !data.cassidy) {
-        throw new Error('Statement feed returned no player rows.');
-      }
-
-      if (!data.business && rows.business) {
-        data.business = { ...rows.business, fromSnapshot: true };
-      }
-
-      if (!data.cassidy && rows.cassidy) {
-        data.cassidy = { ...rows.cassidy, fromSnapshot: true };
-      }
-
-      return data;
+      return { key, character: names[key], asOf, statementText: body };
     }
 
-    function show(data, label, serial, cache = true) {
-      if (serial !== requestSerial) return false;
-
-      rows = data;
-      loadState = label;
-
-      if (cache) cacheRows(data);
+    // The three personal statements form one export. GSC publishes independently.
+    function accept(items, label, corporate = false) {
+      const expected = corporate ? ['business'] : players;
+      if (items.length !== expected.length) return false;
+      const batch = items.map(validated);
+      if (!expected.every(key => batch.some(row => row.key === key))) return false;
+      if (batch.some(row => row.asOf !== batch[0].asOf || rows[row.key]?.asOf > row.asOf)) return false;
+      for (const row of batch) {
+        const old = rows[row.key];
+        if (old?.asOf === row.asOf && old.wasLive && label === snapshot) {
+          if (old.statementText !== row.statementText) sources[row.key] = 'CACHED / SAME-DAY SNAPSHOT DIFFERS';
+          continue;
+        }
+        rows[row.key] = { ...row, wasLive: label === 'LIVE' ||
+          (label === stale && items.find(x => x.key === row.key)?.wasLive === true) };
+        sources[row.key] = label;
+      }
+      if (label !== stale) cacheRows(rows);
       renderView();
       return true;
+    }
+
+    function apply(payload, label) {
+      if (payload?.ok !== true || !Array.isArray(payload.statements)) return;
+      const list = payload.statements;
+      if (list.some(x => !Object.hasOwn(names, x?.key) && x?.key !== 'cassidy-wright')) return;
+      try { accept(list.filter(x => x.key !== 'business'), label); } catch (_) {}
+      if (label === 'LIVE') {
+        try { accept(list.filter(x => x.key === 'business'), label, true); } catch (_) {}
+      }
     }
 
     function clearLiveRequest() {
@@ -168,118 +172,57 @@
       }
     }
 
-    function useLocalCache(serial) {
-      if (serial !== requestSerial || Object.keys(rows).length) return false;
-
+    function restore() {
+      if (Object.keys(rows).length) return;
       try {
         const cached = JSON.parse(localStorage.getItem(cacheKey) || '{}');
-        if (cached && Object.keys(cached).length) {
-          show(cached, 'CACHED / STALE', serial, false);
-          return true;
-        }
+        try { accept(players.map(key => cached[key]), stale); } catch (_) {}
+        if (cached.business) accept([cached.business], stale, true);
       } catch (_) {}
-
-      return false;
-    }
-
-    function finishLiveFailure(serial) {
-      if (serial !== requestSerial) return;
-
-      clearLiveRequest();
-      setRefreshBusy(false);
-
-      if (Object.keys(rows).length) {
-        renderView();
-        return;
-      }
-
-      if (useLocalCache(serial)) return;
-
-      loadState = '';
-      status.textContent = 'STATEMENT INFORMATION UNAVAILABLE';
-      renderView();
     }
 
     async function requestLive(serial) {
-      if (serial !== requestSerial) return;
-      clearLiveRequest();
-      const generation = liveRequest;
+      const generation = ++liveRequest;
       const current = () => serial === requestSerial && generation === liveRequest;
       try {
-        if (!window.HubWardenApi || window.HubWardenApi.endpoint !== api) throw new Error('Statement POST transport unavailable.');
+        if (!window.HubWardenApi || window.HubWardenApi.endpoint !== api) throw Error('Transport unavailable.');
         const payload = await window.HubWardenApi.requestOnce('statements', {}, { timeoutMs: 12000 });
-        if (!current()) return;
-        const data = normalizePayload(payload);
-        show(data, 'LIVE', serial, true);
-        clearLiveRequest();
-        setRefreshBusy(false);
+        if (current()) apply(payload, 'LIVE');
       } catch (_) {
-        if (current()) finishLiveFailure(serial);
-      }
-    }
-
-    async function loadSnapshot(serial) {
-      const controller = new AbortController();
-      snapshotController = controller;
-      const timeout = setTimeout(() => controller.abort(), 7000);
-
-      try {
-        const separator = snapshotUrl.includes('?') ? '&' : '?';
-        const response = await fetch(snapshotUrl + separator + 'ts=' + Date.now(), {
-          method: 'GET',
-          credentials: 'same-origin',
-          cache: 'no-store',
-          signal: controller.signal,
-          headers: { Accept: 'application/json' }
-        });
-
-        if (serial !== requestSerial) return;
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-
-        const data = normalizePayload(await response.json());
-        show(data, 'SYNCED', serial, true);
-      } catch (_) {
-        if (serial !== requestSerial) return;
-        useLocalCache(serial);
+        // Keep the last validated rows and their explicit snapshot or stale labels.
       } finally {
-        clearTimeout(timeout);
-        if (snapshotController === controller) snapshotController = null;
+        if (current()) {
+          setRefreshBusy(false);
+          renderView();
+        }
       }
-
-      requestLive(serial);
     }
 
-    async function loadBusinessSnapshot(serial) {
+    async function snapshotRead(serial, corporate, signal) {
       try {
-        const separator = businessSnapshotUrl.includes('?') ? '&' : '?';
-        const response = await fetch(businessSnapshotUrl + separator + 'ts=' + Date.now(), {
-          method: 'GET', credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' }
-        });
-        if (!response.ok) throw new Error('Business snapshot unavailable.');
-        const payload = await response.json();
-        const item = payload && payload.ok === true ? payload.statement : null;
-        if (serial !== requestSerial || !item || item.key !== 'business' ||
-            !/^\d{4}-\d{3}$/.test(String(item.asOf || '')) ||
-            typeof item.statementText !== 'string' || !item.statementText.trim()) return;
-        const current = rows.business;
-        if (current && ((!current.fromSnapshot && loadState === 'LIVE') || current.asOf > item.asOf)) return;
-        rows.business = { key: 'business', character: String(item.character || 'BUSINESS ACCOUNT'),
-          asOf: String(item.asOf), statementText: item.statementText, fromSnapshot: true };
-        renderView();
+        const payload = await window.HubData.read(corporate ? 'business-statement' : 'player-statements', signal);
+        if (serial !== requestSerial || payload?.ok !== true) return;
+        if (corporate) {
+          if (sources.business !== 'LIVE') accept([payload.statement], snapshot, true);
+        } else if (payload.count === players.length) apply(payload, snapshot);
       } catch (_) {
-        // Personal statements remain independently available.
+        // Invalid or unreachable snapshots cannot replace validated data.
       }
     }
 
-    function load() {
+    async function load() {
       const serial = ++requestSerial;
-
       cancelAll();
-      const showedCache = useLocalCache(serial);
+      restore();
+      for (const key of Object.keys(rows)) sources[key] = stale;
       setRefreshBusy(true);
-      if (!showedCache) status.textContent = 'REFRESHING STATEMENTS…';
-      if (business && businessSnapshotUrl) loadBusinessSnapshot(serial);
-      loadSnapshot(serial);
+      renderView();
+      if (!rows[selected]) status.textContent = 'REFRESHING STATEMENTS…';
+      snapshotController = new AbortController();
+      const signal = snapshotController.signal;
+      if (business) snapshotRead(serial, true, signal);
+      await snapshotRead(serial, false, signal);
+      if (serial === requestSerial) await requestLive(serial);
     }
 
     john.addEventListener('click', () => {

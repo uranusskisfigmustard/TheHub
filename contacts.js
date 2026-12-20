@@ -252,9 +252,7 @@
     status.textContent = 'Loading crew notes…';
     try {
       // This is a deliberately curated public file. Never fall back to Warden NPC/faction APIs.
-      const response = await fetch('data/player-contacts.json?v=20261030-logo-final2', { cache: 'no-cache' });
-      if (!response.ok) throw new Error('Unavailable');
-      entries = validate(await response.json());
+      entries = validate(await window.HubData.read('player-contacts'));
       entryMap = new Map(entries.map(entry => [entry.id, entry]));
       loaded = true;
       render();

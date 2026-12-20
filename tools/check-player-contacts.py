@@ -59,7 +59,7 @@ def validate(data):
     serialized = json.dumps(data)
     require(not re.search(r'WARDEN-ONLY|\bPROV\b|\bSUPERSEDED\b|docs\.google\.com|drive\.google\.com', serialized), 'Possible private-source content in public notebook')
     script = (ROOT / 'contacts.js').read_text(encoding='utf-8')
-    require("fetch('data/player-contacts.json" in script, 'Missing curated public source')
+    require("window.HubData.read('player-contacts')" in script, 'Missing curated public source')
     require('innerHTML' not in script, 'Render note text as text, not HTML')
     return len(data['entries']), sum(len(entry['notes']) for entry in data['entries'])
 

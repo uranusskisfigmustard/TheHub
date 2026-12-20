@@ -57,9 +57,7 @@
     status.dataset.error = 'false';
     status.textContent = 'Loading shared equipment…';
     try {
-      const response = await fetch('data/shared-equipment.json?v=20261021-equipment1', { cache: 'no-cache' });
-      if (!response.ok) throw new Error('Inventory unavailable.');
-      inventory = validate(await response.json());
+      inventory = validate(await window.HubData.read('shared-equipment'));
       const total = inventory.items.reduce((sum, item) => sum + item.quantity * item.marketPrice, 0);
       const units = inventory.items.reduce((sum, item) => sum + item.quantity, 0);
       const root = byId('equipmentSummary');

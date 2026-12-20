@@ -45,6 +45,7 @@ jobs:
           node --check warden-api.js
           node --check warden-post-bridge.js
           node --check statements.js
+          node tools/test-player-data.cjs
           node --check contract-logs.js
           node tools/test-post-migration.cjs
 
