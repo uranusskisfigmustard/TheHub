@@ -1,0 +1,115 @@
+// Run only in Actions. No live credentials, transport, remote subresources or forms.
+const {chromium}=require('playwright-core');
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+const {data}=require('./player-data-ui.cjs');
+const {fixtures:{scenes,fixtureTransport}}=require('./home-ui.cjs');
+const {simulate}=require('./test-warden-ui.cjs');
+const origin='https://fixture.invalid';
+const errors=[],results=[];
+function mock(){
+ const warden=window.HubApi;
+ window.setupPurchase();
+ const player=window.HubApi;
+ const request=async(action,params)=>{
+  if(action.startsWith('warden') || action==='gscsetup')return warden.requestOnce(action,params);
+  if(action==='statements')return {ok:true,statements:window.fixtureStatements};
+  if(action==='jobsfeed')return {ok:true,jobs:[{Title:'Routine Maintenance','Job ID':'DEMO-1',Employer:'Fixture',Pay:'500cr',Details:'Sample'}]};
+  if(action==='classifiedsfeed')return {ok:true,classifieds:[{Title:'Sample listing',Price:'10cr',Status:'POSTED',Category:'Tools'}]};
+  if(action==='contractfeed')return {ok:true,active:[{title:'Sample contract',contractId:'DEMO-01',participants:['John Sobieski']}],history:[]};
+  if(action==='shiprepairsfeed')return {ok:true,data:{asOf:'2237-101',items:[{id:'sample',system:'Sample',effect:'Test',estimate:1000000,status:'Offline',completion:0}]}};
+  return player.requestOnce(action,params);
+ };
+ window.HubApi=window.HubWardenApi={endpoint:'simulation',request,requestOnce:request};
+}
+const api='('+simulate.toString()+')();window.setupPurchase='+fixtureTransport.toString()+';window.fixtureStatements='+JSON.stringify([...data['player-statements'].statements,data['business-statement'].statement])+';('+mock.toString()+')()';
+const headers={'Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-src 'none'; form-action 'none'; connect-src 'self'"};
+async function routeLocal(route){
+ const req=route.request(),u=new URL(req.url()),file=u.pathname.slice(1)||'index.html';
+ if(u.origin!==origin||req.method()!=='GET'){errors.push('external request');return route.abort();}
+ const key=file.match(/^data\/([a-z-]+)\.json$/)?.[1];
+ if(key&&Object.hasOwn(data,key))return route.fulfill({headers,json:data[key]});
+ if(!/^([a-z0-9-]+\/)*[a-z0-9-]+\.(html|css|js|svg)$/.test(file)||!fs.existsSync(file)){errors.push(file);return route.abort();}
+ const js=body=>route.fulfill({headers,body,contentType:'application/javascript'});
+ if(file==='warden-api.js')return js(api);
+ if(file.startsWith('between-sessions-data'))return js('window.BETWEEN_SESSION_PERIODS='+JSON.stringify({sample:scenes}));
+ if(['pharmaceuticals.js','special-requests.js'].includes(file))return js('// fixture');
+ if(file.endsWith('.html'))return route.fulfill({headers,contentType:'text/html',body:fs.readFileSync(file,'utf8').replace(/<link[^>]+https:[^>]+>/g,'')});
+ return route.fulfill({headers,path:file});
+}
+async function inspect(page,name){
+ const stats=await page.evaluate(async()=>{
+  const rect=e=>e.getBoundingClientRect();
+  const tag=e=>(e.id?'#'+e.id:e.tagName+'.'+String(e.className).split(' ')[0]);
+  const visible=e=>e.getClientRects().length && getComputedStyle(e).visibility!=='hidden';
+  const els=[...document.querySelectorAll('body *')].filter(visible);
+  const controls=els.filter(e=>e.matches('button,a[href],summary,select,textarea,input:not([type=radio],[type=checkbox])'));
+  const unique=arr=>[...new Set(arr.map(tag))].slice(0,9);
+  const overflow=document.documentElement.scrollWidth-innerWidth;
+  const res={overflow,wide:overflow>1?unique(els.filter(e=>rect(e).right>innerWidth+1)):[],
+   top:Math.round(document.querySelector('header')?.offsetHeight||0),
+   tiny:unique(controls.filter(e=>Math.min(rect(e).width,rect(e).height)<24)),
+   small:unique(controls.filter(e=>rect(e).height<40)),
+   fields:unique(controls.filter(e=>e.matches('input,textarea,select')&&parseFloat(getComputedStyle(e).fontSize)<16))};
+  const out=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']},resultTypes:['violations']});
+  res.issues=Object.fromEntries(out.violations.map(v=>[v.id,v.nodes.length]));
+  res.targets=out.violations.map(v=>[v.id,...v.nodes.slice(0,5).map(n=>n.target.join(' '))]);
+  return res;
+ });
+ const {targets,...info}=stats;
+ console.log('SCREEN',name,JSON.stringify(info));
+ if(targets.length)console.log('AXE',name,JSON.stringify(targets));
+ results.push({name,...info});
+}
+async function run(browser){
+ const ctx=await browser.newContext({viewport:{width:320,height:640},serviceWorkers:'block'});
+ await ctx.route('**/*',routeLocal);
+ const page=await ctx.newPage();
+ page.setDefaultTimeout(5000);
+ page.on('pageerror',e=>errors.push(e.message));
+ async function visit(name){
+  await page.goto(origin+'/'+name+'.html');
+  await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+  await page.waitForFunction(()=>document.readyState==='complete');
+ }
+ for(const name of ['index','board','classifieds','news','contracts','equipment','between-sessions','player-reference','contacts','statements','ship-repairs','purchases']){
+  await visit(name);
+  if(name==='player-reference')await page.evaluate(()=>document.querySelectorAll('details').forEach(d=>d.open=true));
+  if(name==='index')await page.selectOption('#viewer','john');
+  await inspect(page,name);
+  if(name==='board'||name==='classifieds'){
+    const trigger=name==='board'?'[data-accept-job]':'[data-request-classified]';
+    await page.click(trigger);
+    await inspect(page,name+'-dialog');
+    await page.keyboard.press('Escape');
+  }
+ }
+ await page.evaluate(()=>{localStorage.setItem('mothership_hub_board_session_v1','fixture');localStorage.setItem('mothership_hub_board_session_expiry_v1',String(Date.now()+600000))});
+ await visit('purchases');
+ await page.click('[data-purchase-character=GSC]');
+ await inspect(page,'catalog');
+ await page.click('[data-purchase-buy="7"]');
+ await inspect(page,'purchase-dialog');
+ await visit('warden');
+ await inspect(page,'locked');
+ await page.fill('#pin','fixture');
+ await page.click('#authBtn');
+ await page.waitForSelector('body[data-warden-connection=ready]');
+ await inspect(page,'dashboard');
+ for(const [key,group] of [['contracts','operations'],['session','operations'],['npcs','world'],['factions','world'],['progression','campaign'],['reference','campaign'],['admin','admin']]){
+   await page.click('[data-wc-group='+group+']');
+   if(key!=='admin') await page.click('button[data-wc-workspace='+key+']');
+   await inspect(page,'wc-'+key);
+   if(key==='contracts'||key==='session'){
+     await page.click(key==='contracts'?'[data-r="0"]':'#openSessionClose');
+     await inspect(page,'wc-'+key+'-dialog');
+     await page.click(key==='contracts'?'#cancel':'#sessionCloseCancel');
+   }
+ }
+ await visit('warden-ship-repairs');
+ await inspect(page,'ship-editor');
+ console.log('AUDIT',results.length,errors);
+ assert.deepEqual(errors,[]);
+ await ctx.close();
+}
+(async()=>{const browser=await chromium.launch({channel:'chrome',headless:true});try{await run(browser);}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

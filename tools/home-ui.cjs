@@ -291,3 +291,4 @@ module.exports = async function exerciseHome(browser, width) {
     await page.context().close();
   }
 };
+module.exports.fixtures = { scenes, fixtureTransport };

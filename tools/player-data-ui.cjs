@@ -135,7 +135,8 @@ async function exercise(browser, width) {
     await context.close();
   }
 }
-(async () => {
+module.exports = { data };
+if (require.main === module) (async () => {
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   try {
     for (const w of [1280, 390]) await exercise(browser, w);

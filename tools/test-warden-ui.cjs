@@ -656,7 +656,8 @@ async function transactions(page) {
     'PASS isolated simulated transactions, rejected closeout, reverse compensation, post-lock late response',
   );
 }
-(async () => {
+module.exports = { simulate };
+if (require.main === module) (async () => {
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   try {
     for (const width of [1280, 390]) await exercise(browser, width);

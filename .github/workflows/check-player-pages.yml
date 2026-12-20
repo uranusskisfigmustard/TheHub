@@ -67,8 +67,9 @@ jobs:
         run: python3 -m unittest discover -s tools -p 'test_*.py'
 
       - name: Exercise Warden and player exports at desktop and mobile sizes on isolated synthetic data
-        timeout-minutes: 4
+        timeout-minutes: 7
         run: |
-          npm install --prefix "$RUNNER_TEMP/warden-test" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          npm install --prefix "$RUNNER_TEMP/warden-test" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1 axe-core@4.10.3
           NODE_PATH="$RUNNER_TEMP/warden-test/node_modules" node tools/test-warden-ui.cjs
           NODE_PATH="$RUNNER_TEMP/warden-test/node_modules" node tools/player-data-ui.cjs
+          NODE_PATH="$RUNNER_TEMP/warden-test/node_modules" node tools/access-ui.cjs
