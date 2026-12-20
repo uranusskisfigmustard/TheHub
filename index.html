@@ -3,32 +3,86 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>The Hub — Contracts</title>
-  <script>if(String(location.hash||'').toLowerCase()==='#classifieds')location.replace('classifieds.html');</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://docs.google.com">
-  <link rel="preconnect" href="https://script.google.com">
-  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="player-shell.css?v=de650d4cea868e70">
-  <link rel="stylesheet" href="board.css?v=b4403a8a8bb0e8c3">
+  <title>The Hub — Home</title>
+  <script>if(location.hash.toLowerCase()==='#classifieds')location.replace('classifieds.html');</script>
+  <link rel="stylesheet" href="player-shell.css?v=baa610bc680c358d">
+  <link rel="stylesheet" href="home.css?v=da5926b2d5601f92">
 </head>
-<body data-page="contracts">
+<body data-page="home">
   <div id="playerShell"></div>
-  <main class="player-main board-mode">
-    <section class="board-page" aria-label="Contracts"><div id="boardRoot"></div></section>
+  <main class="player-main">
+    <div id="homeTools">
+      <span id="clock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3zM3 10h18M7 2v5m10-5v5"/></svg><span id="today">—</span></span>
+      <select id="viewer" aria-label="Character for Home only">
+        <option value="">Select character</option>
+        <option value="john">John Sobieski</option>
+        <option value="prue">Prudence Greymore</option>
+        <option value="cassidy">Cassidy Wright</option>
+      </select>
+    </div>
+    <p id="storageNote" role="status" hidden></p>
+    <div class="home-grid">
+      <section class="panel stories" aria-labelledby="feature" aria-live="polite">
+        <div class="lead">
+          <img class="drawing" id="engine" src="life-support.svg?v=520d06eb3f8caaf4" alt="">
+          <img class="drawing" id="lab" src="microscope.svg?v=21a128f5b33b816e" alt="" hidden>
+          <div class="copy">
+            <div id="interval" class="eyebrow">Player console</div>
+            <h1 id="feature">Choose your character</h1>
+            <p id="summary">See your scenes and personal account. This choice applies only to Home.</p>
+            <button id="openStory" type="button" hidden>Read scene <span>→</span></button>
+          </div>
+        </div>
+        <div id="otherScenes"></div>
+      </section>
+      <section class="panel account" aria-labelledby="accountLabel">
+        <h2 id="accountLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 8V5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h15v-6M4 5l12-3v3M22 10h-6a3 3 0 0 0 0 6h6zM16 13h1"/></svg>Personal account</h2>
+        <div id="personal" aria-live="polite">
+          <span id="accountStatus">Select a character to view your statement.</span>
+          <div id="amounts" hidden>
+            <strong id="cash"></strong>
+            <div class="debt"><span>Recovery debt</span><b id="debt"></b></div>
+          </div>
+        </div>
+        <button type="button" class="more" id="statement" hidden>View statement <span>→</span></button>
+        <a class="more" id="allAccounts" href="statements.html">All statements <span>→</span></a>
+      </section>
+      <section class="panel feed" aria-labelledby="feedLabel">
+        <h2 id="feedLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="2"/><path d="m9 21 3-10 3 10M7 5q-4 4 0 8M4 2q-7 7 0 14M17 5q4 4 0 8M20 2q7 7 0 14"/></svg>Station feed</h2>
+        <div id="headlines">Checking station feed…</div>
+        <a class="more" href="news.html">All news &amp; discussions <span>→</span></a>
+      </section>
+      <nav class="panel links" aria-labelledby="quick">
+        <h2 id="quick">Quick access</h2>
+        <a class="row" href="board.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5H4v17h16V5h-4M8 3h8v4H8zM8 12h8m-8 5h6"/></svg>Contracts<span>→</span></a>
+        <a class="row" href="classifieds.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14 14 3h7v7L10 21z"/><circle cx="17" cy="7" r="1"/></svg>Classifieds<span>→</span></a>
+        <a class="row" href="ship-repairs.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 6a6 6 0 0 1-7.3 7.3L6 21a2.1 2.1 0 0 1-3-3l7.7-7.7A6 6 0 0 1 18 3l-4 4 3 3z"/></svg>Ship repairs<span>→</span></a>
+      </nav>
+      <section class="panel work" aria-labelledby="workLabel">
+        <h2 id="workLabel">Crew commitments</h2>
+        <div id="commitments">Checking active contracts…</div>
+        <a class="more" href="contracts.html">Contract logs <span>→</span></a>
+      </section>
+      <nav class="panel links" aria-labelledby="resources">
+        <h2 id="resources">Character reference</h2>
+        <a class="row" href="between-sessions.html">Between sessions <span>→</span></a>
+        <a class="row" href="player-reference.html">Training &amp; advancement rules <span>→</span></a>
+        <a class="row" href="contacts.html">NPCs &amp; factions <span>→</span></a>
+      </nav>
+    </div>
+    <dialog id="reader" aria-labelledby="readerTitle">
+      <div class="reader-bar"><h2 id="readerTitle"></h2><form method="dialog"><button autofocus>Close ×</button></form></div>
+      <article id="reading"></article>
+    </dialog>
+    <noscript>JavaScript is required for the player console.</noscript>
   </main>
-  <a class="warden-shortcut" href="warden.html" aria-label="Console">//</a>
-  <noscript><div class="hub-shell-fatal">JavaScript is required for the player console.</div></noscript>
-  <script src="player-routes.js?v=7221f1a214e6ff38"></script>
+  <script src="player-routes.js?v=32b6f8c2ced9fc83"></script>
   <script src="player-shell.js?v=e06b8b66e302d04c"></script>
+  <script src="hub-data.js?v=9297d5b490c2e9cd"></script>
+  <script src="news-feed.js?v=fe02276b291c25e8"></script>
+  <script src="statements.js?v=33cab3246b84ecf8"></script>
+  <script src="between-sessions-data-m10m11.js?v=12950f5ee926b265"></script>
   <script src="warden-api.js?v=dde866c8757ce71a"></script>
-  <script src="board.js?v=e742d738454cc222"></script>
-  <script>
-    (() => {
-      if (!window.HubBoardContent || typeof window.HubBoardContent.render !== 'function') throw new Error('Board content module failed to load.');
-      window.HubBoardContent.render(document.getElementById('boardRoot'), { mode: 'jobs' });
-    })();
-  </script>
+  <script src="home.js?v=e429e1275e5e26ca"></script>
 </body>
 </html>

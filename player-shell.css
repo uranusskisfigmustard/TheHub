@@ -59,7 +59,7 @@ a { color: inherit; }
 }
 .hub-primary-nav {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
   margin-top: 13px;
 }
@@ -151,6 +151,10 @@ a { color: inherit; }
   margin: 22px auto 40px;
 }
 
+@media (min-width: 561px) and (max-width: 820px) {
+  .hub-primary-nav { grid-template-columns: .8fr .85fr 1.5fr .8fr 1.2fr; gap:4px; }
+  .hub-primary-link { padding-inline:2px; font-size:.78rem; letter-spacing:.02em; }
+}
 @media (max-width: 560px) {
   .hub-shell { padding: 12px 12px 10px; }
   .hub-shell-top { align-items: flex-start; }

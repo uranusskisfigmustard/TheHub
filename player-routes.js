@@ -4,8 +4,13 @@
   const BUILD = '20261213-ship-repairs1';
   const groups = [
     {
+      id: 'home', label: 'HOME', defaultPage: 'home', pages: [
+        { id: 'home', label: 'HOME', href: './', summary: 'Your personal overview on the Hub.' }
+      ]
+    },
+    {
       id: 'board', label: 'BOARD', defaultPage: 'contracts', pages: [
-        { id: 'contracts', label: 'CONTRACTS', href: './', summary: 'Formal Mission Board work and contract opportunities.' },
+        { id: 'contracts', label: 'CONTRACTS', href: 'board.html', summary: 'Formal Mission Board work and contract opportunities.' },
         { id: 'news', label: 'NEWS & DISCUSSIONS', href: 'news.html', summary: 'Public local reporting, ship-carried outside news, and read-only discussions.' },
         { id: 'ship-repairs', label: 'SHIP REPAIRS', href: 'ship-repairs.html', summary: 'Crew vessel restoration estimates, progress, and operating limitations.' }
       ]

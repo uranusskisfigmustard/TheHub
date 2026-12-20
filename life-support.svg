@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 340" fill="#111315" stroke="#ddc69a" stroke-width="1.35" stroke-linejoin="round">
+<defs>
+  <pattern fill="none" id="grid" width="23" height="23" patternUnits="userSpaceOnUse"><path d="M0 23V0H23" stroke="#5e5544" stroke-width=".6"/><path d="M1 0v3M0 1h3" stroke="#918064"/></pattern>
+  <pattern id="shade" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(29)"><path d="M1 0v4" stroke-width=".7"/></pattern>
+  <pattern id="mesh" width="9" height="12" patternUnits="userSpaceOnUse"><path d="M0 6 4.5 0 9 6 4.5 12Z" fill="none" stroke-width=".9"/><path d="M4 5v2" stroke-width="1"/></pattern>
+  <linearGradient id="metal"><stop stop-color="#151719"/><stop offset=".16" stop-color="#867459"/><stop offset=".25" stop-color="#242321"/><stop offset=".62" stop-color="#161819"/><stop offset=".87" stop-color="#544935"/><stop offset="1" stop-color="#101315"/></linearGradient>
+  <g id="bolt"><circle r="5" fill="#141719"/><path d="M-2 0h4M0-2v4"/></g>
+  <g id="joint"><rect x="-16" y="-7" width="32" height="14" rx="2" fill="url(#metal)"/><path d="M-16-3h32M-16 4h32M-8-6V6M9-6V6"/></g>
+  <g id="tank">
+    <rect x="-13" y="-35" width="26" height="242" fill="url(#metal)"/>
+    <use href="#joint" y="-21"/><use href="#joint" y="192"/>
+    <rect x="-38" width="76" height="177" rx="24" fill="url(#metal)"/>
+    <rect x="-38" width="76" height="177" rx="24" fill="url(#shade)" opacity=".48"/>
+    <rect x="-34" y="26" width="68" height="121" fill="url(#mesh)"/>
+    <path d="M-29 28v116M-24 28v116M25 28v116M30 28v116" stroke-width="2"/>
+    <path d="M-13 28v116M-8 28v116M18 28v116" stroke-width=".6"/>
+    <g id="band"><rect x="-41" y="14" width="82" height="14" rx="2" fill="url(#metal)"/><path d="M-41 18h82M-41 25h82"/><rect x="-6" y="13" width="13" height="16"/><use href="#bolt" y="21"/></g>
+    <use href="#band" y="132"/>
+    <path d="M-25 8Q0 1 25 8M-22 166Q0 172 22 166" fill="none"/>
+  </g>
+  <g id="wheel"><circle r="21"/><circle r="17"/><path d="M0-17V17M-15-9 15 9M-15 9 15-9" stroke-width="3"/><circle r="6"/><circle r="2"/></g>
+  <path id="line" d="M93 350V292Q93 266 119 266H232Q260 266 260 294V353M135 70V45Q135 13 166 13H315Q344 13 344-25M233 55V13M352 341V226Q352 204 377 204H460"/>
+  <path id="hose" d="M393 146V222Q393 258 361 269T329 328V361"/>
+</defs>
+<rect width="450" height="340" fill="url(#grid)" stroke="none"/>
+<g transform="translate(12 0)">
+<g transform="translate(493 155) scale(.79 1.18)">
+  <circle r="265" fill="url(#shade)"/><circle r="258"/><circle r="251"/><circle r="233" fill="url(#metal)"/><circle r="223" fill="url(#shade)"/><circle r="213"/><circle r="204" fill="url(#metal)"/><circle r="193"/>
+  <use href="#bolt" x="-242"/><use href="#bolt" x="-242" transform="rotate(11)"/><use href="#bolt" x="-242" transform="rotate(22)"/><use href="#bolt" x="-242" transform="rotate(33)"/><use href="#bolt" x="-242" transform="rotate(-11)"/><use href="#bolt" x="-242" transform="rotate(-22)"/><use href="#bolt" x="-242" transform="rotate(-33)"/>
+</g>
+<path d="M405-10V340M68-10V245M281-20V346" stroke-width="9" fill="none" stroke="#796b52"/>
+<path d="M405-10V340M68-10V245M281-20V346" stroke-width="6" fill="none" stroke="#151719"/>
+<g fill="none"><use href="#line" stroke-width="28"/><use href="#line" stroke-width="25" stroke="#121416"/><use href="#line" stroke-width="19" stroke="#756549" stroke-dasharray="1.5 2.5"/><use href="#line" transform="translate(-5 -5)" stroke-width="2"/></g>
+<use href="#joint" transform="translate(179 13) rotate(90)"/><use href="#joint" transform="translate(296 13) rotate(90)"/>
+<use href="#tank" x="135" y="58"/><use href="#tank" x="233" y="58"/>
+<use href="#joint" transform="translate(126 266) rotate(90)"/><use href="#joint" transform="translate(226 266) rotate(90)"/>
+<rect x="167" y="245" width="35" height="43" rx="4" fill="url(#shade)"/>
+<use href="#wheel" x="184" y="265"/><use href="#joint" x="93" y="312"/><use href="#joint" x="260" y="322"/>
+<g transform="translate(322 60)">
+  <rect width="102" height="110" rx="7" fill="url(#shade)"/><rect x="9" y="6" width="93" height="98" rx="4"/>
+  <rect x="16" y="13" width="79" height="84" rx="2" fill="url(#metal)"/>
+  <use href="#bolt" x="24" y="21"/><use href="#bolt" x="87" y="21"/><use href="#bolt" x="24" y="88"/><use href="#bolt" x="87" y="88"/>
+  <circle cx="55" cy="52" r="24"/><circle cx="55" cy="52" r="20" stroke-dasharray="1.2 3.4" stroke-width="4"/><path d="M55 52l9-12" stroke-width="2"/><circle cx="55" cy="52" r="3"/>
+</g>
+<g fill="none"><use href="#hose" stroke-width="20"/><use href="#hose" stroke="#111315" stroke-width="17"/><use href="#hose" stroke-width="16" stroke-dasharray="1.2 3"/></g>
+<use href="#joint" x="393" y="175"/><use href="#joint" x="329" y="315"/>
+<path d="M35 310H188V340M425 208V345" fill="none" stroke-width="9" stroke="#b49b6e"/>
+<path d="M35 310H188V340M425 208V345" fill="none" stroke-width="6" stroke="#111315"/>
+<use href="#wheel" transform="translate(88 308) scale(.72)"/>
+</g>
+</svg>

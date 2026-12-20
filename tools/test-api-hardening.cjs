@@ -106,7 +106,7 @@ const reply=(r,payload)=>send({parent:{parent:r.frame.contentWindow}},google,env
   assert.equal((await portrait).found,true);
   assert.equal(listeners.size,0);
 
-  const routes=[['index.html','board.js'],['classifieds.html','board.js'],['purchases.html','purchases.js'],
+  const routes=[['board.html','board.js'],['index.html','home.js'],['classifieds.html','board.js'],['purchases.html','purchases.js'],
     ['contracts.html','contract-log-submissions.js'],['statements.html','statements.js']];
   for(const [page,client] of routes){
     const html=read(page);

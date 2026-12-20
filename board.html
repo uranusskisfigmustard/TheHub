@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>The Hub — Contracts</title>
+  <script>if(String(location.hash||'').toLowerCase()==='#classifieds')location.replace('classifieds.html');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://docs.google.com">
+  <link rel="preconnect" href="https://script.google.com">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="player-shell.css?v=baa610bc680c358d">
+  <link rel="stylesheet" href="board.css?v=b4403a8a8bb0e8c3">
+</head>
+<body data-page="contracts">
+  <div id="playerShell"></div>
+  <main class="player-main board-mode">
+    <section class="board-page" aria-label="Contracts"><div id="boardRoot"></div></section>
+  </main>
+  <a class="warden-shortcut" href="warden.html" aria-label="Console">//</a>
+  <noscript><div class="hub-shell-fatal">JavaScript is required for the player console.</div></noscript>
+  <script src="player-routes.js?v=32b6f8c2ced9fc83"></script>
+  <script src="player-shell.js?v=e06b8b66e302d04c"></script>
+  <script src="warden-api.js?v=dde866c8757ce71a"></script>
+  <script src="board.js?v=e742d738454cc222"></script>
+  <script>
+    (() => {
+      if (!window.HubBoardContent || typeof window.HubBoardContent.render !== 'function') throw new Error('Board content module failed to load.');
+      window.HubBoardContent.render(document.getElementById('boardRoot'), { mode: 'jobs' });
+    })();
+  </script>
+</body>
+</html>

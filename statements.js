@@ -8,6 +8,39 @@
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;');
 
+  const names = { john: 'JOHN SOBIESKI', prue: 'PRUDENCE GREYMORE', cassidy: 'CASSIDY WRIGHT', business: 'GSC' };
+  const players = ['john', 'prue', 'cassidy'];
+  function validated(item) {
+    const key = item?.key === 'cassidy-wright' ? 'cassidy' : item?.key;
+    const asOf = item?.asOf;
+    const text = item?.statementText;
+    if (!Object.hasOwn(names, key) || names[key] !== item.character ||
+        typeof asOf !== 'string' || !/^\d{4}-\d{3}$/.test(asOf) ||
+        typeof text !== 'string') throw Error('Statement identity or date mismatch.');
+    const [year, day] = asOf.split('-').map(Number);
+    const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+    const body = text.replace(/^\uFEFF?\u200B?/, '');
+    const heading = key === 'business' ? 'BUSINESS ACCOUNT / CREDIT' : 'CLAIMS REGISTRY / RECOVERY DEBT';
+    if (!year || day < 1 || day > (leap ? 366 : 365) ||
+        !body.startsWith('== HUB ' + heading + ' ==\n') || !body.endsWith('> _') ||
+        /#(?:REF!|N\/A|VALUE!|DIV\/0!|ERROR!|NAME\?|NUM!|NULL!)/.test(body))
+      throw Error('Invalid statement.');
+    for (const [field, value] of [['SUBJECT', names[key]], ['AS OF', asOf]]) {
+      const matches = body.split('\n').filter(line => line.startsWith(field + ':'));
+      if (matches.length !== 1 || matches[0].slice(field.length + 1).trim() !== value)
+        throw Error('Statement header mismatch.');
+    }
+    return { key, character: names[key], asOf, statementText: body };
+  }
+
+  function personalBatch(items) {
+    if (!Array.isArray(items) || items.length !== players.length) throw Error('Incomplete roster.');
+    const batch = items.map(validated);
+    if (!players.every(key => batch.some(row => row.key === key)) ||
+        batch.some(row => row.asOf !== batch[0].asOf)) throw Error('Invalid roster.');
+    return batch;
+  }
+
   function render(root, options = {}) {
     if (!root) throw new Error('Statements root is unavailable.');
     if (root.dataset.rendered === 'true') return;
@@ -98,39 +131,14 @@
       return text.replace(/^NEXT:.*$/m, corrected);
     }
 
-    const names = { john: 'JOHN SOBIESKI', prue: 'PRUDENCE GREYMORE', cassidy: 'CASSIDY WRIGHT', business: 'GSC' };
-    const players = ['john', 'prue', 'cassidy'];
     const stale = 'CACHED / STALE';
     const snapshot = 'SNAPSHOT / MAY BE STALE';
-
-    function validated(item) {
-      const key = item?.key === 'cassidy-wright' ? 'cassidy' : item?.key;
-      const asOf = item?.asOf;
-      const text = item?.statementText;
-      if (!Object.hasOwn(names, key) || names[key] !== item.character ||
-          typeof asOf !== 'string' || !/^\d{4}-\d{3}$/.test(asOf) ||
-          typeof text !== 'string') throw Error('Statement identity or date mismatch.');
-      const [year, day] = asOf.split('-').map(Number);
-      const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
-      const body = text.replace(/^\uFEFF?\u200B?/, '');
-      const heading = key === 'business' ? 'BUSINESS ACCOUNT / CREDIT' : 'CLAIMS REGISTRY / RECOVERY DEBT';
-      if (!year || day < 1 || day > (leap ? 366 : 365) ||
-          !body.startsWith('== HUB ' + heading + ' ==\n') || !body.endsWith('> _') ||
-          /#(?:REF!|N\/A|VALUE!|DIV\/0!|ERROR!|NAME\?|NUM!|NULL!)/.test(body))
-        throw Error('Invalid statement.');
-      for (const [field, value] of [['SUBJECT', names[key]], ['AS OF', asOf]]) {
-        const matches = body.split('\n').filter(line => line.startsWith(field + ':'));
-        if (matches.length !== 1 || matches[0].slice(field.length + 1).trim() !== value)
-          throw Error('Statement header mismatch.');
-      }
-      return { key, character: names[key], asOf, statementText: body };
-    }
 
     // The three personal statements form one export. GSC publishes independently.
     function accept(items, label, corporate = false) {
       const expected = corporate ? ['business'] : players;
       if (items.length !== expected.length) return false;
-      const batch = items.map(validated);
+      const batch = corporate ? items.map(validated) : personalBatch(items);
       if (!expected.every(key => batch.some(row => row.key === key))) return false;
       if (batch.some(row => row.asOf !== batch[0].asOf || rows[row.key]?.asOf > row.asOf)) return false;
       for (const row of batch) {
@@ -254,6 +262,7 @@
 
   window.HubStatementsContent = Object.freeze({
     build: BUILD,
+    personalBatch,
     render
   });
 })();

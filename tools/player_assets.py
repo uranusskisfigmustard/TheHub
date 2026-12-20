@@ -6,7 +6,7 @@ import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-REF = re.compile(r'''(<(?:script|link)\b[^>]*?\b(?:src|href)=["'])(?:\./)?([\w.-]+\.(?:js|css))(?:\?v=[\w.-]+)?(["'])''', re.I)
+REF = re.compile(r'''(<(?:script|link|img)\b[^>]*?\b(?:src|href)=["'])(?:\./)?([\w.-]+\.(?:js|css|svg))(?:\?v=[\w.-]+)?(["'])''', re.I)
 
 def versioned(source, root):
     def replace(m):
@@ -35,7 +35,7 @@ def verify(root=ROOT, write=False):
         page.close()
         for url in page.refs:
             local = graph['local_path'](url)
-            if local and local.endswith(('.js', '.css')):
+            if local and local.endswith(('.js', '.css', '.svg')):
                 key = hashlib.sha256((root/local).read_bytes()).hexdigest()[:16]
                 if url != f'{local}?v={key}':
                     raise ValueError(f'Review unsupported dependency syntax in {name}')
