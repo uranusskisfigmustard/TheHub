@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-24",
+  "updated": "2026-12-20",
   "scope": "M5 issue and retained mercenary salvage",
   "resaleRate": 0.5,
   "items": [
@@ -80,7 +80,7 @@
       "quantity": 9,
       "unit": "item / kit",
       "marketPrice": 500,
-      "notes": "Nine guns, each treated as fully loaded with three shots. Spare canisters are counted separately.",
+      "notes": "Nine guns total: eight fully loaded, one with two shots remaining after John’s M6 discharge. Three full spare canisters remain.",
       "category": "Weapons & security"
     },
     {

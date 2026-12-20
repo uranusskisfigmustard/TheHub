@@ -110,8 +110,9 @@ const reply=(r,payload)=>send({parent:{parent:r.frame.contentWindow}},google,env
     ['contracts.html','contract-log-submissions.js'],['statements.html','statements.js']];
   for(const [page,client] of routes){
     const html=read(page);
-    assert.ok(html.indexOf('warden-api.js?v=20261220-api2')>=0,page+' missing shared API');
-    assert.ok(html.indexOf('warden-api.js?v=20261220-api2')<html.indexOf(client),page+' load order');
+    const apiKey = 'warden-api.js?v=' + require('node:crypto').createHash('sha256').update(fs.readFileSync('warden-api.js')).digest('hex').slice(0, 16);
+    assert.ok(html.indexOf(apiKey)>=0,page+' missing shared API');
+    assert.ok(html.indexOf(apiKey)<html.indexOf(client),page+' load order');
   }
   for(const client of ['board.js','purchases.js','contract-logs.js','contract-log-submissions.js']){
     const source=read(client);

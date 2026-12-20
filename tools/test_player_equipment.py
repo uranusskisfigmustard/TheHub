@@ -84,6 +84,18 @@ class PlayerExportTests(unittest.TestCase):
         self.assertFalse(result['canPurchase'])
         self.assertTrue(result['serviceOnly'])
 
+    def test_named_medical_rows_only(self):
+        _, rules, cat = fixtures()
+        expected = builder.build_pharmaceuticals(rules, cat)
+        for row in cat['values'][1:]:
+            row[0] = 'MEDICAL'
+        cat['values'].append(['MEDICAL', 'Unrelated fixture'])
+        self.assertEqual(builder.build_pharmaceuticals(rules, cat), expected)
+        for category in ['PHARMACEUTICALS', 'OTHER']:
+            cat['values'][1][0] = category
+            with self.assertRaises(ValueError):
+                builder.build_pharmaceuticals(rules, cat)
+
     def test_missing_or_unapproved_drug_refuses_export(self):
         for operation in ['missing', 'unapproved']:
             _, rules, cat = fixtures()

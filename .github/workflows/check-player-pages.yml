@@ -54,6 +54,8 @@ jobs:
           node --check contract-log-submissions.js
           node tools/test-api-hardening.cjs
 
+      - name: Check player cache keys
+        run: python3 tools/player_assets.py
       - name: Validate full production release graph and snapshots
         run: python3 tools/check-production.py
       - name: Run Warden closeout and between-session regression

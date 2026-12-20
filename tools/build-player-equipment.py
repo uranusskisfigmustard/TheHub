@@ -117,13 +117,20 @@ def build_pharmaceuticals(rule_snapshot, catalog_snapshot):
         raise ValueError('Expected Hub Purchase Catalog A1:N')
     enhancements = {'Ordinary Recovery Aid', 'Borrowed Peace', 'Hard Reset'}
     other_aids = {'SUSTAIN-9', 'Cold Gospel', 'Needlepoint', 'Stillwater'}
+    # The owner classifies these seven named CANON entries under MEDICAL.
+    # PHARMACEUTICALS is the existing player display group. Never export a
+    # whole source category or accept a partially migrated group.
+    source_category = None
     found, hard_reset = set(), None
     for index, raw in enumerate(catalog[1:], 2):
         row = raw + [None] * max(0, 14 - len(raw))
         name = row[1]
         if name not in enhancements | other_aids:
             continue
-        if name in found or row[0] != 'PHARMACEUTICALS' or row[11] != 'CANON':
+        if source_category is None:
+            source_category = row[0]
+        if (name in found or row[0] not in ('PHARMACEUTICALS', 'MEDICAL')
+                or row[0] != source_category or row[11] != 'CANON'):
             raise ValueError('Duplicated or unapproved pharmaceutical listing')
         found.add(name)
         expected = ' '.join(rules[1:]) if name in enhancements else rules[0]
