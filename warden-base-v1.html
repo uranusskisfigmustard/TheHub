@@ -45,7 +45,7 @@ main{max-width:1180px;margin:auto;padding:18px}.panel{border:1px solid var(--lin
 .mactions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 @media(max-width:760px){.metrics{grid-template-columns:1fr 1fr}.grid,.calc,.rewardfields{grid-template-columns:1fr}.span2,.rewardfields .wide{grid-column:auto}.history,.auditrow{grid-template-columns:1fr 1fr}.money{text-align:left}.rowactions{justify-content:flex-start}}
 </style>
-</head>
+<style>#gsc-panel section{border-top:1px solid var(--line);padding:12px 0}#gsc-panel label{display:block;margin:8px 0}#gsc-panel input:not([type=checkbox]),#gsc-panel select,#gsc-panel textarea{display:block;width:100%;padding:8px;background:#111315;color:inherit;border:1px solid #3a3f43;font:inherit}#gsc-panel button,#gsc-open{cursor:pointer;padding:8px;margin:4px;border:1px solid #d4a84b;background:#24221c;color:inherit;font:inherit}#gsc-panel button:disabled{opacity:.45}#gsc-panel pre{white-space:pre-wrap;overflow-wrap:anywhere}#gsc-panel [hidden]{display:none!important}</style></head>
 <body>
 <header><div class="top"><div><h1>The Hub // Warden Console</h1><div class="sub">Private campaign administration — closeout v1.2 // audited progression rewards</div></div><div class="actions"><button id="playerPage" class="btn return">RETURN TO PLAYER PAGE</button><button id="refresh" class="btn hidden">REFRESH</button><a id="shipRepairEditor" class="btn hidden" href="warden-ship-repairs.html" style="text-decoration:none">SHIP REPAIRS</a><button id="lock" class="btn danger hidden">LOCK</button></div></div></header>
 <div class="statusbar"><div class="statusin"><span id="status">WARDEN AUTHENTICATION REQUIRED</span><span id="date"></span></div></div>
@@ -54,7 +54,7 @@ main{max-width:1180px;margin:auto;padding:18px}.panel{border:1px solid var(--lin
 <section id="console" class="hidden">
 <div class="metrics"><div class="metric"><span class="label">ACTIVE CONTRACTS</span><strong id="ac">0</strong></div><div class="metric"><span class="label">RECENT CLOSEOUTS</span><strong id="hc">0</strong></div><div class="metric"><span class="label">AUDIT EVENTS</span><strong id="auc">0</strong></div><div class="metric"><span class="label">PAYOUT METHOD</span><strong style="font-size:.9rem">EXISTING WAGES LEDGER</strong></div></div>
 <div id="consoleResult" class="notice hidden"></div>
-<section class="panel" style="margin-top:15px"><h2>Contracts Awaiting Closeout</h2><div id="cards" class="cards"></div><button id="gsc-open" class="btn" type="button">CORPORATE SETTLEMENT / RECONCILIATION</button><div id="gsc-panel" hidden><button id="gsc-load" class="btn" type="button">REFRESH CORPORATE RECORDS</button><p id="gsc-notice" role="status" aria-live="polite"></p>
+<section class="panel" style="margin-top:15px"><h2>Contracts Awaiting Closeout</h2><div id="cards" class="cards"></div><button id="gsc-open" class="btn" type="button">CORPORATE SETTLEMENT / RECONCILIATION</button><div id="gsc-panel" hidden style="margin-top:16px"><button id="gsc-load" class="btn" type="button">REFRESH CORPORATE RECORDS</button><p id="gsc-notice" role="status" aria-live="polite"></p>
 <div id="gsc-workspace" hidden>
 <section><h2>Corporate qualification</h2><p id="gsc-skills" class="muted"></p><p>New contracts use the pooled active employee Skills. Commission is fixed at acceptance (20–40%, default 30%).</p></section>
 <section><h2>Corporate contract portfolio</h2><div id="gsc-portfolio"></div><p class="muted">Recent history follows the Warden feed. Use the exact contract ID for older settlement reconciliation.</p></section>
@@ -157,7 +157,7 @@ if(loadSession())enter().catch(()=>lock());else lock();
 (() => {
 'use strict';
 const $=id=>document.getElementById('gsc-'+id), key='mothership_hub_warden_session_v1', expiryKey='mothership_hub_warden_session_expiry_v1';
-let setup=null, feed=null, settlement=null, busy=false;
+let setup=null, feed=null, settlement=null, busy=false, generation=0;
 const money=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' cr';
 const session=()=>{const t=localStorage.getItem(key)||'', exp=Number(localStorage.getItem(expiryKey)||0);if(!t||(exp&&exp<=Date.now()))throw Error('Warden authentication required. Unlock the Warden Console.');return t};
 const api=async(action,args={})=>{const r=await window.HubWardenApi.request(action,{...args,session:session()},{timeoutMs:60000});if(!r?.ok){const e=Error(String(r?.error||r?.message||'Request failed.'));e.payload=r;throw e;}return r};
@@ -174,7 +174,7 @@ function renderPortfolio(){const box=$('portfolio');box.replaceChildren();const 
 function renderContract(){invalidateSettlement();const c=activeContract();$('contractInfo').textContent=c?[c.title,c.basePay,c.contractId].filter(Boolean).join(' | '):'';}
 async function refresh(){
  invalidateSettlement();$('workspace').hidden=true;setup=null;feed=null;msg('Checking authenticated corporate service…');
- const [s,f]=await Promise.all([api('gscsetup'),api('wardenfeed')]);
+ const epoch=generation; const [s,f]=await Promise.all([api('gscsetup'),api('wardenfeed')]); if(epoch!==generation)throw Error('Session changed; reopen corporate settlement.'); session();
  if(s.model!=='POOLED'||!Array.isArray(s.skills)||!Array.isArray(f.active))throw Error('Pooled corporate backend not installed. No settlement can be submitted.');
  setup=s;feed=f;$('skills').textContent='Pooled Skills: '+(s.skills.join(', ')||'None recorded');
  const contract=$('contract');contract.replaceChildren(opt('','Select active corporate contract'));actives().forEach(c=>contract.append(opt(c.contractId,c.title+' — '+c.contractId)));$('closed').value=f.campaignDate||'';$('released').value=f.campaignDate||'';renderPortfolio();renderContract();
@@ -186,7 +186,7 @@ function paymentArgs(){return {contract:$('contract').value,gross:$('gross').val
 $('settleForm').onsubmit=e=>{e.preventDefault();run(async()=>{invalidateSettlement();const args=paymentArgs();const r=await api('gscsettlementprepare',args);settlement={args,expected:r.expected};const x=r.data;show('settlementResult','Gross: '+money(x.gross)+'\nGSC ('+x.commission+'%): '+money(x.company)+'\nEmployee pool: '+money(x.employeePool)+'\n'+'\nBusiness cash: '+money(x.cashBefore)+' → '+money(x.cashAfter)+'\nExisting business debt: '+money(x.debt)+'\n'+(r.settlementEnabled?'READY FOR EXPLICIT COMMIT':'ADVANCED SHEETS SERVICE UNAVAILABLE'));msg('Settlement preview only. No payment posted.');});};
 $('commit').onclick=()=>run(async()=>{if(!settlement)throw Error('Prepare again before committing.');if(!window.confirm('Confirm actual release and post corporate settlement? This writes the company commission and collective employee earnings records.'))return;const p=settlement;settlement=null;const r=await api('gscsettlementcommit',{...p.args,expected:p.expected,confirmation:'WARDEN CONFIRMED ACTUAL RELEASE'});await refresh();document.getElementById('refresh')?.click();show('settlementResult','VERIFIED: '+r.verified.receipt+'\nCompany: '+money(r.verified.company)+'\nCollective employee compensation: '+money(r.verified.employeeTotal)+'\nRefresh business statement and record actual Timeline event.');msg('Settlement posted and verified.');},e=>{settlement=null;const p=e.payload;show('settlementResult',String(e.message||e)+(p?.receipt?'\nReceipt: '+p.receipt:'')+'\nDo not retry payment blindly. Refresh records and reconcile the exact contract ID.');});
 $('reconcile').onclick=()=>run(async()=>{const id=$('reconcileId').value.trim();if(!id)throw Error('Exact contract ID required.');const r=await api('gscreconcileboard',{contract:id});show('reconcileResult','VERIFIED: '+r.verified.receipt+'\nNo payment written.');await refresh();});
-document.getElementById('gsc-open').onclick=()=>window.HubGscCloseout.open();window.HubGscCloseout={open:async c=>{const panel=document.getElementById('gsc-panel');panel.hidden=false;panel.scrollIntoView({block:'start'});await run(async()=>{await refresh();if(c){$('contract').value=c.contractId;renderContract();}})},clear:()=>{setup=null;feed=null;invalidateSettlement();$('workspace').hidden=true;document.getElementById('gsc-panel').hidden=true;}};
+document.getElementById('gsc-open').onclick=()=>window.HubGscCloseout.open();window.HubGscCloseout={open:async c=>{const panel=document.getElementById('gsc-panel');panel.hidden=false;panel.scrollIntoView({block:'start'});await run(async()=>{await refresh();if(c){$('contract').value=c.contractId;renderContract();}})},clear:()=>{generation++;setup=null;feed=null;invalidateSettlement();$('workspace').hidden=true;document.getElementById('gsc-panel').hidden=true;}};
 })();
 </script></body>
 </html>
