@@ -78,12 +78,12 @@ Warden.define('factions', (app) => {
     $('facReason').value = '';
     document.querySelectorAll('#facModal textarea').forEach((x) => (x.oninput = invalidate));
     $('facModal').classList.remove('hidden');
-    window.HubDialog.open($('facModal'), $('facX'));
+    window.HubDialog?.open($('facModal'), $('facX'));
     document.body.style.overflow = 'hidden';
   }
   function close() {
     $('facModal').classList.add('hidden');
-    window.HubDialog.close($('facModal'));
+    window.HubDialog?.close($('facModal'));
     document.body.style.overflow = '';
     S.preview = null;
   }

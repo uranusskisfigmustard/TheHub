@@ -967,7 +967,7 @@ COMPENSATION
       if (!modal || modal.dataset.busy === '1') return;
       modal.classList.add('hidden');
       setModalOpen(false);
-      window.HubDialog.close(modal);
+      window.HubDialog?.close(modal);
       state.acceptance = null;
     }
 
@@ -1059,7 +1059,7 @@ COMPENSATION
       modal.classList.remove('hidden');
       setModalOpen(true);
       setAcceptanceBusy(true);
-      window.HubDialog.open(modal, modal.querySelector('[data-accept-close]'));
+      window.HubDialog?.open(modal, modal.querySelector('[data-accept-close]'));
       try {
         const setup = await postRequest('setup', { job: jobId }, 30000);
         if (!setup?.ok || !Array.isArray(setup.characters) || !setup.characters.length) {
@@ -1280,7 +1280,7 @@ COMPENSATION
       if (!modal || modal.dataset.busy === '1') return;
       modal.classList.add('hidden');
       setModalOpen(false);
-      window.HubDialog.close(modal);
+      window.HubDialog?.close(modal);
       state.requestItem = null;
     }
 
@@ -1312,7 +1312,7 @@ COMPENSATION
       modal.classList.remove('hidden');
       setModalOpen(true);
       setRequestBusy(true);
-      window.HubDialog.open(modal, modal.querySelector('[data-request-close]'));
+      window.HubDialog?.open(modal, modal.querySelector('[data-request-close]'));
       try {
         if (!state.requestCharacters.length) {
           const setup = await postRequest('classifiedrequestsetup', {}, 30000);

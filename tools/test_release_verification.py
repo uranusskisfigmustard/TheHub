@@ -26,7 +26,9 @@ class ReleaseTests(unittest.TestCase):
     def test_warden_order(self):
         source=(r.ROOT/"warden.html").read_text()
         r.check_warden(source)
-        for change in (source.replace("warden-api.js","wrong.js"),
+        for change in (source.replace("hub-access.css","wrong.css"),
+                       source.replace("hub-dialog.js","wrong.js"),
+                       source.replace("warden-api.js","wrong.js"),
                        source.replace("warden/briefing.js","warden/dashboard.js"),
                        source.replace("defer","async",1),
                        source.replace("warden-api.js","https://fixture.invalid/warden-api.js"),

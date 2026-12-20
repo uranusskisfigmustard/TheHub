@@ -67,6 +67,10 @@
   body .wc-recent-btn {
     min-height: 32px !important;
   }
+  /* Avoid placeholder heights clipping offscreen contract actions. */
+  #cards .card, .panel:has(> #cards) {
+    content-visibility: visible;
+  }
   body #cards button[data-r] {
     min-height: 40px !important;
   }
@@ -90,6 +94,7 @@
     max-width: 100%;
     min-height: 40px;
   }
+  body[data-warden-connection] header .actions button.btn,
   body button:not(.metric),
   body .btn {
     min-height: 40px !important;
@@ -106,6 +111,9 @@
   .purchase-modal-card {
     max-height: calc(100dvh - 20px);
     padding: 16px;
+  }
+  [role='dialog'] :is(.mactions, .adjactions) {
+    position: static;
   }
   .hub-secondary-link {
     overflow-wrap: anywhere;

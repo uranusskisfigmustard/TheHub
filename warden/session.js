@@ -98,7 +98,7 @@ Warden.define('sessionClose', (app) => {
     ++contextLoad;
     const m = $('sessionCloseModal');
     if (m) m.classList.add('hidden');
-    window.HubDialog.close($('sessionCloseModal'));
+    window.HubDialog?.close($('sessionCloseModal'));
     document.body.style.overflow = '';
     invalidate();
   }
@@ -132,7 +132,7 @@ Warden.define('sessionClose', (app) => {
     $('sessionClosePreview').classList.add('hidden');
     $('sessionCloseResult').className = 'notice hidden';
     $('sessionCloseModal').classList.remove('hidden');
-    window.HubDialog.open($('sessionCloseModal'), $('sessionCloseX'));
+    window.HubDialog?.open($('sessionCloseModal'), $('sessionCloseX'));
     $('sessionCloseModal').querySelector('.shell').scrollTop = 0;
     $('sessionCloseX').focus({ preventScroll: true });
     document.body.style.overflow = 'hidden';

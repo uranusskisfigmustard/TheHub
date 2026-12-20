@@ -72,12 +72,12 @@ Warden.define('npcs', (app) => {
       .querySelectorAll('#npcModal input,#npcModal textarea,#npcModal select')
       .forEach((x) => (x.oninput = invalidate));
     $('npcModal').classList.remove('hidden');
-    window.HubDialog.open($('npcModal'), $('npcX'));
+    window.HubDialog?.open($('npcModal'), $('npcX'));
     document.body.style.overflow = 'hidden';
   }
   function close() {
     $('npcModal').classList.add('hidden');
-    window.HubDialog.close($('npcModal'));
+    window.HubDialog?.close($('npcModal'));
     document.body.style.overflow = '';
     S.preview = null;
   }

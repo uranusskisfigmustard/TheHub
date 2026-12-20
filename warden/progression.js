@@ -82,12 +82,12 @@ Warden.define('adjustments', (app) => {
     $('adjReason').value = '';
     invalidate();
     $('adjustModal').classList.remove('hidden');
-    window.HubDialog.open($('adjustModal'), $('adjX'));
+    window.HubDialog?.open($('adjustModal'), $('adjX'));
     document.body.style.overflow = 'hidden';
   }
   function closeModal() {
     $('adjustModal').classList.add('hidden');
-    window.HubDialog.close($('adjustModal'));
+    window.HubDialog?.close($('adjustModal'));
     document.body.style.overflow = '';
     invalidate();
   }
@@ -250,12 +250,12 @@ Warden.define('progression', (app) => {
       .querySelectorAll('#progFields input,#progFields textarea,#progFields select')
       .forEach((x) => x.addEventListener('input', invalidate));
     $('progModal').classList.remove('hidden');
-    window.HubDialog.open($('progModal'), $('progX'));
+    window.HubDialog?.open($('progModal'), $('progX'));
     document.body.style.overflow = 'hidden';
   }
   function close() {
     $('progModal').classList.add('hidden');
-    window.HubDialog.close($('progModal'));
+    window.HubDialog?.close($('progModal'));
     document.body.style.overflow = '';
     S.preview = null;
   }

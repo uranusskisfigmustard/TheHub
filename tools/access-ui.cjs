@@ -244,8 +244,8 @@ async function run(browser, width, height) {
     const buttons = {
       contracts: ['[data-r="0"]'],
       session: ['#openSessionClose'],
-      npcs: ['#npcEdit'],
-      factions: ['#facEdit'],
+      npcs: ['.wc-npc-action'],
+      factions: ['.wc-fac-action'],
       progression: ['#progTraining', '#progCredential', '#openAdjustment'],
     };
     for (const trigger of buttons[key] || []) await dialog(page, 'wc-' + trigger, trigger);

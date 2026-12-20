@@ -130,6 +130,12 @@ def run():
             errors.append(f"{path.name}: missing #playerShell mount")
         if "player-shell.css" not in page.stylesheets:
             errors.append(f"{path.name}: missing shared player-shell.css")
+        if page.stylesheets.count("hub-access.css") != 1 or page.stylesheets[-1] != "hub-access.css":
+            errors.append(f"{path.name}: load hub-access.css once after page styles")
+        for controller in ("board.js", "purchases.js"):
+            if controller in page.scripts and (page.scripts.count("hub-dialog.js") != 1
+                    or page.scripts.index("hub-dialog.js") > page.scripts.index(controller)):
+                errors.append(f"{path.name}: load hub-dialog.js once before {controller}")
         if "player-routes.js" not in page.scripts:
             errors.append(f"{path.name}: missing player-routes.js")
         if "player-shell.js" not in page.scripts:
