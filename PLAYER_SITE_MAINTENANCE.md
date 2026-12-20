@@ -7,7 +7,7 @@ For console ownership, tests and recovery see [Warden maintenance](WARDEN_ARCHIT
 All player-facing pages in TheHub must expose the unobtrusive bottom-right
 "//" link to warden.html. This is a standing site rule.
 
-The link is owned by **player-shell.js** and styled in **player-shell.css**.
+The link is owned by **player-shell.js** and styled in **player-shell.css** and **hub-access.css**.
 Do not manually copy it to new pages: the shared shell adds it automatically
 and avoids duplicates from the older Contracts and Classifieds markup.
 
@@ -19,8 +19,9 @@ When adding a player page:
    <div id="playerShell"></div>.
 4. Load player-shell.css, player-routes.js, and player-shell.js;
    player-routes.js must load before player-shell.js.
-5. Run `python3 tools/player_assets.py --write` and check mobile layout.
-6. Run: python3 tools/check-player-pages.py
+5. Include the skip link and target from index.html. Load hub-access.css after page styles.
+6. Run `python3 tools/player_assets.py --write` and check mobile layout.
+7. Run `python3 tools/check-player-pages.py`.
 
 GitHub Actions runs this check on changes to player pages or shared navigation
 assets and flags missing or broken shortcut wiring. It also ensures that newly
@@ -29,6 +30,15 @@ Only the listed legacy Warden, template, and test HTML files are exempt.
 
 GitHub Actions detects problems but does not, by itself, prevent direct pushes
 or deployment unless repository protections require its check to pass.
+
+## Mobile and keyboard checks
+
+- `hub-access.css` owns shared focus, touch, reduced-motion and narrow-screen overrides. Keep layout fixes local to the overflowing controls. Preserve horizontal scrolling within wide tables and statements, with a named focusable container. Keep the Warden shortcut accessible.
+- Use the browser's built-in behavior for native dialogs. For custom overlays load `hub-dialog.js` before the controller. After showing an overlay call `HubDialog.open(root, cancelButton)`. After successful dismissal call `HubDialog.close(root)`. Pass the actual disabled-aware cancel or close button. The owner still handles busy state, locks, preview invalidation and commit. Keep a visible title or accessible name.
+- Regenerate player asset keys. Refresh changed references in both Warden entry points with the first 16 characters of each file's SHA-256. Check the ordered graph with `python3 tools/check-production.py`.
+- GitHub Actions runs `tools/access-ui.cjs` using local fixtures, Chrome, Playwright and axe-core. Exercise all production entry points, including both Warden pages, at 320 × 640, 640 × 360 and 1280 × 850. Check the SCREEN and AXE output, skip navigation, Tab in both directions, Escape, return focus, field sizing and overflow. Keep the request allowlist, fixture transport, blocked service workers and content security policy. Never supply live credentials.
+- During ordinary use, check visible keyboard focus, zoom, scrolling with the phone keyboard open and screen reader announcements. Do not perform campaign transactions for a test. Automated scans cover specific fixture states and cannot certify accessibility.
+- Task 9 rollback starts at `2b201497bd1add414db1c42ffa923b8f5744aefd`. On a recovery branch from current main, inspect the range through the recorded Task 9 release. Revert only Task 9 commits newest first. Preserve later work. Rerun checks, promote and verify the resulting Pages revision and hashes.
 
 ## Home and buyer isolation
 

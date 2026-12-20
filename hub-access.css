@@ -68,7 +68,8 @@
     min-height: 32px !important;
   }
   /* Avoid placeholder heights clipping offscreen contract actions. */
-  #cards .card, .panel:has(> #cards) {
+  #cards .card,
+  .panel:has(> #cards) {
     content-visibility: visible;
   }
   body #cards button[data-r] {
@@ -112,8 +113,20 @@
     max-height: calc(100dvh - 20px);
     padding: 16px;
   }
+  body [role='dialog'] :has(> .mhead) {
+    max-height: calc(100dvh - 24px) !important;
+    overflow-wrap: anywhere;
+    padding: 14px !important;
+  }
+  [role='dialog'] .mhead > div,
+  [role='dialog'] label {
+    min-width: 0;
+  }
   [role='dialog'] :is(.mactions, .adjactions) {
     position: static;
+    margin-inline: 0 !important;
+    margin-bottom: 0 !important;
+    padding: 12px 0 0 !important;
   }
   .hub-secondary-link {
     overflow-wrap: anywhere;

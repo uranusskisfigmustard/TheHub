@@ -2,9 +2,11 @@
 
 ## Current production path
 
-Edit `warden.html` directly. It owns the locked shell, forms and modals. Styles load in cascade order from `warden/base.css`, the existing player visual and performance sheets, then `warden/components.css`. Keep layout rules out of request code. There is no build step. The separate ship page remains a second release root.
+See [shared keyboard, mobile and recovery checks](PLAYER_SITE_MAINTENANCE.md#mobile-and-keyboard-checks) for the player pages, Warden Console and separate repair editor.
 
-Deferred script order is pinned in `tools/check-production.py`. The existing `warden-api.js` supplies HubApi. All other files below live under `warden/`. Domain files register factories. `start.js` lists the complete initialization order. Update the shell, registry and graph test together when adding modules. Do not launch a second bootstrap.
+Edit `warden.html` directly. It owns the locked shell, forms and modals. Styles load in cascade order from `warden/base.css`, the existing player visual and performance sheets, then `warden/components.css` and the shared `hub-access.css`. Keep layout rules out of request code. There is no build step. The separate ship page remains a second release root.
+
+Deferred script order is pinned in `tools/check-production.py`. The shared `hub-dialog.js` manages focus and delegates Escape to the owning cancel control. It never sends a request. The existing `warden-api.js` supplies HubApi. All other files below live under `warden/`. Domain files register factories. `start.js` lists the complete initialization order. Update the shell, registry and graph test together when adding modules. Do not launch a second bootstrap.
 
 | Owner | Responsibilities and integration points |
 |---|---|
@@ -32,7 +34,7 @@ The legacy root-level patch files, base HTML and POST bridge are retained for ro
 
 1. Use a maintenance branch. Run the validation workflow including the offline negative tests, API guards, runtime, closeout and isolated Chrome tests. Keep mock responses and network denial in place. Run the protected-route smoke workflow using read-only and authentication-rejection checks only.
 2. Check five navigation groups, search, modal gating, lock and page width at 1280 and 390 pixels. Desktop fixtures also exercise simulated mutations, failures and recovery. Compare the same post-ready two-second sample, including authentication. Baseline run [50655205395](https://github.com/uranusskisfigmustard/TheHub/actions/runs/50655205395) recorded 30 and 33 calls respectively. The consolidated fixture expects 11 each. This measures requests, not elapsed production time.
-3. The console uses 19 external scripts and four stylesheets versus 36 scripts, two stylesheets and one fetched base page. The release graph covers 14 entry pages, 126 assets (including 41 directory images), 11 inline blocks and six snapshots. Review any changes to those counts. Require the explicit live verification result for the promoted SHA after Pages deploys. A superseded run is insufficient.
+3. The console uses 20 external scripts and five stylesheets versus 36 scripts, two stylesheets and one fetched base page. The release graph covers 14 entry pages, 128 assets (including 41 directory images), 11 inline blocks and six snapshots. Review any changes to those counts. Require the explicit live verification result for the promoted SHA after Pages deploys. A superseded run is insufficient.
 4. At both widths, exercise direct links, audit and closeout filters, service details, preview refusal, feed errors, empty results, partial reads, retry and lock. The first review row should begin within the initial viewport.
 5. Have the Warden check authenticated display, preview cancellation and lock. Reserve live commits for actual approved work.
 

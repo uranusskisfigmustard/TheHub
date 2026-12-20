@@ -137,6 +137,13 @@ async function inspect(page, name) {
         ),
       ),
     };
+    if (res.clipped.length)
+      res.edges = unique(
+        els.filter((e) => {
+          const box = e.parentElement?.closest('.shell,.adjshell,.progshell,.npcshell,.facshell');
+          return box && rect(e).right > rect(box).right;
+        }),
+      );
     const out = await axe.run(document, {
       runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
       resultTypes: ['violations'],
@@ -154,9 +161,30 @@ async function inspect(page, name) {
   results.push({ name, ...info });
 }
 async function dialog(page, name, trigger) {
-  await page.click(trigger);
+  console.log('OPEN', name);
+  const button = page.locator(trigger).first();
+  await button.waitFor();
+  assert.ok(await button.isEnabled(), name);
+  await button.focus();
+  await page.keyboard.press('Enter');
   const box = page.locator('[role=dialog][aria-modal=true]:visible');
-  await box.waitFor();
+  await box.waitFor().catch(async (err) => {
+    console.log(
+      'DIALOG ERROR',
+      name,
+      errors,
+      await page.evaluate(() => [
+        document.activeElement.id,
+        ...Array.from(document.querySelectorAll('[role=dialog],#progModal'), (e) => [
+          e.id,
+          e.className,
+          e.getAttribute('aria-modal'),
+          e.getBoundingClientRect().width,
+        ]),
+      ]),
+    );
+    throw err;
+  });
   if (name === 'board') await page.waitForSelector('[data-accept-character]:enabled');
   if (name === 'classifieds') await page.waitForSelector('[data-request-character]:enabled');
   await inspect(page, name + '-dialog');
@@ -179,7 +207,7 @@ async function run(browser, width, height) {
   const ctx = await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block' });
   await ctx.route('**/*', routeLocal);
   const page = await ctx.newPage();
-  page.setDefaultTimeout(5000);
+  page.setDefaultTimeout(9000);
   page.on('pageerror', (e) => errors.push(e.message));
   async function visit(name) {
     await page.goto(origin + '/' + name + '.html');
@@ -270,9 +298,14 @@ async function run(browser, width, height) {
 (async () => {
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   try {
-    await run(browser, 320, 640);
-    await run(browser, 1280, 850);
-    await run(browser, 640, 360);
+    const outcomes = await Promise.allSettled(
+      [
+        [320, 640],
+        [1280, 850],
+        [640, 360],
+      ].map(([w, h]) => run(browser, w, h)),
+    );
+    for (const outcome of outcomes) if (outcome.status === 'rejected') throw outcome.reason;
     const failures = results.filter(
       (s) =>
         s.overflow > 1 ||
