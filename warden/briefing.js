@@ -27,12 +27,10 @@ Warden.define('briefing', (app) => {
     factions: ['factions', 'factionManager'],
     session: ['session', 'sessionClosePanel'],
     gsc: ['contracts', 'gsc-open'],
-    reference: ['reference', 'wcReferencePanel'],
-    dashboard: ['dashboard', 'wcLiveDashboard'],
   };
   function reveal(target) {
     if (!target) return;
-    target.tabIndex = -1;
+    if (!target.matches('button,input,summary')) target.tabIndex = -1;
     target.focus({ preventScroll: true });
     const top = document.querySelector('header');
     const offset = getComputedStyle(top).position === 'sticky' ? top.offsetHeight : 0;
@@ -50,7 +48,8 @@ Warden.define('briefing', (app) => {
     const route = routes[action];
     if (!route) return;
     const [key, id] = route;
-    app.workspace.set(key);
+    if (app.workspace.current() !== key) app.workspace.set(key);
+    if (action === 'gsc') return window.HubGscCloseout.open();
     resetFilter(id);
     let target = $(id);
     if (index !== undefined && /^\d+$/.test(index)) {

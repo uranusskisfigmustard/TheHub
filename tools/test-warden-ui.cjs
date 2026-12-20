@@ -50,6 +50,7 @@ async function exercise(browser, width) {
     console.log(width, stats);
     assert.equal(stats.nav, 5);
     assert.ok(stats.width <= width + 1, 'horizontal overflow');
+    await briefing(page, width);
     for (const key of ['world', 'campaign', 'admin', 'dashboard', 'operations'])
       await page.click('[data-wc-group=' + key + ']');
     await page.click('[data-wc-workspace=session]');
@@ -67,6 +68,17 @@ async function exercise(browser, width) {
     if (width === 1280) await transactions(page);
     else await page.click('#lock');
     await page.waitForSelector('body[data-warden-connection=auth]');
+    for (const id of [
+      'wcReviewList',
+      'wcContractList',
+      'wcCrewList',
+      'wcChecks',
+      'wcSessionPrep',
+      'wcrCards',
+      'wcSessionReceipt',
+      'sessionClosePreview',
+    ])
+      assert.equal(await page.textContent('#' + id), '', id + ' after lock');
     assert.deepEqual(denied, []);
     assert.deepEqual(errors, []);
   } finally {
@@ -104,6 +116,14 @@ function simulate() {
       submissions: [],
       campaignDate: '2237-010',
     };
+    if (
+      window.partial &&
+      ['wardenclassifiedrequests', 'wardensubmissions', 'wardenfactionfeed', 'wardensessionpreview'].includes(
+        action,
+      )
+    )
+      return { ok: false, error: 'Simulated unavailable' };
+    if (action === 'wardensessionclose') return { ok: true, sessionNumber: 11, receipt: 'sample-receipt' };
     if (action === 'wardenshiprepairsget' || action === 'wardenshiprepairscommit') {
       return {
         ok: true,
@@ -159,6 +179,10 @@ function simulate() {
         return new Promise((resolve) => (window.delayed = () => resolve({ ...base, active: [] })));
       return {
         ...base,
+        audit: [
+          { state: 'FAILED', transactionId: 'test-receipt', title: 'Recheck fixture' },
+          { state: 'COMMITTED', transactionId: 'done' },
+        ],
         rewardOptions: { contacts: [{ name: 'Test Contact' }] },
         active: [
           sample,
@@ -264,7 +288,34 @@ function simulate() {
       return {
         ...base,
         characters: [{ name: 'One', currentStress: 3, minimumStress: 2 }],
-        activeTraining: [{ row: 7, canAdvance: true }],
+        finance: [
+          { name: 'One', interestDue: true, weeklyCurrent: true, nextInterestCheckpoint: '2237-012' },
+        ],
+        activeTraining: [
+          { row: 7, character: 'One', skill: 'Test', requirement: 'Review sample', canAdvance: true },
+        ],
+        suggestedSessionNumber: 11,
+        canCommit: !window.blockPreview,
+        stateMutations: JSON.parse(params.stateChanges || '[]').map((x) => ({
+          ...x,
+          from: 3,
+          to: x.value,
+          skill: 'Test',
+          fromCompleted: 1,
+          toCompleted: 2,
+          totalSessions: 3,
+        })),
+        context: {
+          finance: [
+            {
+              name: 'One',
+              interestDue: true,
+              interestReady: true,
+              nextInterestCheckpoint: '2237-012',
+              interestAmount: 12,
+            },
+          ],
+        },
         record: { sessionNumber: 1 },
         stateToken: 'session-review',
       };
@@ -290,6 +341,99 @@ function simulate() {
     return base;
   };
   window.HubApi = window.HubWardenApi = { request, requestOnce: request };
+}
+async function briefing(page, width) {
+  const dash = () => page.click('[data-wc-group=dashboard]');
+  const fit = async () =>
+    assert.ok(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+      'dashboard overflow',
+    );
+  await fit();
+  assert.equal(await page.textContent('#wcRequestCount'), '1');
+  assert.equal(await page.textContent('#wcReviewCount'), '3');
+  assert.ok(await page.isHidden('#wardenClassifiedRequestsPanel'));
+  assert.ok(await page.isHidden('#wcSourceIssues'));
+  assert.match(await page.textContent('#wcReviewList'), /Interest due/);
+  assert.match(await page.textContent('#wcContractList'), /1 submission/);
+  assert.match(await page.textContent('#wcBriefDate'), /Suggested session 11/);
+  const geometry = await page.evaluate(() =>
+    ['header', '.metrics', '#wcReviewList', '#wcCrewList'].map((s) => {
+      const r = document.querySelector(s).getBoundingClientRect();
+      return [s, Math.round(r.y), Math.round(r.width), Math.round(r.height)];
+    }),
+  );
+  console.log('Briefing geometry', width, geometry, await page.textContent('#wcSystemHealth'));
+  assert.ok(geometry[2][1] < 800);
+  await page.click('#wcSystemHealth');
+  assert.match(await page.textContent('#wcChecks'), /9.9/);
+  assert.ok(await page.isVisible('#wcChecks'));
+  await page.click('#wcDiagnostics summary');
+  await page.click('#wcReviewList [data-wc-go=requests]');
+  assert.ok(await page.isVisible('.wcr-card'));
+  assert.ok(await page.isHidden('#wcLiveDashboard'));
+  await dash();
+  await page.click('#wcContractList [data-row="0"]');
+  assert.ok(await page.isVisible('.warden-submission-text'));
+  assert.equal(await page.locator('#modal:not(.hidden)').count(), 0);
+  await dash();
+  await page.click('#wcReviewList [data-wc-go=audit]');
+  assert.ok(await page.isVisible('#audit'));
+  assert.ok(await page.isHidden('#wardenClassifiedRequestsPanel'));
+  await page.fill('input[aria-label^="Filter audit"]', 'test-receipt');
+  assert.equal(await page.locator('#audit .auditrow:visible').count(), 1);
+  await dash();
+  await page.click('.metrics [data-wc-go=history]');
+  await page.fill('input[aria-label^="Filter closeouts"]', 'CT-OLD');
+  assert.equal(await page.locator('#history .history:visible').count(), 1);
+  await dash();
+  await page.click('.wc-brief-actions [data-wc-go=session]');
+  assert.match(await page.textContent('#wcSessionPrep'), /Review sample/);
+  assert.ok(await page.isVisible('#openSessionClose'));
+  await dash();
+  await page.click('.wc-brief-actions [data-wc-go=close]');
+  await page.waitForSelector('#sessionClosePreviewBtn:enabled');
+  assert.ok(await page.isDisabled('#sessionCloseCommit'));
+  await page.click('[data-sc-field=scSummary]');
+  assert.ok(await page.isVisible('#scSummary'));
+  await page.click('[data-sc-field=scStructuredState]');
+  assert.ok(await page.isVisible('.scStress'));
+  await page.evaluate(() => (window.blockPreview = true));
+  await page.click('#sessionClosePreviewBtn');
+  assert.ok(await page.isDisabled('#sessionCloseCommit'));
+  await page.click('#sessionCloseCancel');
+  assert.ok(
+    await page.evaluate(() =>
+      calls.every(
+        (c) =>
+          !/(?:commit|resolve|rollback|sessionclose|adjustundo|wardenclose|wardenreject)$/.test(c.action),
+      ),
+    ),
+  );
+  await page.evaluate(() => {
+    window.partial = true;
+    window.blockPreview = false;
+  });
+  await page.click('#refresh');
+  await page.waitForSelector('#wcSourceIssues:not([hidden])');
+  await page.waitForFunction(() =>
+    document.querySelector('#wcSourceIssues').textContent.includes('session context'),
+  );
+  assert.match(await page.textContent('#wcSourceIssues'), /player submissions/);
+  assert.equal(await page.textContent('#wcRequestCount'), '—');
+  assert.equal(await page.locator('.wcr-card').count(), 0);
+  assert.equal(await page.textContent('#wcSystemHealth'), 'SYSTEM ATTENTION');
+  await page.evaluate(() => (window.partial = false));
+  await page.click('[data-wc-go=retry]');
+  await page.waitForFunction(
+    () =>
+      document.querySelector('#wcSourceIssues').hidden &&
+      document.querySelector('#wcRequestCount').textContent === '1',
+  );
+  await fit();
+  console.log(
+    'PASS: direct review links, audit and history filters, prep, refused preview, partial reads, recovery, no writes',
+  );
 }
 async function transactions(page) {
   const click = (selector) =>
@@ -405,7 +549,10 @@ async function transactions(page) {
   await change('#scSummary', 'Updated');
   assert.ok(await page.isDisabled('#sessionCloseCommit'));
   await click('#sessionClosePreviewBtn');
+  assert.match(await page.textContent('#sessionClosePreview'), /Stress 3 → 5/);
+  assert.match(await page.textContent('#sessionClosePreview'), /Eligible interest/);
   await click('#sessionCloseCommit');
+  assert.match(await page.textContent('#wcSessionReceipt'), /sample-receipt/);
   assert.equal((await last('wardensessionclose')).stateToken, 'session-review');
   await click('#sessionCloseCancel');
   await click('#wcRefModeEdit');

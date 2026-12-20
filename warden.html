@@ -15,13 +15,13 @@
 <script defer src="warden/console.js?v=dfe4277c259fc85b"></script>
 <script defer src="warden/corporate.js?v=20261220-4"></script>
 <script defer src="warden/rewards.js?v=20261220-4"></script>
-<script defer src="warden/session.js?v=b8e753a04c192ea6"></script>
+<script defer src="warden/session.js?v=569260f012958dbe"></script>
 <script defer src="warden/progression.js?v=20261220-4"></script>
 <script defer src="warden/npcs.js?v=20261220-4"></script>
 <script defer src="warden/factions.js?v=20261220-4"></script>
 <script defer src="warden/navigation.js?v=8423e9004a17334c"></script>
 <script defer src="warden/managers.js?v=20261220-4"></script>
-<script defer src="warden/briefing.js?v=8162236efa18adb7"></script>
+<script defer src="warden/briefing.js?v=191bd797e877691a"></script>
 <script defer src="warden/dashboard.js?v=e80ee8de6143dc03"></script>
 <script defer src="warden/contracts.js?v=53e469c9df492cd7"></script>
 <script defer src="warden/reference.js?v=20261220-4"></script>
@@ -40,6 +40,7 @@
 <main>
 <section id="auth" class="panel auth"><h2>Warden Authentication</h2><form id="authForm"><label class="label">WARDEN ACCESS CODE</label><input id="pin" class="field" type="password" autocomplete="current-password" required><button id="authBtn" disabled class="btn primary" style="margin-top:10px">UNLOCK WARDEN CONSOLE</button></form><div id="authResult" class="notice hidden"></div></section>
 <section id="console" class="hidden">
+<div id="wcSessionReceipt" class="notice ok" role="status" hidden></div>
 <div class="metrics" aria-label="Open a workspace">
   <button type="button" class="metric" data-wc-go="contracts"><span class="label">Active contracts</span><strong id="ac">—</strong></button>
   <button type="button" class="metric" data-wc-go="requests"><span class="label">Classified requests</span><strong id="wcRequestCount">—</strong></button>
