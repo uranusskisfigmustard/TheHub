@@ -91,12 +91,13 @@ class Exports(unittest.TestCase):
     def test_repair_comparison_is_by_id_and_does_not_assume_fixed_prices(self):
         a = dict(id='one', estimate=10, completion=25)
         b = dict(id='two', estimate=20, completion=0)
-        source = '<script type="application/json" id="repairData">' + json.dumps(dict(items=[a,b])) + '</script>'
-        self.assertTrue(export_audit.repair_match(source, dict(items=[b,a])))
-        for change in [dict(estimate=12), dict(completion=50), dict(id='new')]:
-            self.assertFalse(export_audit.repair_match(source, dict(items=[b,dict(a,**change)])))
+        source = '<script type="application/json" id="repairData">' + json.dumps(dict(asOf='2237-010', items=[a,b])) + '</script>'
+        self.assertTrue(export_audit.repair_match(source, dict(asOf='2237-010', items=[b,a])))
+        self.assertFalse(export_audit.repair_match(source, dict(asOf='2237-011', items=[a,b])))
+        for change in [dict(estimate=12), dict(completion=50), dict(id='new'), dict(status='Changed')]:
+            self.assertFalse(export_audit.repair_match(source, dict(asOf='2237-010', items=[b,dict(a,**change)])))
         with self.assertRaises(ValueError):
-            export_audit.repair_match(source, dict(items=[a,a]))
+            export_audit.repair_match(source, dict(asOf='2237-010', items=[a,a]))
 
     def test_cache_key_is_stable_until_bytes_change(self):
         path=self.root/'client.js'

@@ -8,6 +8,8 @@ on:
       - 'warden/**'
       - 'board.js'
       - 'board.html'
+      - 'ship-repairs.html'
+      - 'warden-ship-repairs.html'
       - 'index.html'
       - 'home.js'
       - 'purchases.js'

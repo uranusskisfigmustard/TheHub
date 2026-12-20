@@ -18,18 +18,18 @@ def fingerprint(action, rows):
     return hashlib.sha256(json.dumps(values, ensure_ascii=False).encode()).hexdigest()
 
 def repair_match(source, live):
-    """Compare approved fallback numbers by stable ID. A newer live update can differ."""
+    """Compare the public fallback by stable ID. A newer live update can differ."""
     import re
     block = re.search(r'<script type="application/json" id="repairData">(.*?)</script>', source, re.S)
     if not block:
         raise ValueError("Missing public repair fallback")
-    def amounts(data):
+    def indexed(data):
         items = data["items"]
-        by_id = {r["id"]: (r["estimate"], r["completion"]) for r in items}
+        by_id = {r["id"]: r for r in items}
         if len(by_id) != len(items):
             raise ValueError("Duplicate public repair ID")
-        return by_id
-    return amounts(json.loads(block[1])) == amounts(live)
+        return data["asOf"], by_id
+    return indexed(json.loads(block[1])) == indexed(live)
 
 def audit(action, payload):
     if action in FIELDS:
@@ -37,8 +37,8 @@ def audit(action, payload):
         print(f"{action} public rows={len(rows)} sha256={fingerprint(action, rows)}", flush=True)
     if action == "shiprepairsfeed":
         same = repair_match((ROOT/"ship-repairs.html").read_text(encoding="utf8"), payload["data"])
-        print("Ship estimates and completion match checkout" if same else
-              "REVIEW: live repair estimates or completion differ from fallback", flush=True)
+        print("Ship public fields and date match checkout" if same else
+              "REVIEW: live repair fields or date differ from fallback", flush=True)
     if action == "statements":
         from statement_sync import compare
         compare(payload)

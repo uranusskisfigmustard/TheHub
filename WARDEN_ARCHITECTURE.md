@@ -40,7 +40,7 @@ The legacy root-level patch files, base HTML and POST bridge are retained for ro
 
 ## Recovery
 
-The pre-Task 10 release is [eb83b6f](https://github.com/uranusskisfigmustard/TheHub/tree/eb83b6fdf9723fe20f737962c835ab41d36fb372). To undo the final verification changes, revert only the Task 10 commit on a recovery branch from current main. Review the cache references in both Warden pages, preserve subsequent assets and campaign records, then validate and verify the promoted revision. Keep the deployment audit as the record of exact releases.
+The pre-Task 10 release is [eb83b6f](https://github.com/uranusskisfigmustard/TheHub/tree/eb83b6fdf9723fe20f737962c835ab41d36fb372). To undo the final verification changes, revert only the Task 10 tooling and cache changes on a recovery branch from current main. Review the cache references in both Warden pages, preserve the approved repair snapshot and subsequent assets and campaign records, then validate and verify the promoted revision. Keep the deployment audit as the record of exact releases.
 
 For Task 6, the verified preceding release is `481e68ac88917bf058cf8aedc35dc440096201ca`. Branch from current main. Set TASK6_TIP to the deployed SHA in the deployment audit. Review the commit list, then run `git revert --no-commit 481e68ac88917bf058cf8aedc35dc440096201ca..$TASK6_TIP` for the contiguous Task 6 range only. Inspect the diff including the graph and tests. Commit, validate the branch, promote with an expected-head check and verify Pages at the new SHA. Preserve later unrelated work and all campaign records.
 

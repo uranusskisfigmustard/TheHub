@@ -44,6 +44,7 @@ function mock() {
         active: [{ title: 'Sample contract', contractId: 'DEMO-01', participants: ['John Sobieski'] }],
         history: [],
       };
+    if (action === 'shiprepairsfeed' && location.search === '?offline') throw new Error('Offline fixture');
     if (action === 'shiprepairsfeed')
       return {
         ok: true,
@@ -98,12 +99,33 @@ async function routeLocal(route) {
   if (file.startsWith('between-sessions-data'))
     return js('window.BETWEEN_SESSION_PERIODS=' + JSON.stringify({ sample: scenes }));
   if (['pharmaceuticals.js', 'special-requests.js'].includes(file)) return js('// fixture');
-  if (file.endsWith('.html'))
+  if (file.endsWith('.html')) {
+    let body = fs.readFileSync(file, 'utf8').replace(/<link[^>]+https:[^>]+>/g, '');
+    if (file === 'ship-repairs.html') {
+      const snapshot = {
+        asOf: '2237-010',
+        items: [
+          {
+            id: 'test',
+            system: 'Cached sample',
+            estimate: 100,
+            completion: 25,
+            status: 'Impaired',
+            effect: 'Fixture',
+          },
+        ],
+      };
+      body = body.replace(
+        /(<script type="application\/json" id="repairData">)[\s\S]*?(<\/script>)/,
+        '$1' + JSON.stringify(snapshot) + '$2',
+      );
+    }
     return route.fulfill({
       headers,
       contentType: 'text/html',
-      body: fs.readFileSync(file, 'utf8').replace(/<link[^>]+https:[^>]+>/g, ''),
+      body,
     });
+  }
   return route.fulfill({ headers, path: file });
 }
 async function inspect(page, name) {
@@ -221,8 +243,8 @@ async function run(browser, width, height) {
   const page = await ctx.newPage();
   page.setDefaultTimeout(9000);
   page.on('pageerror', (e) => errors.push(e.message));
-  async function visit(name) {
-    await page.goto(origin + '/' + name + '.html');
+  async function visit(name, search = '') {
+    await page.goto(origin + '/' + name + '.html' + search);
     await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
     await page.waitForFunction(() => document.readyState === 'complete');
     if (name !== 'warden-ship-repairs') {
@@ -259,6 +281,14 @@ async function run(browser, width, height) {
       await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
     if (name === 'index') await page.selectOption('#viewer', 'john');
     await inspect(page, name);
+    if (name === 'ship-repairs') {
+      assert.equal(await page.textContent('.ship-item h2'), 'Sample');
+      await visit(name, '?offline');
+      assert.match(await page.innerText('#repairRoot'), /CACHED SNAPSHOT/);
+      assert.equal(await page.textContent('.ship-item h2'), 'Cached sample');
+      assert.equal(await page.textContent('.ship-item .ship-progress strong'), '25%');
+      await inspect(page, 'repairs-offline');
+    }
     if (name === 'board' || name === 'classifieds') {
       const trigger = name === 'board' ? '[data-accept-job]' : '[data-request-classified]';
       await dialog(page, name, trigger);
@@ -318,7 +348,7 @@ async function run(browser, width, height) {
       ].map(([w, h]) => run(browser, w, h)),
     );
     for (const outcome of outcomes) if (outcome.status === 'rejected') throw outcome.reason;
-    assert.equal(results.length, 99);
+    assert.equal(results.length, 102);
     const failures = results.filter(
       (s) =>
         s.overflow > 1 ||
