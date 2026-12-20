@@ -42,13 +42,13 @@ def old_feed():
 class CampaignPublisherTests(unittest.TestCase):
     def baseline(self):
         posts = [
-            module.POST_HEADERS,
+            list(module.POST_HEADERS),
             make_post("existing", "PUBLIC", "2237-283"),
             make_post("future", "SCHEDULED", "2237-291"),
             make_post("unplayed", "DRAFT", ""),
         ]
         comments = [
-            module.COMMENT_HEADERS,
+            list(module.COMMENT_HEADERS),
             make_comment("existing", "1", "PUBLIC", "2237-283"),
             make_comment("existing", "2", "SCHEDULED", "2237-288"),
             make_comment("future", "1", "SCHEDULED", "2237-292"),
@@ -79,12 +79,20 @@ class CampaignPublisherTests(unittest.TestCase):
 
     def test_date_rollback_rejected(self):
         posts, comments, previous = self.baseline()
+        # Keep the proposed rows valid at the earlier date so the history guard,
+        # rather than the builder date gate, is the rule under test.
+        posts[1][module.POST_HEADERS.index("Posted Date")] = "2237-282"
+        comments[1][module.COMMENT_HEADERS.index("Posted Date")] = "2237-282"
         with self.assertRaisesRegex(ValueError, "roll back"):
             module.prepare_publication(posts, comments, "2237-282", previous)
 
     def test_history_removal_rejected(self):
         posts, comments, previous = self.baseline()
         posts[1][1] = "HOLD"
+        # Withhold the associated comments too, to exercise the history guard
+        # rather than the earlier orphan-comment validation.
+        comments[1][2] = "HOLD"
+        comments[2][2] = "HOLD"
         with self.assertRaisesRegex(ValueError, "remove historical posts"):
             module.prepare_publication(posts, comments, "2237-283", previous)
 
