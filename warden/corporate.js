@@ -93,8 +93,8 @@ Warden.define('corporate', (app) => {
       box.append(line);
     });
   }
-  // Mirror personal-closeout drafts without treating a selected status as
-  // proof of actual outcome or release. Ambiguous and complex pay is manual.
+  // Draft closeout text for Warden confirmation, not independent evidence.
+  // Ambiguous and complex pay is manual.
   function fixedGross(c, status) {
     const fixed = String(c.basePay || '')
       .trim()
@@ -133,6 +133,13 @@ Warden.define('corporate', (app) => {
       const employer = String(c.employer || '').trim();
       $('summary').value = status + ' — ' + (c.title || 'Contract') +
         (employer ? ' for ' + employer : '') + '. Closeout recorded for GSC.';
+    }
+    if (!manualDraftFields.has('outcome')) {
+      $('outcome').value = status + ' — ' + (c.title || 'Contract') + '. GSC contract closed with this status.';
+    }
+    if (!manualDraftFields.has('evidence')) {
+      $('evidence').value = 'Warden closeout attestation for ' + c.contractId +
+        ': actual outcome, accepted terms, earned compensation, chronology, release authorization and prior receipts verified at confirmation.';
     }
   }
   function renderContract() {
@@ -183,10 +190,13 @@ Warden.define('corporate', (app) => {
     $('precheck').checked = false;
     applyDraftDefaults();
   };
-  for (const id of ['gross', 'summary']) {
+  for (const id of ['gross', 'summary', 'outcome', 'evidence']) {
     $(id).addEventListener('input', () => manualDraftFields.add(id));
   }
-  $('settleForm').addEventListener('input', invalidateSettlement);
+  $('settleForm').addEventListener('input', (e) => {
+    invalidateSettlement();
+    if (e.target !== $('precheck')) $('precheck').checked = false;
+  });
   function paymentArgs() {
     return {
       contract: $('contract').value,
@@ -238,7 +248,7 @@ Warden.define('corporate', (app) => {
         if (!settlement) throw Error('Prepare again before committing.');
         if (
           !window.confirm(
-            'Confirm actual release and post corporate settlement? This writes the company commission and collective employee earnings records.',
+            'Confirm the actual outcome and verified release evidence, and post corporate settlement? This writes the company commission and collective employee earnings records.',
           )
         )
           return;

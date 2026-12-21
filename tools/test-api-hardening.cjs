@@ -106,6 +106,12 @@ const reply=(r,payload)=>send({parent:{parent:r.frame.contentWindow}},google,env
   assert.equal((await portrait).found,true);
   assert.equal(listeners.size,0);
 
+  const acceptBoard=read('board.js');
+  assert.match(acceptBoard,/const GSC_DEFAULT_COMMISSION = 25;/);
+  assert.ok(acceptBoard.includes('value="${GSC_DEFAULT_COMMISSION}"'));
+  assert.ok(acceptBoard.includes("modal.querySelector('[data-gsc-commission]').value = String(GSC_DEFAULT_COMMISSION);"));
+  assert.match(acceptBoard,/gscboardpreview', \{job: state\.acceptance\.jobId, participants, session, commission\}/);
+  assert.match(acceptBoard,/commission:state\.acceptance\.gscCommission,confirmation:/);
   const routes=[['board.html','board.js'],['index.html','home.js'],['classifieds.html','board.js'],['purchases.html','purchases.js'],
     ['contracts.html','contract-log-submissions.js'],['statements.html','statements.js']];
   for(const [page,client] of routes){
