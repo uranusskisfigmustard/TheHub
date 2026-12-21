@@ -1,8 +1,43 @@
 {
   "schemaVersion": 1,
-  "asOf": "2237-354",
+  "asOf": "2237-355",
   "publicationMode": "warden-curated",
   "posts": [
+    {
+      "id": "hub-ghost-20261221-provenance",
+      "visibility": "PUBLIC",
+      "date": "2237-355",
+      "category": "discussion",
+      "typeLabel": "FREIGHT / DISCUSSION",
+      "title": "That Kestrel wanted ad",
+      "source": "dockrat",
+      "summary": "Workers discuss how a recovered object might be authenticated.",
+      "body": [
+        "Anyone know what counts as proof for that Kestrel ghost wanted ad? say you find an old mug in a scrap bin. how would you prove where it came from?",
+        "not saying i've found one. just curious."
+      ],
+      "comments": [
+        {
+          "by": "packetreader",
+          "date": "2237-355",
+          "text": "Original recovery log, ideally. A story about a mug isn't the same as a record of where it was found."
+        }
+      ]
+    },
+    {
+      "id": "hub-disc-20261209-food",
+      "visibility": "PUBLIC",
+      "date": "2237-355",
+      "category": "discussion",
+      "typeLabel": "COMMUNITY / DISCUSSION",
+      "title": "I'm getting tired of eating the same thing",
+      "source": "canteenqueue",
+      "summary": "I'm getting tired of eating the same thing",
+      "body": [
+        "If somebody could grow decent food somewhere in this system and ship it here, would it actually be cheaper? Or would transport eat up whatever we saved?"
+      ],
+      "comments": []
+    },
     {
       "id": "hub-arc-20261126-ordinary",
       "visibility": "PUBLIC",
@@ -26,6 +61,36 @@
           "by": "bootsonthedeck",
           "date": "2237-354",
           "text": "a hook for my jacket. somewhere i can put things without moving someone else's things"
+        },
+        {
+          "by": "late_lift",
+          "date": "2237-355",
+          "text": "a light i can turn off from bed"
+        }
+      ]
+    },
+    {
+      "id": "hub-disc-20261209-clothes",
+      "visibility": "PUBLIC",
+      "date": "2237-353",
+      "category": "discussion",
+      "typeLabel": "COMMUNITY / CHAT",
+      "title": "Work clothes on a first date?",
+      "source": "late_lift",
+      "summary": "Work clothes on a first date?",
+      "body": [
+        "Serious question. If you're meeting somebody right after a shift, do you need to change first? Assume you're clean."
+      ],
+      "comments": [
+        {
+          "by": "same_hall",
+          "date": "2237-353",
+          "text": "Clean matters a lot more than fashionable."
+        },
+        {
+          "by": "bootsonthedeck",
+          "date": "2237-355",
+          "text": "depends whether the boots are coming too"
         }
       ]
     },
@@ -62,6 +127,11 @@
           "by": "quietbadge",
           "date": "2237-354",
           "text": "And if somebody said they don't want to stay in touch, respect that."
+        },
+        {
+          "by": "nightwalk",
+          "date": "2237-355",
+          "text": "I think I'd rather have a clear 'I can't promise when I'll reply' than an optimistic date that means nothing."
         }
       ]
     },
@@ -138,26 +208,6 @@
           "by": "redlamp",
           "date": "2237-354",
           "text": "I would like 'we haven't agreed yet' to be an acceptable answer for once."
-        }
-      ]
-    },
-    {
-      "id": "hub-disc-20261209-clothes",
-      "visibility": "PUBLIC",
-      "date": "2237-353",
-      "category": "discussion",
-      "typeLabel": "COMMUNITY / CHAT",
-      "title": "Work clothes on a first date?",
-      "source": "late_lift",
-      "summary": "Work clothes on a first date?",
-      "body": [
-        "Serious question. If you're meeting somebody right after a shift, do you need to change first? Assume you're clean."
-      ],
-      "comments": [
-        {
-          "by": "same_hall",
-          "date": "2237-353",
-          "text": "Clean matters a lot more than fashionable."
         }
       ]
     },
