@@ -27,3 +27,5 @@ features.between({});
 const accepted=ctx.acceptedRow({jobId:'J3',title:'Simple job',basePay:'500cr +1 Stress'});
 assert.equal(accepted.Pay,'500cr +1 Stress');assert.equal(ctx.kind(accepted),'simple');
 console.log('PASS: simple between-session job recognized from accepted contract with no player-page cache.');
+
+require('./test-gsc-closeout-prefill.cjs');

@@ -5,7 +5,9 @@ Warden.define('corporate', (app) => {
     feed = null,
     settlement = null,
     busy = false,
-    generation = 0;
+    generation = 0,
+    draftContractId = '',
+    manualDraftFields = new Set();
   const money = (n) =>
     Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' cr';
   const session = () => {
@@ -91,10 +93,58 @@ Warden.define('corporate', (app) => {
       box.append(line);
     });
   }
+  // Mirror personal-closeout drafts without treating a selected status as
+  // proof of actual outcome or release. Ambiguous and complex pay is manual.
+  function fixedGross(c, status) {
+    const fixed = String(c.basePay || '')
+      .trim()
+      .match(/^([\d,]+(?:\.\d{1,2})?)\s*cr(?:\s*[,;·+—-]?\s*\+?\s*1\s+Stress)?[.]?$/i);
+    if (!fixed) return '';
+    const amount = Number(fixed[1].replace(/,/g, ''));
+    if (!Number.isFinite(amount) || amount < 0 || !Number.isSafeInteger(Math.round(amount * 100)))
+      return '';
+    const components = Array.isArray(c.payoutComponents) ? c.payoutComponents : [];
+    if (components.length > 1) return '';
+    if (components.length === 1) {
+      const x = components[0];
+      if (!x || /DELAY|HOLD|HELD|CONTINGEN|BONUS/i.test(String(x.settlement || '') + ' ' + String(x.kind || '')) ||
+          /DELAY|HOLD|HELD|LATER|AUTOMATIC RELEASE/i.test(String(x.release_rule || ''))) return '';
+      if (x.amount !== undefined && x.amount !== null && x.amount !== '' && Number(x.amount) !== amount)
+        return '';
+      const defaults = Array.isArray(x.defaultWhenStatus) ? x.defaultWhenStatus.map(s => String(s).toUpperCase()) : [];
+      if (defaults.length) return defaults.includes(status.toUpperCase()) ? String(amount) : '0';
+    }
+    return status.toUpperCase() === 'COMPLETED' ? String(amount) : '0';
+  }
+  function resetDraft() {
+    manualDraftFields = new Set();
+    $('terminal').value = 'Completed';
+    for (const id of ['gross', 'summary', 'outcome', 'evidence']) $(id).value = '';
+    $('closed').value = feed?.campaignDate || '';
+    $('released').value = feed?.campaignDate || '';
+    $('precheck').checked = false;
+  }
+  function applyDraftDefaults() {
+    const c = activeContract();
+    if (!c) return;
+    const status = $('terminal').value;
+    if (!manualDraftFields.has('gross')) $('gross').value = fixedGross(c, status);
+    if (!manualDraftFields.has('summary')) {
+      const employer = String(c.employer || '').trim();
+      $('summary').value = status + ' — ' + (c.title || 'Contract') +
+        (employer ? ' for ' + employer : '') + '. Closeout recorded for GSC.';
+    }
+  }
   function renderContract() {
     invalidateSettlement();
     const c = activeContract();
+    const id = c?.contractId || '';
+    if (id !== draftContractId) {
+      resetDraft();
+      draftContractId = id;
+    }
     $('contractInfo').textContent = c ? [c.title, c.basePay, c.contractId].filter(Boolean).join(' | ') : '';
+    applyDraftDefaults();
   }
   async function refresh() {
     invalidateSettlement();
@@ -114,8 +164,8 @@ Warden.define('corporate', (app) => {
     const contract = $('contract');
     contract.replaceChildren(opt('', 'Select active corporate contract'));
     actives().forEach((c) => contract.append(opt(c.contractId, c.title + ' — ' + c.contractId)));
-    $('closed').value = f.campaignDate || '';
-    $('released').value = f.campaignDate || '';
+    draftContractId = '';
+    resetDraft();
     renderPortfolio();
     renderContract();
     $('workspace').hidden = false;
@@ -128,6 +178,14 @@ Warden.define('corporate', (app) => {
   }
   $('load').onclick = () => run(refresh);
   $('contract').onchange = renderContract;
+  $('terminal').onchange = () => {
+    invalidateSettlement();
+    $('precheck').checked = false;
+    applyDraftDefaults();
+  };
+  for (const id of ['gross', 'summary']) {
+    $(id).addEventListener('input', () => manualDraftFields.add(id));
+  }
   $('settleForm').addEventListener('input', invalidateSettlement);
   function paymentArgs() {
     return {
@@ -242,6 +300,8 @@ Warden.define('corporate', (app) => {
       generation++;
       setup = null;
       feed = null;
+      draftContractId = '';
+      resetDraft();
       invalidateSettlement();
       $('workspace').hidden = true;
       document.getElementById('gsc-panel').hidden = true;
