@@ -1,7 +1,8 @@
 (() => {
   'use strict';
 
-  const BUILD = '20261220-gsc3';
+  const BUILD = '20261221-gsc25';
+  const GSC_DEFAULT_COMMISSION = 25;
   const API = window.HubApi?.endpoint;
   const JOBS_CACHE = 'mothership_hub_jobs_v5';
   const CLASSIFIEDS_CACHE = 'mothership_hub_classifieds_v2';
@@ -901,7 +902,7 @@ COMPENSATION
             <div data-accept-characters class="board-character-list"></div>
             <div data-gsc-options class="board-modal-muted hidden" style="margin-top:12px">
               <p>GSC accepts as the sole corporate contractor. Qualification uses its pooled active employee Skills; the Warden resolves the mission.</p>
-              <label>GSC commission (%) <input data-gsc-commission type="number" min="20" max="40" step="0.01" value="30"></label>
+              <label>GSC commission (%) <input data-gsc-commission type="number" min="20" max="40" step="0.01" value="${GSC_DEFAULT_COMMISSION}"></label>
               <label><input type="checkbox" data-gsc-confirm> John authorized acceptance; employer terms, lawful access and credential scope are confirmed.</label>
             </div>
             <div data-crew-invitation class="board-modal-muted hidden" style="margin-top:12px;padding:10px;border:1px solid #66879a;border-radius:3px">
@@ -1049,7 +1050,7 @@ COMPENSATION
       modal.querySelector('[data-accept-main-actions]').classList.remove('hidden');
       modal.querySelector('[data-accept-pin]').value = '';
       modal.querySelector('[data-gsc-options]').classList.add('hidden');
-      modal.querySelector('[data-gsc-commission]').value = '30';
+      modal.querySelector('[data-gsc-commission]').value = String(GSC_DEFAULT_COMMISSION);
       modal.querySelector('[data-gsc-confirm]').checked = false;
       modal.querySelector('[data-contractor-name]').value = '';
       modal.querySelector('[data-contractor-type]').value = 'credits';
