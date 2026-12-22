@@ -49,7 +49,7 @@ Warden.define('briefing', (app) => {
     if (!route) return;
     const [key, id] = route;
     if (app.workspace.current() !== key) app.workspace.set(key);
-    if (action === 'gsc') return window.HubGscCloseout.open();
+    if (action === 'gsc') return window.HubGscCloseout.reconcile();
     resetFilter(id);
     let target = $(id);
     if (index !== undefined && /^\d+$/.test(index)) {
@@ -328,7 +328,7 @@ Warden.define('briefing', (app) => {
     ['contracts', 'Active contracts'],
     ['requests', 'Classified requests'],
     ['history', 'Closeouts'],
-    ['gsc', 'GSC settlement'],
+    ['gsc', 'GSC reconciliation'],
   ]);
   app.onRefresh((next) => {
     feed = next;

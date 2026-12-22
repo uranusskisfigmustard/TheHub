@@ -1,13 +1,8 @@
 Warden.define('corporate', (app) => {
   'use strict';
   const $ = (id) => document.getElementById('gsc-' + id);
-  let setup = null,
-    feed = null,
-    settlement = null,
-    busy = false,
-    generation = 0,
-    draftContractId = '',
-    manualDraftFields = new Set();
+  let setup = null, feed = null, settlement = null, busy = false, generation = 0;
+  let current = null, manualDraftFields = new Set(), priorOverflow = '';
   const money = (n) =>
     Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' cr';
   const session = () => {
@@ -23,75 +18,53 @@ Warden.define('corporate', (app) => {
     }
     return r;
   };
-  const msg = (s) => {
-    $('notice').textContent = s;
+  const visible = (id, on) => {
+    $(id).hidden = !on;
+    $(id).classList.toggle('hidden', !on);
   };
-  const show = (id, s) => {
+  const show = (id, s, kind = 'warn') => {
     const el = $(id);
-    el.hidden = false;
+    el.className = 'notice ' + kind;
     el.textContent = s;
+    el.hidden = false;
   };
-  const opt = (value, label) => {
-    const o = document.createElement('option');
-    o.value = value;
-    o.textContent = label;
-    return o;
+  const hide = (id) => {
+    $(id).className = 'notice hidden';
+    $(id).textContent = '';
+    $(id).hidden = true;
   };
-  const corporate = (c) => Array.isArray(c.participants) && c.participants.includes('GSC');
-  const actives = () => (feed?.active || []).filter(corporate);
-  const activeContract = () => actives().find((c) => c.contractId === $('contract').value);
+  const corporate = (c) => Array.isArray(c?.participants) && c.participants.includes('GSC');
+  const activeContract = () => current;
+  function resetCalculation() {
+    const value = $('gross').value;
+    $('cg').textContent = value !== '' && Number.isFinite(Number(value)) ? money(value) : '—';
+    $('cc').textContent = '—';
+    $('cn').textContent = '—';
+  }
   function invalidateSettlement() {
     settlement = null;
     $('commit').disabled = true;
-    $('settlementResult').hidden = true;
+    hide('settlementResult');
+    resetCalculation();
   }
   function lock(on) {
     busy = on;
-    document
-      .getElementById('gsc-panel')
-      .querySelectorAll('button,input,select,textarea')
-      .forEach((e) => (e.disabled = on));
-    if (!on) {
-      $('commit').disabled = !settlement || !setup?.settlementEnabled;
-    }
+    $('panel').querySelectorAll('button,input,select,textarea').forEach(e => (e.disabled = on));
+    if (!on) $('commit').disabled = !settlement || !setup?.settlementEnabled;
   }
   async function run(fn, onError) {
     if (busy) return;
+    const epoch = generation;
     lock(true);
     try {
-      await fn();
+      await fn(epoch);
     } catch (e) {
-      msg(e.message || String(e));
+      if (epoch !== generation) return;
+      show('notice', e.message || String(e), 'bad');
       if (onError) onError(e);
     } finally {
-      lock(false);
+      if (epoch === generation) lock(false);
     }
-  }
-  function renderPortfolio() {
-    const box = $('portfolio');
-    box.replaceChildren();
-    const all = actives().concat((feed?.history || []).filter(corporate));
-    if (!all.length) {
-      box.textContent = 'No corporate contracts in the current feed.';
-      return;
-    }
-    all.forEach((c) => {
-      const line = document.createElement('div');
-      line.className = 'choice';
-      const name = document.createElement('strong');
-      name.textContent = c.title + ' — ' + c.status;
-      const detail = document.createElement('small');
-      detail.textContent = [
-        c.contractId,
-        (c.participants || []).filter((n) => n !== 'GSC').join(', '),
-        c.basePay,
-        c.closedDate,
-      ]
-        .filter(Boolean)
-        .join(' | ');
-      line.append(name, detail);
-      box.append(line);
-    });
   }
   // Draft closeout text for Warden confirmation, not independent evidence.
   // Ambiguous and complex pay is manual.
@@ -142,58 +115,81 @@ Warden.define('corporate', (app) => {
         ': actual outcome, accepted terms, earned compensation, chronology, release authorization and prior receipts verified at confirmation.';
     }
   }
-  function renderContract() {
-    invalidateSettlement();
-    const c = activeContract();
-    const id = c?.contractId || '';
-    if (id !== draftContractId) {
-      resetDraft();
-      draftContractId = id;
-    }
-    $('contractInfo').textContent = c ? [c.title, c.basePay, c.contractId].filter(Boolean).join(' | ') : '';
-    applyDraftDefaults();
-  }
-  async function refresh() {
-    invalidateSettlement();
-    $('workspace').hidden = true;
+
+  function clear() {
+    generation++;
     setup = null;
     feed = null;
-    msg('Checking authenticated corporate service…');
-    const epoch = generation;
-    const [s, f] = await Promise.all([api('gscsetup'), api('wardenfeed')]);
-    if (epoch !== generation) throw Error('Session changed; reopen corporate settlement.');
-    session();
-    if (s.model !== 'POOLED' || !Array.isArray(s.skills) || !Array.isArray(f.active))
-      throw Error('Pooled corporate backend not installed. No settlement can be submitted.');
-    setup = s;
-    feed = f;
-    $('skills').textContent = 'Pooled Skills: ' + (s.skills.join(', ') || 'None recorded');
-    const contract = $('contract');
-    contract.replaceChildren(opt('', 'Select active corporate contract'));
-    actives().forEach((c) => contract.append(opt(c.contractId, c.title + ' — ' + c.contractId)));
-    draftContractId = '';
+    current = null;
+    $('contract').value = '';
+    $('reconcileId').value = '';
     resetDraft();
-    renderPortfolio();
-    renderContract();
-    $('workspace').hidden = false;
-    msg(
-      'Pooled corporate service connected. ' +
-        (s.settlementEnabled
-          ? 'Settlement service available.'
-          : 'Settlement service unavailable; preview only.'),
-    );
-  }
-  $('load').onclick = () => run(refresh);
-  $('contract').onchange = renderContract;
-  $('terminal').onchange = () => {
     invalidateSettlement();
+    hide('notice');
+    hide('reconcileResult');
+    for (const id of ['workspace', 'reconcileWorkspace', 'preview', 'commit', 'reconcile']) visible(id, false);
+    if (!$('panel').classList.contains('hidden')) {
+      $('panel').classList.add('hidden');
+      window.HubDialog?.close($('panel'));
+      document.body.style.overflow = priorOverflow;
+    }
+    lock(false);
+  }
+  function close() {
+    if (!busy) clear();
+  }
+  function openDialog(title, kicker, metadata) {
+    clear();
+    $('title').textContent = title;
+    $('kicker').textContent = kicker;
+    $('contractInfo').textContent = metadata || '';
+    priorOverflow = document.body.style.overflow;
+    $('panel').classList.remove('hidden');
+    window.HubDialog?.open($('panel'), $('x'));
+    document.body.style.overflow = 'hidden';
+  }
+  const metadata = (c) => [c.contractId, 'GSC', c.basePay, c.employer].filter(Boolean).join(' · ');
+  async function open(c) {
+    if (busy || !corporate(c) || !c.contractId) return;
+    openDialog(c.title || 'Contract', 'CONTRACT RESOLUTION', metadata(c));
+    await run(async (epoch) => {
+      show('notice', 'Loading current corporate contract…');
+      const [s, f] = await Promise.all([api('gscsetup'), api('wardenfeed')]);
+      if (epoch !== generation) return;
+      session();
+      if (s.model !== 'POOLED' || !Array.isArray(s.skills) || !Array.isArray(f.active))
+        throw Error('Pooled corporate backend not installed. No settlement can be submitted.');
+      const selected = f.active.find(x => corporate(x) && x.contractId === c.contractId);
+      if (!selected) throw Error('This contract is no longer active. Refresh the Warden records before proceeding.');
+      setup = s;
+      feed = f;
+      current = selected;
+      $('title').textContent = selected.title || 'Contract';
+      $('contractInfo').textContent = metadata(selected);
+      $('contract').value = selected.contractId;
+      resetDraft();
+      applyDraftDefaults();
+      invalidateSettlement();
+      visible('workspace', true);
+      visible('preview', true);
+      visible('commit', true);
+      if (s.settlementEnabled) hide('notice');
+      else show('notice', 'Settlement service unavailable; preview only.');
+    });
+  }
+  $('terminal').onchange = () => {
     $('precheck').checked = false;
     applyDraftDefaults();
+    invalidateSettlement();
   };
   for (const id of ['gross', 'summary', 'outcome', 'evidence']) {
     $(id).addEventListener('input', () => manualDraftFields.add(id));
   }
   $('settleForm').addEventListener('input', (e) => {
+    invalidateSettlement();
+    if (e.target !== $('precheck')) $('precheck').checked = false;
+  });
+  $('settleForm').addEventListener('change', (e) => {
     invalidateSettlement();
     if (e.target !== $('precheck')) $('precheck').checked = false;
   });
@@ -212,109 +208,77 @@ Warden.define('corporate', (app) => {
   }
   $('settleForm').onsubmit = (e) => {
     e.preventDefault();
-    run(async () => {
+    if (!current || $('workspace').hidden) return;
+    run(async (epoch) => {
       invalidateSettlement();
+      hide('notice');
       const args = paymentArgs();
+      if (!args.financialPrecheck) throw Error('Confirm the financial precheck before previewing.');
       const r = await api('gscsettlementprepare', args);
+      if (epoch !== generation) return;
       if (!r.expected || !r.data) throw Error('Settlement review incomplete. Prepare again.');
       if (r.settlementEnabled) settlement = { args, expected: r.expected };
       const x = r.data;
-      show(
-        'settlementResult',
-        'Gross: ' +
-          money(x.gross) +
-          '\nGSC (' +
-          x.commission +
-          '%): ' +
-          money(x.company) +
-          '\nEmployee pool: ' +
-          money(x.employeePool) +
-          '\n' +
-          '\nBusiness cash: ' +
-          money(x.cashBefore) +
-          ' → ' +
-          money(x.cashAfter) +
-          '\nExisting business debt: ' +
-          money(x.debt) +
-          '\n' +
-          (r.settlementEnabled ? 'READY FOR EXPLICIT COMMIT' : 'ADVANCED SHEETS SERVICE UNAVAILABLE'),
-      );
-      msg('Settlement preview only. No payment posted.');
+      $('cg').textContent = money(x.gross);
+      $('cc').textContent = money(x.company) + ' (' + x.commission + '%)';
+      $('cn').textContent = money(x.employeePool);
+      show('settlementResult',
+        'Business cash: ' + money(x.cashBefore) + ' → ' + money(x.cashAfter) +
+        '\nExisting business debt: ' + money(x.debt) +
+        '\n' + (r.settlementEnabled ? 'PREVIEW READY — no records changed.' : 'ADVANCED SHEETS SERVICE UNAVAILABLE'),
+        r.settlementEnabled ? 'ok' : 'warn');
     });
   };
   $('commit').onclick = () =>
-    run(
-      async () => {
-        if (!settlement) throw Error('Prepare again before committing.');
-        if (
-          !window.confirm(
-            'Confirm the actual outcome and verified release evidence, and post corporate settlement? This writes the company commission and collective employee earnings records.',
-          )
-        )
-          return;
-        const p = settlement;
-        settlement = null;
-        const r = await api('gscsettlementcommit', {
-          ...p.args,
-          expected: p.expected,
-          confirmation: 'WARDEN CONFIRMED ACTUAL RELEASE',
-        });
-        await refresh();
-        await app.console.feed(true);
-        show(
-          'settlementResult',
-          'VERIFIED: ' +
-            r.verified.receipt +
-            '\nCompany: ' +
-            money(r.verified.company) +
-            '\nCollective employee compensation: ' +
-            money(r.verified.employeeTotal) +
-            '\nRefresh business statement and record actual Timeline event.',
-        );
-        msg('Settlement posted and verified.');
-      },
-      (e) => {
-        settlement = null;
-        const p = e.payload;
-        show(
-          'settlementResult',
-          String(e.message || e) +
-            (p?.receipt ? '\nReceipt: ' + p.receipt : '') +
-            '\nDo not retry payment blindly. Refresh records and reconcile the exact contract ID.',
-        );
-      },
-    );
-  $('reconcile').onclick = () =>
-    run(async () => {
-      const id = $('reconcileId').value.trim();
-      if (!id) throw Error('Exact contract ID required.');
-      const r = await api('gscreconcileboard', { contract: id });
-      show('reconcileResult', 'VERIFIED: ' + r.verified.receipt + '\nNo payment written.');
-      await refresh();
-    });
-  document.getElementById('gsc-open').onclick = () => window.HubGscCloseout.open();
-  window.HubGscCloseout = {
-    open: async (c) => {
-      const panel = document.getElementById('gsc-panel');
-      panel.hidden = false;
-      panel.scrollIntoView({ block: 'start' });
-      await run(async () => {
-        await refresh();
-        if (c) {
-          $('contract').value = c.contractId;
-          renderContract();
-        }
+    run(async (epoch) => {
+      if (!settlement || !setup?.settlementEnabled) throw Error('Preview again before committing.');
+      if (JSON.stringify(paymentArgs()) !== JSON.stringify(settlement.args)) {
+        invalidateSettlement();
+        throw Error('Fields changed. Preview again.');
+      }
+      if (!window.confirm('Confirm the actual outcome and verified release evidence, and post corporate settlement? This writes the company commission and collective employee earnings records.')) return;
+      const p = settlement;
+      settlement = null;
+      show('notice', 'COMMITTING CLOSEOUT…');
+      const r = await api('gscsettlementcommit', {
+        ...p.args, expected: p.expected, confirmation: 'WARDEN CONFIRMED ACTUAL RELEASE',
       });
-    },
-    clear: () => {
-      generation++;
-      setup = null;
-      feed = null;
-      draftContractId = '';
-      resetDraft();
-      invalidateSettlement();
-      $('workspace').hidden = true;
-      document.getElementById('gsc-panel').hidden = true;
-    },
-  };
+      if (epoch !== generation) return;
+      const receipt = document.getElementById('consoleResult');
+      receipt.className = 'notice ok';
+      receipt.textContent = 'GSC CLOSEOUT COMMITTED — ' + r.verified.receipt +
+        '\nCompany: ' + money(r.verified.company) +
+        '\nCollective employee compensation: ' + money(r.verified.employeeTotal) +
+        '\nRefresh business statement and record actual Timeline event.';
+      clear();
+      await app.console.feed(true);
+    }, (e) => {
+      settlement = null;
+      const p = e.payload;
+      show('settlementResult', String(e.message || e) + (p?.receipt ? '\nReceipt: ' + p.receipt : '') +
+        '\nDo not retry payment blindly. Refresh records and reconcile the exact contract ID.', 'bad');
+    });
+  function reconcile(c) {
+    if (busy) return;
+    openDialog(c?.title || 'GSC contract', 'BOARD RECONCILIATION', c ? metadata(c) : '');
+    $('reconcileId').value = c?.contractId || '';
+    visible('reconcileWorkspace', true);
+    visible('reconcile', true);
+  }
+  $('reconcile').onclick = () => run(async (epoch) => {
+    const id = $('reconcileId').value.trim();
+    if (!id) throw Error('Exact contract ID required.');
+    hide('notice');
+    hide('reconcileResult');
+    const r = await api('gscreconcileboard', { contract: id });
+    if (epoch !== generation) return;
+    show('reconcileResult', 'VERIFIED: ' + r.verified.receipt + '\nNo payment written.', 'ok');
+    await app.console.feed(true);
+  });
+  $('reconcileId').addEventListener('input', () => hide('reconcileResult'));
+  $('x').onclick = close;
+  $('cancel').onclick = close;
+  $('panel').onclick = (e) => { if (e.target === $('panel')) close(); };
+  $('open').onclick = () => reconcile();
+  window.HubGscCloseout = { open, clear, reconcile };
 });

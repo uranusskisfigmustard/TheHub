@@ -98,7 +98,7 @@ Warden.define('console', (app) => {
   }
   function actionHtml(c, i) {
     if ((c.participants || []).includes('GSC'))
-      return '<div class="small">CORPORATE / RECONCILIATION ONLY</div>';
+      return `<div class="rowactions"><button class="btn mini" data-gsc-reconcile="${i}">GSC · RECONCILE</button></div>`;
     const a = c.audit || {};
     if (!a.canUndo && !a.canAmend) return '<div class="small">LEGACY / NOT AUDITED</div>';
     return `<div class="rowactions">${a.canAmend ? `<button class="btn mini" data-amend="${i}">AMEND</button>` : ''}${a.canUndo ? `<button class="btn mini danger" data-undo="${i}">UNDO CLOSEOUT</button>` : ''}</div>`;
@@ -137,6 +137,8 @@ Warden.define('console', (app) => {
     document
       .querySelectorAll('[data-undo]')
       .forEach((b) => (b.onclick = () => undo(h[Number(b.dataset.undo)], b)));
+    document.querySelectorAll('[data-gsc-reconcile]').forEach((b) =>
+      (b.onclick = () => window.HubGscCloseout?.reconcile(h[Number(b.dataset.gscReconcile)])));
     $('audit').innerHTML = au.length
       ? au
           .map(

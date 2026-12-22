@@ -39,4 +39,4 @@ main{max-width:1180px;margin:auto;padding:18px}.panel{border:1px solid var(--lin
 .mactions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 @media(max-width:760px){.metrics{grid-template-columns:1fr 1fr}.grid,.calc,.rewardfields{grid-template-columns:1fr}.span2,.rewardfields .wide{grid-column:auto}.history,.auditrow{grid-template-columns:1fr 1fr}.money{text-align:left}.rowactions{justify-content:flex-start}}
 
-#gsc-panel section{border-top:1px solid var(--line);padding:12px 0}#gsc-panel label{display:block;margin:8px 0}#gsc-panel input:not([type=checkbox]),#gsc-panel select,#gsc-panel textarea{display:block;width:100%;padding:8px;background:#111315;color:inherit;border:1px solid #3a3f43;font:inherit}#gsc-panel button,#gsc-open{cursor:pointer;padding:8px;margin:4px;border:1px solid #d4a84b;background:#24221c;color:inherit;font:inherit}#gsc-panel button:disabled{opacity:.45}#gsc-panel pre{white-space:pre-wrap;overflow-wrap:anywhere}#gsc-panel [hidden]{display:none!important}
+#gsc-panel [hidden]{display:none!important}

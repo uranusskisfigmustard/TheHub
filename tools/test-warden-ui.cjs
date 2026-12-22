@@ -233,6 +233,7 @@ function simulate() {
             basePay: '500cr +1 Stress',
             audit: { transactionId: 'old-close', canUndo: true },
           },
+          { ...sample, title: 'Company closed', contractId: 'CT-GSC-OLD', status: 'Completed', participants: ['GSC'] },
         ],
       };
     }
@@ -586,6 +587,11 @@ async function transactions(page) {
   assert.equal((await last('wardenreferencechunk')).index, start.total - 1);
   assert.equal((await last('wardenreferencecommit')).saveId, start.saveId);
   await open(2);
+  await page.waitForSelector('#gsc-preview:enabled');
+  assert.ok(await page.isVisible('#gsc-panel .shell'));
+  assert.ok(await page.isHidden('#modal'));
+  assert.equal(await page.locator('#gsc-portfolio').count(), 0);
+  assert.equal(await page.locator('#history [data-gsc-reconcile]').count(), 1);
   assert.equal(await page.inputValue('#gsc-contract'), 'CT-0300');
   assert.equal(await page.inputValue('#gsc-gross'), '500');
   assert.equal(await page.inputValue('#gsc-closed'), '2237-010');
@@ -612,8 +618,10 @@ async function transactions(page) {
   assert.equal(await page.inputValue('#gsc-evidence'), 'Prior draft evidence');
   assert.equal(await page.inputValue('#gsc-outcome'), 'Reviewed actual outcome');
   assert.equal(await page.isChecked('#gsc-precheck'), false);
-  await change('#gsc-contract', '');
-  await change('#gsc-contract', 'CT-0300');
+  await click('#gsc-cancel');
+  assert.ok(await page.isHidden('#gsc-panel'));
+  await open(2);
+  await page.waitForSelector('#gsc-preview:enabled');
   assert.equal(await page.inputValue('#gsc-terminal'), 'Completed');
   assert.equal(await page.inputValue('#gsc-gross'), '500');
   assert.match(await page.inputValue('#gsc-evidence'), /Warden closeout attestation for CT-0300/);
@@ -624,13 +632,26 @@ async function transactions(page) {
   await change('#gsc-evidence', 'Revised fixture evidence');
   assert.equal(await page.isChecked('#gsc-precheck'), false);
   await change('#gsc-precheck', true);
-  await click('#gsc-settleForm button[type=submit]');
+  await click('#gsc-preview');
+  await page.waitForSelector('#gsc-commit:enabled');
   assert.equal((await last('gscsettlementprepare')).financialPrecheck, 'VERIFIED');
+  assert.match(await page.textContent('#gsc-cc'), /30\.00 cr \(30%\)/);
+  assert.match(await page.textContent('#gsc-cn'), /70\.00 cr/);
   await click('#gsc-commit');
+  await page.waitForSelector('#gsc-panel', {state:'hidden'});
   assert.equal((await last('gscsettlementcommit')).expected, 'review-1');
-  await change('#gsc-reconcileId', 'CT-0300');
+  assert.match(await page.textContent('#consoleResult'), /GSC CLOSEOUT COMMITTED/);
+  await click('#history [data-gsc-reconcile]');
+  assert.equal(await page.inputValue('#gsc-reconcileId'), 'CT-GSC-OLD');
+  assert.ok(await page.isHidden('#gsc-workspace'));
+  assert.ok(await page.isVisible('#gsc-reconcileWorkspace'));
   await click('#gsc-reconcile');
-  assert.equal((await last('gscreconcileboard')).contract, 'CT-0300');
+  await page.waitForSelector('#gsc-reconcileResult:visible');
+  assert.equal((await last('gscreconcileboard')).contract, 'CT-GSC-OLD');
+  await click('#gsc-cancel');
+  await click('#gsc-open');
+  assert.equal(await page.inputValue('#gsc-reconcileId'), '');
+  await click('#gsc-cancel');
   await page.evaluate(() => (window.world = true));
   await click('#refresh');
   await page.waitForFunction(() => document.querySelector('img.npcportrait')?.naturalWidth === 1);
