@@ -1,8 +1,28 @@
 {
   "schemaVersion": 1,
-  "asOf": "2237-355",
+  "asOf": "2237-356",
   "publicationMode": "warden-curated",
   "posts": [
+    {
+      "id": "hub-disc-20261209-luxury",
+      "visibility": "PUBLIC",
+      "date": "2237-356",
+      "category": "discussion",
+      "typeLabel": "COMMUNITY / CHAT",
+      "title": "One luxury, 100,000cr",
+      "source": "bootsonthedeck",
+      "summary": "One luxury, 100,000cr",
+      "body": [
+        "If you suddenly had 100,000cr to spend on something purely for yourself, what would you buy? No paying bills, that's cheating."
+      ],
+      "comments": [
+        {
+          "by": "nightwalk",
+          "date": "2237-356",
+          "text": "A bed I can stretch out in."
+        }
+      ]
+    },
     {
       "id": "hub-ghost-20261221-provenance",
       "visibility": "PUBLIC",
@@ -21,6 +41,11 @@
           "by": "packetreader",
           "date": "2237-355",
           "text": "Original recovery log, ideally. A story about a mug isn't the same as a record of where it was found."
+        },
+        {
+          "by": "oldhands42",
+          "date": "2237-356",
+          "text": "And don't throw away the packaging. I've seen people ruin the only useful record of where ordinary salvage came from."
         }
       ]
     },
@@ -36,7 +61,13 @@
       "body": [
         "If somebody could grow decent food somewhere in this system and ship it here, would it actually be cheaper? Or would transport eat up whatever we saved?"
       ],
-      "comments": []
+      "comments": [
+        {
+          "by": "fieldjar",
+          "date": "2237-356",
+          "text": "Depends what you grow. Fresh greens aren't worth much if half of them spoil in transit."
+        }
+      ]
     },
     {
       "id": "hub-arc-20261126-ordinary",
@@ -66,31 +97,11 @@
           "by": "late_lift",
           "date": "2237-355",
           "text": "a light i can turn off from bed"
-        }
-      ]
-    },
-    {
-      "id": "hub-disc-20261209-clothes",
-      "visibility": "PUBLIC",
-      "date": "2237-353",
-      "category": "discussion",
-      "typeLabel": "COMMUNITY / CHAT",
-      "title": "Work clothes on a first date?",
-      "source": "late_lift",
-      "summary": "Work clothes on a first date?",
-      "body": [
-        "Serious question. If you're meeting somebody right after a shift, do you need to change first? Assume you're clean."
-      ],
-      "comments": [
-        {
-          "by": "same_hall",
-          "date": "2237-353",
-          "text": "Clean matters a lot more than fashionable."
         },
         {
-          "by": "bootsonthedeck",
-          "date": "2237-355",
-          "text": "depends whether the boots are coming too"
+          "by": "same_hall",
+          "date": "2237-356",
+          "text": "Knowing someone will notice if you're having a bad day and ask, not assume."
         }
       ]
     },
@@ -132,6 +143,36 @@
           "by": "nightwalk",
           "date": "2237-355",
           "text": "I think I'd rather have a clear 'I can't promise when I'll reply' than an optimistic date that means nothing."
+        },
+        {
+          "by": "canteenqueue",
+          "date": "2237-356",
+          "text": "a message that just says 'made it' can be worth a lot"
+        }
+      ]
+    },
+    {
+      "id": "hub-disc-20261209-clothes",
+      "visibility": "PUBLIC",
+      "date": "2237-353",
+      "category": "discussion",
+      "typeLabel": "COMMUNITY / CHAT",
+      "title": "Work clothes on a first date?",
+      "source": "late_lift",
+      "summary": "Work clothes on a first date?",
+      "body": [
+        "Serious question. If you're meeting somebody right after a shift, do you need to change first? Assume you're clean."
+      ],
+      "comments": [
+        {
+          "by": "same_hall",
+          "date": "2237-353",
+          "text": "Clean matters a lot more than fashionable."
+        },
+        {
+          "by": "bootsonthedeck",
+          "date": "2237-355",
+          "text": "depends whether the boots are coming too"
         }
       ]
     },
