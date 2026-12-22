@@ -958,7 +958,7 @@
           "source": "Published shuttle determination · M5 → M6"
         }
       ],
-      "portrait": "assets/logos/marrowell-protective-logistics.png"
+      "portrait": "assets/logos/marrowell-group.png"
     },
     {
       "id": "order-last-watch",
@@ -1521,7 +1521,8 @@
           "source": "Public corporate directory · approved general reference",
           "overview": true
         }
-      ]
+      ],
+      "portrait": "assets/logos/veylan-aerospace-group.png"
     },
     {
       "id": "ternion",
@@ -1541,7 +1542,8 @@
           "source": "Public corporate directory · approved general reference",
           "overview": true
         }
-      ]
+      ],
+      "portrait": "assets/logos/ternion-transit-group.png"
     },
     {
       "id": "kordane",
@@ -1561,7 +1563,8 @@
           "source": "Public corporate directory · approved general reference",
           "overview": true
         }
-      ]
+      ],
+      "portrait": "assets/logos/kordane-industrial-group.png"
     },
     {
       "id": "merenvail",
@@ -1581,7 +1584,8 @@
           "source": "Public corporate directory · approved general reference",
           "overview": true
         }
-      ]
+      ],
+      "portrait": "assets/logos/merenvail-life-sciences-group.png"
     },
     {
       "id": "cerebrex",
@@ -1601,7 +1605,8 @@
           "source": "Public corporate directory · approved general reference",
           "overview": true
         }
-      ]
+      ],
+      "portrait": "assets/logos/cerebrex-technologies.png"
     }
   ]
 }
