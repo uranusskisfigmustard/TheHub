@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-10-30",
-  "scope": "Played missions M0–M6 and published between-session scenes through 27 October 2026. Character-specific knowledge indicated per note.",
+  "updated": "2026-12-22",
+  "scope": "Played missions M0–M6 and published between-session scenes through 27 October 2026. Character-specific knowledge indicated per note. Includes approved general public corporate profiles as of 22 December 2026; these are not personal encounters.",
   "entries": [
     {
       "id": "asha-raman",
@@ -926,10 +926,21 @@
     {
       "id": "marrowell",
       "type": "group",
-      "name": "Marrowell",
-      "role": "Name associated with the M5 shuttle",
+      "name": "Marrowell Group",
+      "role": "Defense and private security",
       "affiliations": [],
       "notes": [
+        {
+          "kind": "known",
+          "text": "An interstellar defense and private military services group providing security, military equipment and logistics. Marrowell Protective Logistics is part of the group.",
+          "by": [
+            "john",
+            "prue",
+            "cassidy"
+          ],
+          "source": "Public corporate directory · approved general reference",
+          "overview": true
+        },
         {
           "kind": "reported",
           "text": "John's Claims correspondence identifies the contested craft as the Marrowell shuttle and states that an identifiable owner exists.",
@@ -944,8 +955,7 @@
           "by": [
             "john"
           ],
-          "source": "Published shuttle determination · M5 → M6",
-          "overview": true
+          "source": "Published shuttle determination · M5 → M6"
         }
       ],
       "portrait": "assets/logos/marrowell-protective-logistics.png"
@@ -1080,10 +1090,21 @@
     {
       "id": "helix-meridian",
       "type": "group",
-      "name": "Helix Meridian Resource Group",
-      "role": "John and Prue's former employer",
+      "name": "Helix Meridian Resource Group (HMRG)",
+      "role": "Resource extraction and scientific research",
       "affiliations": [],
       "notes": [
+        {
+          "kind": "known",
+          "text": "A diversified interstellar corporation working in resource extraction, materials science and biotechnology. Its operations also include transportation, occupational medicine and risk management.",
+          "by": [
+            "john",
+            "prue",
+            "cassidy"
+          ],
+          "source": "Public corporate directory · approved general reference",
+          "overview": true
+        },
         {
           "kind": "known",
           "text": "John and Prue served as Helix Meridian specialists aboard CSV Hecate during the Caligo response.",
@@ -1091,8 +1112,7 @@
             "john",
             "prue"
           ],
-          "source": "M0 · CERA-6 / Caligo",
-          "overview": true
+          "source": "M0 · CERA-6 / Caligo"
         },
         {
           "kind": "known",
@@ -1455,11 +1475,22 @@
     {
       "id": "orison",
       "type": "group",
-      "name": "Orison",
-      "role": "Commercial intelligence firm",
+      "name": "Orison Commercial Intelligence (OCI)",
+      "role": "Finance and commercial intelligence",
       "affiliations": [],
       "portrait": "assets/logos/orison-commercial-intelligence.png",
       "notes": [
+        {
+          "kind": "known",
+          "text": "An interstellar financial and commercial intelligence firm providing banking, investment, insurance, data analysis and commercial research services.",
+          "by": [
+            "john",
+            "prue",
+            "cassidy"
+          ],
+          "source": "Public corporate directory · approved general reference",
+          "overview": true
+        },
         {
           "kind": "known",
           "text": "A commercial intelligence firm associated with a possible acquisition of the disputed hardened archive. Its local personnel, authority and detailed purpose have not been established.",
@@ -1468,7 +1499,106 @@
             "prue",
             "cassidy"
           ],
-          "source": "Published corporate roster",
+          "source": "Published corporate roster"
+        }
+      ]
+    },
+    {
+      "id": "veylan",
+      "type": "group",
+      "name": "Veylan Aerospace Group (VAG)",
+      "role": "Spacecraft and aerospace engineering",
+      "affiliations": [],
+      "notes": [
+        {
+          "kind": "known",
+          "text": "An interstellar aerospace manufacturer specializing in spacecraft, propulsion, orbital infrastructure and technical services, including environmental systems.",
+          "by": [
+            "john",
+            "prue",
+            "cassidy"
+          ],
+          "source": "Public corporate directory · approved general reference",
+          "overview": true
+        }
+      ]
+    },
+    {
+      "id": "ternion",
+      "type": "group",
+      "name": "Ternion Transit Group (TTG)",
+      "role": "Freight, passenger transport and logistics",
+      "affiliations": [],
+      "notes": [
+        {
+          "kind": "known",
+          "text": "An interstellar transportation group operating commercial freight and passenger services, distribution, terminals and fleet services.",
+          "by": [
+            "john",
+            "prue",
+            "cassidy"
+          ],
+          "source": "Public corporate directory · approved general reference",
+          "overview": true
+        }
+      ]
+    },
+    {
+      "id": "kordane",
+      "type": "group",
+      "name": "Kordane Industrial Group (KIG)",
+      "role": "Mining, energy and heavy industry",
+      "affiliations": [],
+      "notes": [
+        {
+          "kind": "known",
+          "text": "An interstellar industrial group specializing in resource extraction, metallurgy, energy, heavy machinery and engineering.",
+          "by": [
+            "john",
+            "prue",
+            "cassidy"
+          ],
+          "source": "Public corporate directory · approved general reference",
+          "overview": true
+        }
+      ]
+    },
+    {
+      "id": "merenvail",
+      "type": "group",
+      "name": "Merenvail Life Sciences Group (MLSG)",
+      "role": "Agriculture, pharmaceuticals and biotechnology",
+      "affiliations": [],
+      "notes": [
+        {
+          "kind": "known",
+          "text": "An interstellar life sciences group working in agriculture, pharmaceuticals, genomics, medical technologies and ecological engineering.",
+          "by": [
+            "john",
+            "prue",
+            "cassidy"
+          ],
+          "source": "Public corporate directory · approved general reference",
+          "overview": true
+        }
+      ]
+    },
+    {
+      "id": "cerebrex",
+      "type": "group",
+      "name": "Cerebrex Technologies",
+      "role": "Computing, robotics and automation",
+      "affiliations": [],
+      "notes": [
+        {
+          "kind": "known",
+          "text": "An interstellar technology company developing computing systems, artificial intelligence, robotics, cybernetics, networks and industrial automation.",
+          "by": [
+            "john",
+            "prue",
+            "cassidy"
+          ],
+          "source": "Public corporate directory · approved general reference",
           "overview": true
         }
       ]
