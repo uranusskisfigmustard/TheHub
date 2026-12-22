@@ -64,6 +64,19 @@ async function exercise(browser, width) {
     assert.equal(await page.inputValue('#outcome'), '');
     assert.ok(await page.isDisabled('#commit'));
     await page.evaluate(() => document.getElementById('cancel').click());
+    await page.click('[data-r="2"]');
+    await page.waitForSelector('#gsc-preview:enabled');
+    assert.ok(await page.isVisible('#gsc-panel .shell'));
+    assert.equal(await page.locator('#gsc-portfolio').count(), 0);
+    assert.ok(await page.evaluate(() => {
+      const s = document.querySelector('#gsc-panel .shell'), r = s.getBoundingClientRect();
+      return r.x >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1 &&
+        s.scrollWidth <= s.clientWidth + 1;
+    }), 'corporate modal overflows viewport');
+    assert.ok(await page.isDisabled('#gsc-commit'));
+    await page.keyboard.press('Escape');
+    assert.ok(await page.isHidden('#gsc-panel'));
+    assert.equal(await page.evaluate(() => document.body.style.overflow), '');
     assert.equal(stats.calls.length, 11);
     if (width === 1280) await transactions(page);
     else await page.click('#lock');
