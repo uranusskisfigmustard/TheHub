@@ -22,7 +22,9 @@ class ReleaseTests(unittest.TestCase):
             with self.assertRaises(ValueError):r.read_json(p)
         for value in ("2237-000","2237-366","invalid"):
             with self.assertRaises(ValueError):r.stamp(value)
-        self.assertEqual(str(r.stamp("2237-354")),"2237-12-20")
+        self.assertEqual(str(r.stamp("2237-354")),"2026-12-20")
+        self.assertEqual(str(r.stamp("2239-060")),"2028-02-29")
+        self.assertEqual(str(r.stamp("2239-366")),"2028-12-31")
     def test_warden_order(self):
         source=(r.ROOT/"warden.html").read_text()
         r.check_warden(source)
