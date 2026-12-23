@@ -36,7 +36,7 @@ const post = {
   source: 'Sample',
 };
 const data = {
-  'campaign-date': { schemaVersion: 1, asOf: '2237-101' },
+  'campaign-date': { schemaVersion: 1, asOf: '2237-101', mode: 'PAUSED', anchorRealDate: '2026-04-11', anchorCampaignDate: '2237-101' },
   'hub-news': {
     schemaVersion: 1,
     asOf: '2237-101',
