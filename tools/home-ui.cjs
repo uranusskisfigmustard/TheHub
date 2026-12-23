@@ -39,7 +39,7 @@ const post = {
   source: 'Fixture',
 };
 const data = {
-  'campaign-date': { schemaVersion: 1, asOf: '2237-100' },
+  'campaign-date': { schemaVersion: 1, asOf: '2237-100', mode: 'PAUSED', anchorRealDate: '2026-04-10', anchorCampaignDate: '2237-100' },
   'hub-news': {
     schemaVersion: 1,
     asOf: '2237-100',
