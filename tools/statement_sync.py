@@ -22,6 +22,7 @@ def clean(text):
 def valid_date(value):
     check(isinstance(value, str) and re.fullmatch(r'[0-9]{4}-[0-9]{3}', value), 'Invalid statement date')
     year, day = map(int, value.split('-'))
+    year -= 211
     check(day > 0 and (datetime.date(year, 1, 1) + datetime.timedelta(days=day-1)).year == year,
           'Invalid campaign ordinal')
 

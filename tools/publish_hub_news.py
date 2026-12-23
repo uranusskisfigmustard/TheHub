@@ -42,6 +42,7 @@ def validate_stamp(stamp):
     if not STAMP.fullmatch(stamp):
         raise ValueError("Use a campaign date in YYYY-DDD format.")
     year, day = map(int, stamp.split("-"))
+    year -= 211
     leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
     if year < 1 or day < 1 or day > (366 if leap else 365):
         raise ValueError("Campaign date is not a valid day-of-year.")

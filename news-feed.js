@@ -1,7 +1,12 @@
 // Shared public clock, visibility checks and ordering for News and Home.
 window.HubNewsFeed = (() => {
   'use strict';
-  const validStamp = (value) => /^\d{4}-\d{3}$/.test(String(value || ''));
+  const validStamp = (value) => {
+    const m = /^(\d{4})-(\d{3})$/.exec(String(value || ''));
+    if (!m) return false;
+    const y = Number(m[1])-211, d = Number(m[2]);
+    return y >= 100 && d >= 1 && d <= (Date.UTC(y+1,0,1)-Date.UTC(y,0,1))/86400000;
+  };
   // Defense in depth: malformed comments or accidental private editorial copy must never render.
   const privateAnnotation =
     /in[- ]character|warden[- ]only|internal warden|no new event established|consistent with existing|unverified hearsay|no public incident confirmed/i;
@@ -15,9 +20,8 @@ window.HubNewsFeed = (() => {
     !privateAnnotation.test(c.text) &&
     !privateAnnotation.test(c.by) &&
     Object.keys(c).every((key) => ['by', 'date', 'text'].includes(key));
-  // Calendar anchor: campaign date advances one day per real New York calendar day.
-  // To fast-forward or correct campaign time, update anchorCampaignDate and
-  // anchorRealDate together in data/campaign-date.json.
+  // Derived mirror of the master clock. RUNNING advances from both anchors;
+  // PAUSED holds the campaign anchor. All arithmetic uses the mapped Gregorian year.
   const nyToday = () => {
     const parts = new Intl.DateTimeFormat('en-US', {
       timeZone: 'America/New_York',
@@ -39,7 +43,8 @@ window.HubNewsFeed = (() => {
   };
   const stampToDay = (stamp) => {
     if (!validStamp(stamp)) throw new Error('Invalid campaign anchor.');
-    const [year, ordinal] = stamp.split('-').map(Number);
+    const [gameYear, ordinal] = stamp.split('-').map(Number);
+    const year = gameYear - 211;
     const max = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0) ? 366 : 365;
     if (ordinal < 1 || ordinal > max) throw new Error('Invalid campaign ordinal.');
     return dayNumber({ year, month: 1, day: 1 }) + ordinal - 1;
@@ -48,7 +53,7 @@ window.HubNewsFeed = (() => {
     const date = new Date(absolute * 86400000);
     const year = date.getUTCFullYear();
     const ordinal = absolute - dayNumber({ year, month: 1, day: 1 }) + 1;
-    return year + '-' + String(ordinal).padStart(3, '0');
+    return (year + 211) + '-' + String(ordinal).padStart(3, '0');
   };
   const lastActivity = (post) =>
     (post.comments || []).reduce((latest, item) => (item.date > latest ? item.date : latest), post.date);
@@ -57,12 +62,16 @@ window.HubNewsFeed = (() => {
     // Fail closed if the clock cannot be read.
     const clock = await window.HubData.read('campaign-date');
     if (clock.schemaVersion !== 1 || !validStamp(clock.asOf)) throw new Error('Invalid campaign clock.');
-    if (clock.anchorRealDate && clock.anchorCampaignDate) {
-      const elapsed = dayNumber(nyToday()) - dayNumber(parseRealDate(clock.anchorRealDate));
-      return dayToStamp(stampToDay(clock.anchorCampaignDate) + elapsed);
-    } else {
-      return clock.asOf; // Compatibility with older clock files.
-    }
+    if (!['RUNNING','PAUSED'].includes(clock.mode) ||
+        !clock.anchorRealDate || !validStamp(clock.anchorCampaignDate))
+      throw new Error('Invalid campaign clock mode or anchors.');
+    const elapsed = dayNumber(nyToday()) - dayNumber(parseRealDate(clock.anchorRealDate));
+    if (elapsed < 0) throw new Error('Campaign clock anchor is in the future.');
+    const current = dayToStamp(stampToDay(clock.anchorCampaignDate) + (clock.mode === 'RUNNING' ? elapsed : 0));
+    if (clock.asOf < clock.anchorCampaignDate || clock.asOf > current ||
+        (clock.mode === 'PAUSED' && clock.asOf !== current))
+      throw new Error('Conflicting campaign clock snapshot.');
+    return current;
   }
   async function posts(campaignDate) {
     const due = (date) => validStamp(date) && campaignDate && date <= campaignDate;

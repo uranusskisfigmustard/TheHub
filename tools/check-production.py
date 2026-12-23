@@ -134,6 +134,7 @@ def read_json(path):
 def stamp(value):
     require(isinstance(value,str) and re.fullmatch(r"\d{4}-\d{3}",value) is not None,"Invalid campaign date")
     year,day=map(int,value.split("-"))
+    year -= 211
     parsed=dt.date(year,1,1)+dt.timedelta(days=day-1)
     require(day>=1 and parsed.year==year,"Invalid campaign ordinal")
     return parsed
@@ -148,9 +149,12 @@ def validate_snapshots(root=ROOT):
     d={name:read_json(root/"data"/name) for name in PUBLIC_DATA}
     import statement_sync as sync
     clock=d["campaign-date.json"]
-    require(set(clock) == {"schemaVersion","asOf","role","anchorCampaignDate","anchorRealDate"}, "Unexpected clock field")
+    require(set(clock) == {"schemaVersion","asOf","role","mode","anchorCampaignDate","anchorRealDate"}, "Unexpected clock field")
     require(clock["schemaVersion"]==1,"Campaign clock schema")
     stamp(clock["asOf"]);stamp(clock["anchorCampaignDate"]);dt.date.fromisoformat(clock["anchorRealDate"])
+    require(clock["mode"] in ("RUNNING","PAUSED"),"Invalid clock mode")
+    require(clock["asOf"]>=clock["anchorCampaignDate"],"Clock snapshot before anchor")
+    if clock["mode"]=="PAUSED": require(clock["asOf"]==clock["anchorCampaignDate"],"Paused clock mismatch")
     news=d["hub-news.json"]
     require(set(news)=={"schemaVersion","asOf","publicationMode","posts"}, "Unexpected News field")
     require(news["schemaVersion"]==1 and isinstance(news["posts"],list),"News schema")

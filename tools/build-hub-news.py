@@ -2,6 +2,7 @@
 """Export player-safe Hub News JSON from private Warden CSVs."""
 import argparse
 import csv
+from datetime import date, timedelta
 import json
 import re
 from pathlib import Path
@@ -28,13 +29,23 @@ def rows(path):
 def cell(row, key):
     return (row.get(key) or "").strip()
 
+def valid_stamp(value):
+    if not STAMP.fullmatch(value):
+        return False
+    year, ordinal = map(int, value.split("-"))
+    year -= 211
+    try:
+        return ordinal >= 1 and (date(year, 1, 1) + timedelta(days=ordinal-1)).year == year
+    except (ValueError, OverflowError):
+        return False
+
 def date_check(value, field, as_of):
-    if not STAMP.fullmatch(value) or value > as_of:
+    if not valid_stamp(value) or value > as_of:
         raise ValueError(f"{field}: invalid/future campaign date: {value!r}")
     return value
 
 def build(posts_file, comments_file, as_of):
-    if not STAMP.fullmatch(as_of):
+    if not valid_stamp(as_of):
         raise ValueError("as-of must be YYYY-DDD")
     posts, by_id, future_post_ids, seen_post_ids = [], {}, set(), set()
     for r in rows(posts_file):
@@ -48,7 +59,7 @@ def build(posts_file, comments_file, as_of):
         # A scheduled row is private until its campaign date arrives.
         # The withheld row does not enter the public JSON at all.
         posted = cell(r, "Posted Date")
-        if not STAMP.fullmatch(posted):
+        if not valid_stamp(posted):
             raise ValueError(f"{ident}: invalid campaign date: {posted!r}")
         if state == "SCHEDULED" and posted > as_of:
             future_post_ids.add(ident)
@@ -82,7 +93,7 @@ def build(posts_file, comments_file, as_of):
             continue
         ident, order = cell(r, "Post ID"), cell(r, "Order")
         posted = cell(r, "Posted Date")
-        if not STAMP.fullmatch(posted):
+        if not valid_stamp(posted):
             raise ValueError(f"{ident}: invalid comment campaign date: {posted!r}")
         if state == "SCHEDULED" and posted > as_of:
             continue

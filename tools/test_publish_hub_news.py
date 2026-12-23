@@ -103,11 +103,11 @@ class CampaignPublisherTests(unittest.TestCase):
             module.prepare_publication(posts, comments, "2237-283", previous)
 
     def test_invalid_day_of_year(self):
-        for bad in ("2237-000", "2237-366", "2236-367", "tomorrow"):
+        for bad in ("2237-000", "2237-366", "2236-366", "2239-367", "tomorrow"):
             with self.subTest(bad=bad):
                 with self.assertRaises(ValueError):
                     module.validate_stamp(bad)
-        self.assertEqual(module.validate_stamp("2236-366"), "2236-366")
+        self.assertEqual(module.validate_stamp("2239-366"), "2239-366")
 
     def test_campaign_date_mirror_matches_existing_public_feed(self):
         root = Path(__file__).resolve().parents[1]

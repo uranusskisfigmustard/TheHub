@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "asOf": "2237-357",
-  "role": "Derived live calendar anchor. Advance one campaign day per America/New_York real-world day; adjust both anchors together for manual time jumps. Canon records remain authoritative for events.",
-  "anchorRealDate": "2026-11-15",
-  "anchorCampaignDate": "2237-319"
+  "role": "Derived master campaign clock. RUNNING advances from the anchors; PAUSED holds the campaign anchor. Canon records remain authoritative for events.",
+  "mode": "RUNNING",
+  "anchorRealDate": "2026-12-23",
+  "anchorCampaignDate": "2237-357"
 }
