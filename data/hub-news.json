@@ -1,8 +1,49 @@
 {
   "schemaVersion": 1,
-  "asOf": "2237-356",
+  "asOf": "2237-357",
   "publicationMode": "warden-curated",
   "posts": [
+    {
+      "id": "hub-ghost-20261223-collecting",
+      "visibility": "PUBLIC",
+      "date": "2237-357",
+      "category": "discussion",
+      "typeLabel": "LOCAL / CHAT",
+      "title": "Why a coffee mug?",
+      "source": "coldcoffee77",
+      "summary": "Residents discuss the appeal of ordinary recovered belongings.",
+      "body": [
+        "If I were collecting stuff from a ghost ship I'd want a coffee mug or something with a person's name on it. A bit of hull plating just looks like every other bit of hull plating.",
+        "Wonder if anyone else collects that kind of thing."
+      ],
+      "comments": [
+        {
+          "by": "longwatchrelay",
+          "date": "2237-357",
+          "text": "I'd be more interested in something with a bit of history. Doesn't have to be worth much."
+        }
+      ]
+    },
+    {
+      "id": "hub-disc-20261209-skill",
+      "visibility": "PUBLIC",
+      "date": "2237-357",
+      "category": "discussion",
+      "typeLabel": "COMMUNITY / CHAT",
+      "title": "What should somebody have taught you?",
+      "source": "measuretwice",
+      "summary": "What should somebody have taught you?",
+      "body": [
+        "What's one skill you wish you'd picked up when you were younger? Doesn't have to be work-related."
+      ],
+      "comments": [
+        {
+          "by": "fieldjar",
+          "date": "2237-357",
+          "text": "Cooking without measuring everything."
+        }
+      ]
+    },
     {
       "id": "hub-disc-20261209-luxury",
       "visibility": "PUBLIC",
@@ -20,32 +61,11 @@
           "by": "nightwalk",
           "date": "2237-356",
           "text": "A bed I can stretch out in."
-        }
-      ]
-    },
-    {
-      "id": "hub-ghost-20261221-provenance",
-      "visibility": "PUBLIC",
-      "date": "2237-355",
-      "category": "discussion",
-      "typeLabel": "FREIGHT / DISCUSSION",
-      "title": "That Kestrel wanted ad",
-      "source": "dockrat",
-      "summary": "Workers discuss how a recovered object might be authenticated.",
-      "body": [
-        "Anyone know what counts as proof for that Kestrel ghost wanted ad? say you find an old mug in a scrap bin. how would you prove where it came from?",
-        "not saying i've found one. just curious."
-      ],
-      "comments": [
-        {
-          "by": "packetreader",
-          "date": "2237-355",
-          "text": "Original recovery log, ideally. A story about a mug isn't the same as a record of where it was found."
         },
         {
-          "by": "oldhands42",
-          "date": "2237-356",
-          "text": "And don't throw away the packaging. I've seen people ruin the only useful record of where ordinary salvage came from."
+          "by": "patchwork",
+          "date": "2237-357",
+          "text": "Tools. yes i know. still tools."
         }
       ]
     },
@@ -66,6 +86,11 @@
           "by": "fieldjar",
           "date": "2237-356",
           "text": "Depends what you grow. Fresh greens aren't worth much if half of them spoil in transit."
+        },
+        {
+          "by": "quayrunner",
+          "date": "2237-357",
+          "text": "Return freight makes a difference. Empty ships cost money too."
         }
       ]
     },
@@ -102,6 +127,72 @@
           "by": "same_hall",
           "date": "2237-356",
           "text": "Knowing someone will notice if you're having a bad day and ask, not assume."
+        },
+        {
+          "by": "coldhands",
+          "date": "2237-357",
+          "text": "A door that closes properly."
+        }
+      ]
+    },
+    {
+      "id": "hub-disc-20261209-mine",
+      "visibility": "PUBLIC",
+      "date": "2237-349",
+      "category": "discussion",
+      "typeLabel": "WORK / DISCUSSION",
+      "title": "Would you buy a stake in a mine?",
+      "source": "quayrunner",
+      "summary": "Would you buy a stake in a mine?",
+      "body": [
+        "Suppose somebody offered you a small share in a mining operation instead of paying you for your work. How would you even begin to figure out whether that's a good deal?"
+      ],
+      "comments": [
+        {
+          "by": "oldhands42",
+          "date": "2237-349",
+          "text": "I'd want to see what it costs them to get the ore somewhere it can be sold."
+        },
+        {
+          "by": "dockrat",
+          "date": "2237-350",
+          "text": "Cash first. Shares with what's left, if there's anything left."
+        },
+        {
+          "by": "quayrunner",
+          "date": "2237-353",
+          "text": "So a good deposit isn't necessarily a good investment then."
+        },
+        {
+          "by": "measuretwice",
+          "date": "2237-357",
+          "text": "Also check who actually owns the claim."
+        }
+      ]
+    },
+    {
+      "id": "hub-ghost-20261221-provenance",
+      "visibility": "PUBLIC",
+      "date": "2237-355",
+      "category": "discussion",
+      "typeLabel": "FREIGHT / DISCUSSION",
+      "title": "That Kestrel wanted ad",
+      "source": "dockrat",
+      "summary": "Workers discuss how a recovered object might be authenticated.",
+      "body": [
+        "Anyone know what counts as proof for that Kestrel ghost wanted ad? say you find an old mug in a scrap bin. how would you prove where it came from?",
+        "not saying i've found one. just curious."
+      ],
+      "comments": [
+        {
+          "by": "packetreader",
+          "date": "2237-355",
+          "text": "Original recovery log, ideally. A story about a mug isn't the same as a record of where it was found."
+        },
+        {
+          "by": "oldhands42",
+          "date": "2237-356",
+          "text": "And don't throw away the packaging. I've seen people ruin the only useful record of where ordinary salvage came from."
         }
       ]
     },
@@ -249,36 +340,6 @@
           "by": "redlamp",
           "date": "2237-354",
           "text": "I would like 'we haven't agreed yet' to be an acceptable answer for once."
-        }
-      ]
-    },
-    {
-      "id": "hub-disc-20261209-mine",
-      "visibility": "PUBLIC",
-      "date": "2237-349",
-      "category": "discussion",
-      "typeLabel": "WORK / DISCUSSION",
-      "title": "Would you buy a stake in a mine?",
-      "source": "quayrunner",
-      "summary": "Would you buy a stake in a mine?",
-      "body": [
-        "Suppose somebody offered you a small share in a mining operation instead of paying you for your work. How would you even begin to figure out whether that's a good deal?"
-      ],
-      "comments": [
-        {
-          "by": "oldhands42",
-          "date": "2237-349",
-          "text": "I'd want to see what it costs them to get the ore somewhere it can be sold."
-        },
-        {
-          "by": "dockrat",
-          "date": "2237-350",
-          "text": "Cash first. Shares with what's left, if there's anything left."
-        },
-        {
-          "by": "quayrunner",
-          "date": "2237-353",
-          "text": "So a good deposit isn't necessarily a good investment then."
         }
       ]
     },
