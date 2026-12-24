@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "asOf": "2237-357",
+  "asOf": "2237-358",
   "role": "Derived master campaign clock. RUNNING advances from the anchors; PAUSED holds the campaign anchor. Canon records remain authoritative for events.",
   "mode": "RUNNING",
   "anchorRealDate": "2026-12-23",
