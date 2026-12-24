@@ -1,8 +1,28 @@
 {
   "schemaVersion": 1,
-  "asOf": "2237-357",
+  "asOf": "2237-358",
   "publicationMode": "warden-curated",
   "posts": [
+    {
+      "id": "hub-disc-20261209-ship",
+      "visibility": "PUBLIC",
+      "date": "2237-358",
+      "category": "discussion",
+      "typeLabel": "TRAVEL / DISCUSSION",
+      "title": "Buying a ship versus keeping one running",
+      "source": "bootsonthedeck",
+      "summary": "Buying a ship versus keeping one running",
+      "body": [
+        "Everybody talks about how much a ship costs. Nobody ever talks about how much money you've got to make each month just to keep the damn thing."
+      ],
+      "comments": [
+        {
+          "by": "dockrat",
+          "date": "2237-358",
+          "text": "I'd rather have a boring ship with parts I can get than something fancy."
+        }
+      ]
+    },
     {
       "id": "hub-ghost-20261223-collecting",
       "visibility": "PUBLIC",
@@ -21,6 +41,57 @@
           "by": "longwatchrelay",
           "date": "2237-357",
           "text": "I'd be more interested in something with a bit of history. Doesn't have to be worth much."
+        },
+        {
+          "by": "measuretwice",
+          "date": "2237-358",
+          "text": "Only if you can show it's actually from the ship. Otherwise it's just a used mug."
+        }
+      ]
+    },
+    {
+      "id": "hub-arc-20261126-ordinary",
+      "visibility": "PUBLIC",
+      "date": "2237-354",
+      "category": "discussion",
+      "typeLabel": "COMMUNITY / CHAT",
+      "title": "What makes a place feel like home?",
+      "source": "canteenqueue",
+      "summary": "Residents compare everyday comforts and community ties.",
+      "body": [
+        "Not the big philosophical answer. What small thing makes somewhere feel like yours instead of just a place you sleep?",
+        "Mine would be a decent mug and not having to ask where the spoons are."
+      ],
+      "comments": [
+        {
+          "by": "patchwork",
+          "date": "2237-354",
+          "text": "plants. even if they're not doing particularly well."
+        },
+        {
+          "by": "bootsonthedeck",
+          "date": "2237-354",
+          "text": "a hook for my jacket. somewhere i can put things without moving someone else's things"
+        },
+        {
+          "by": "late_lift",
+          "date": "2237-355",
+          "text": "a light i can turn off from bed"
+        },
+        {
+          "by": "same_hall",
+          "date": "2237-356",
+          "text": "Knowing someone will notice if you're having a bad day and ask, not assume."
+        },
+        {
+          "by": "coldhands",
+          "date": "2237-357",
+          "text": "A door that closes properly."
+        },
+        {
+          "by": "canteenqueue",
+          "date": "2237-358",
+          "text": "okay this is making me want to reorganize the kitchen instead of going to work"
         }
       ]
     },
@@ -91,47 +162,6 @@
           "by": "quayrunner",
           "date": "2237-357",
           "text": "Return freight makes a difference. Empty ships cost money too."
-        }
-      ]
-    },
-    {
-      "id": "hub-arc-20261126-ordinary",
-      "visibility": "PUBLIC",
-      "date": "2237-354",
-      "category": "discussion",
-      "typeLabel": "COMMUNITY / CHAT",
-      "title": "What makes a place feel like home?",
-      "source": "canteenqueue",
-      "summary": "Residents compare everyday comforts and community ties.",
-      "body": [
-        "Not the big philosophical answer. What small thing makes somewhere feel like yours instead of just a place you sleep?",
-        "Mine would be a decent mug and not having to ask where the spoons are."
-      ],
-      "comments": [
-        {
-          "by": "patchwork",
-          "date": "2237-354",
-          "text": "plants. even if they're not doing particularly well."
-        },
-        {
-          "by": "bootsonthedeck",
-          "date": "2237-354",
-          "text": "a hook for my jacket. somewhere i can put things without moving someone else's things"
-        },
-        {
-          "by": "late_lift",
-          "date": "2237-355",
-          "text": "a light i can turn off from bed"
-        },
-        {
-          "by": "same_hall",
-          "date": "2237-356",
-          "text": "Knowing someone will notice if you're having a bad day and ask, not assume."
-        },
-        {
-          "by": "coldhands",
-          "date": "2237-357",
-          "text": "A door that closes properly."
         }
       ]
     },
