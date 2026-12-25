@@ -48,10 +48,10 @@ async function exercise(browser, width) {
       nav: document.querySelectorAll('[data-wc-group]').length,
     }));
     console.log(width, stats);
-    assert.equal(stats.nav, 5);
+    assert.equal(stats.nav, 6);
     assert.ok(stats.width <= width + 1, 'horizontal overflow');
     await briefing(page, width);
-    for (const key of ['world', 'campaign', 'admin', 'dashboard', 'operations'])
+    for (const key of ['world', 'crew', 'projects', 'admin', 'dashboard', 'operations'])
       await page.click('[data-wc-group=' + key + ']');
     await page.click('[data-wc-workspace=session]');
     await page.waitForSelector('#openSessionClose');
@@ -77,12 +77,12 @@ async function exercise(browser, width) {
     await page.keyboard.press('Escape');
     assert.ok(await page.isHidden('#gsc-panel'));
     assert.equal(await page.evaluate(() => document.body.style.overflow), '');
-    assert.equal(stats.calls.length, 11);
+    assert.equal(stats.calls.length, 13);
     if (width === 1280) await transactions(page);
     else await page.click('#lock');
     await page.waitForSelector('body[data-warden-connection=auth]');
     for (const id of [
-      'wcReviewList',
+      'wcReviewList', 'wcProjectList', 'rdQueue', 'wcActivity', 'wcShipList', 'wcTrainingList', 'wcCredentialList',
       'wcContractList',
       'wcCrewList',
       'wcChecks',
@@ -142,6 +142,18 @@ function simulate() {
       ['wardenfeed', 'wardenclassifiedrequests', 'wardensubmissions', 'wardensessionpreview'].includes(action)
     )
       return { ...base, active: [], pending: [], finance: [], activeTraining: [] };
+    if (action === 'wardenresearch') return {ok:true,desk:{
+      heading:'Research', forms:[], notes:[], access:[],
+      jobs:window.empty?[]:['TEST · Manufacture · B01 · Awaiting validation · One · Lab · 2/2 days · ×1'],
+      inbox:window.empty?[]:[
+        ['T1','now','Pending','Two','Idea','','Sample','<b>example</b>','','',''],
+        ['T2','now','Approved','Two','Laboratory','LAB08','Lab','','',100,''],
+        ['T3','now','Reviewed','One','Idea','','Old','','','',''],
+        ['T4','now','Declined','Two','Technology','B01','Sample','','',500,5]
+      ]}};
+    if (action==='wardenshiprepairsget' && document.getElementById('wcShipList')) return {
+      ok:true,data:{asOf:'2237-010',items:['life-support','thruster-vector','long-range-sensors','cargo-handling','warp-core']
+        .map(id=>({id,system:id,estimate:100,completion:window.empty?100:20,status:'Fixture',effect:'Test'}))}};
     if (action === 'wardensessionclose') return { ok: true, sessionNumber: 11, receipt: 'sample-receipt' };
     if (action === 'wardenshiprepairsget' || action === 'wardenshiprepairscommit') {
       return {
@@ -255,8 +267,9 @@ function simulate() {
     if (action === 'wardenclassifiedrequests')
       return {
         ...base,
+        recent:[{requestId:'R1',character:'One',state:'DENIED',title:'Old classified'}],
         pending: [
-          { requestId: 'classified-test', title: 'Test request', personalBalance: 5, numericPrice: 10 },
+          { requestId: 'classified-test', character:'One', title: 'Test request', personalBalance: 5, numericPrice: 10 },
         ],
       };
     if (action === 'wardenundo' && params.transaction === 'old-close')
@@ -370,8 +383,15 @@ async function briefing(page, width) {
       'dashboard overflow',
     );
   await fit();
-  assert.equal(await page.textContent('#wcRequestCount'), '1');
-  assert.equal(await page.textContent('#wcReviewCount'), '3');
+  assert.equal(await page.textContent('#wcRequestCount'), '2');
+  assert.equal(await page.textContent('#wcProjectCount'),'2');
+  for (const [group,n] of [['operations','2'],['projects','1'],['admin','1']])
+    assert.equal(await page.textContent('[data-wc-group='+group+'] .wc-badge'),n);
+  await page.click('.metrics [data-wc-go=projects]');
+  await page.click('#wcProjects [data-wc-go=repairs]');
+  assert.ok(await page.isVisible('#shipRepairEditor'));
+  await dash();
+  assert.equal(await page.textContent('#wcReviewCount'), '5');
   assert.ok(await page.isHidden('#wardenClassifiedRequestsPanel'));
   assert.ok(await page.isHidden('#wcSourceIssues'));
   assert.match(await page.textContent('#wcReviewList'), /Interest due/);
@@ -386,12 +406,29 @@ async function briefing(page, width) {
   console.log('Briefing geometry', width, geometry, await page.textContent('#wcSystemHealth'));
   assert.ok(geometry[2][1] < 800);
   assert.equal(await page.textContent('#wcSystemHealth'), 'SYSTEM READY');
+  await page.click('[data-wc-group=admin]');
+  await page.click('[data-wc-workspace=diagnostics]');
   await page.click('#wcSystemHealth');
   assert.match(await page.textContent('#wcChecks'), /9.9/);
   assert.ok(await page.isVisible('#wcChecks'));
   await page.click('#wcDiagnostics summary');
+  await dash();
   await page.click('#wcReviewList [data-wc-go=requests]');
-  assert.ok(await page.isVisible('.wcr-card'));
+  assert.ok(await page.isVisible('.wcr-grid .wcr-card'));
+  const matching=()=>page.locator('#wcInbox article:visible').count();
+  assert.equal(await matching(),2);
+  await page.selectOption('#wcWho','Two');
+  assert.equal(await matching(),1);
+  assert.equal(await page.textContent('.rd-idea'),'<b>example</b>');
+  await page.selectOption('#wcKind','Laboratory');
+  await page.selectOption('#wcStage','Approved');
+  assert.equal(await matching(),1);
+  assert.equal(await page.locator('#wcInbox article:visible button').count(),0);
+  await page.selectOption('#wcWho','');
+  await page.selectOption('#wcKind','');
+  await page.selectOption('#wcStage','Declined');
+  assert.equal(await matching(),2);
+  await page.selectOption('#wcStage','Pending');
   assert.ok(await page.isHidden('#wcLiveDashboard'));
   await dash();
   await page.click('#wcContractList [data-row="0"]');
@@ -404,7 +441,8 @@ async function briefing(page, width) {
   await page.fill('input[aria-label^="Filter audit"]', 'test-receipt');
   assert.equal(await page.locator('#audit .auditrow:visible').count(), 1);
   await dash();
-  await page.click('.metrics [data-wc-go=history]');
+  await page.click('#wcRecentBox summary');
+  await page.click('#wcActivity [data-wc-go=history]');
   await page.fill('input[aria-label^="Filter closeouts"]', 'CT-OLD');
   assert.equal(await page.locator('#history .history:visible').count(), 1);
   await dash();
@@ -445,6 +483,7 @@ async function briefing(page, width) {
   assert.ok(await page.isHidden('#consoleResult'));
   assert.ok(await page.isHidden('#wcSourceIssues'));
   assert.equal(await page.textContent('#wcRequestCount'), '0');
+  assert.equal(await page.locator('.wc-badge').count(),0);
   assert.match(await page.textContent('#wcContractList'), /No active contracts/);
   await page.evaluate(() => {
     window.empty = false;
@@ -465,7 +504,7 @@ async function briefing(page, width) {
   await page.waitForFunction(
     () =>
       document.querySelector('#wcSourceIssues').hidden &&
-      document.querySelector('#wcRequestCount').textContent === '1',
+      document.querySelector('#wcRequestCount').textContent === '2',
   );
   await fit();
   console.log(
@@ -492,13 +531,16 @@ async function transactions(page) {
   const last = (action) => page.evaluate((a) => calls.filter((c) => c.action === a).at(-1)?.params, action);
   const open = (i) => click('[data-r="' + i + '"]');
   await click('[data-wc-group=admin]');
+  await click('[data-wc-workspace=tests]');
   assert.ok(await page.isDisabled('#wardenPurchaseTestRollback'));
   await click('#wardenPurchaseTestPreview');
   await click('#wardenPurchaseTestRollback');
   assert.equal((await last('wardenpurchasetestrollback')).stateToken, 'rollback-review');
   await click('[data-wc-group=operations]');
   assert.equal(await page.textContent('.warden-submission-text'), '<fixture>');
+  await click('[data-wc-workspace=requests]');
   await click('[data-decision=deny]');
+  await click('[data-wc-workspace=contracts]');
   assert.equal((await last('wardenclassifiedresolve')).request, 'classified-test');
   await click('.warden-edit-crew');
   assert.equal((await last('wardenparticipants')).contract, 'CT-0100');

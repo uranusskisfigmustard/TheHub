@@ -66,7 +66,13 @@ window.Warden = (() => {
       pending = window.HubApi.requestOnce(action, fields, options);
       if (id) reads.set(id, pending);
     }
-    const result = await pending;
+    let result;
+    try {
+      result = await pending;
+    } catch (error) {
+      if (error?.outcomeUnknown && epoch === generation && session()) app.briefing?.uncertain(action);
+      throw error;
+    }
     if (epoch !== generation || (action !== 'wardenauth' && !session()))
       throw Error('Session changed. Check the audit before retrying any operation.');
     return result;

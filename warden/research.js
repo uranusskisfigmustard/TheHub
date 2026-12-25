@@ -3,6 +3,7 @@
 Warden.define('research', (app) => {
   'use strict';
   const root = document.getElementById('researchDesk');
+  const queue = document.getElementById('rdQueue');
   let epoch = 0, loaded = false;
   function node(parent, tag, text = '', cls = '') {
     const el = document.createElement(tag);
@@ -20,6 +21,7 @@ Warden.define('research', (app) => {
   function reset() {
     epoch++;
     loaded = false;
+    queue.replaceChildren();
     root.replaceChildren();
   }
   async function request(action, fields = {}) {
@@ -164,16 +166,19 @@ Warden.define('research', (app) => {
   }
   // Private player text is always rendered as text, including history and receipts.
   function inbox(desk,current) {
-    if (desk.inboxError) node(root,'p',desk.inboxError,'notice');
-    if (!Array.isArray(desk.inbox)) return;
+    if (desk.inboxError || !Array.isArray(desk.inbox)) {
+      node(queue,'p',desk.inboxError || 'Research requests unavailable. Refresh to retry.','notice');
+      return;
+    }
     const pending = desk.inbox.filter(r=>r[2]==='Pending');
     const history = desk.inbox.filter(r=>r[2]!=='Pending');
-    const panel = node(root,'section','','rd-inbox');
-    node(panel,'h3','Player requests · '+pending.length+' pending');
+    const panel = node(queue,'section','','rd-inbox');
+    node(panel,'h3','Research, labs & ideas · '+pending.length+' pending');
     if (pending.length) node(panel,'p','Decisions update the inbox only. Verify the sender, funding and facility terms before a separate start or purchase.');
     function entry(parent,row) {
       const [ref,stamp,stage,person,kind,target,name,details,modules,cost,days]=row;
       const card=node(parent,'article');
+      Object.assign(card.dataset,{request:ref,person,kind,stage});
       node(card,'strong',person+' · '+kind);
       node(card,'h4',(target?target+' · ':'')+name);
       if (details) node(card,'p',details,'rd-idea');
@@ -200,7 +205,7 @@ Warden.define('research', (app) => {
           const input=JSON.stringify({op:'Review request',ref,decision});
           const result=await request(ticket?'wardenresearchcommit':'wardenresearchpreview',{input,ticket});
           if (current!==epoch) return;
-          if (ticket) return load(result.summary);
+          if (ticket) return load(result.summary,true);
           if (!result.ticket||!result.summary) throw Error('Preview unavailable. Reload records.');
           msg.textContent=result.summary;
           button(controls,'Confirm decision',()=>review(decision,result.ticket));
@@ -215,23 +220,24 @@ Warden.define('research', (app) => {
       choices();
     }
     pending.forEach(row=>entry(panel,row));
-    if (history.length) {
-      const prior=node(panel,'details');
-      node(prior,'summary','Past decisions · '+history.length);
-      history.forEach(row=>entry(prior,row));
-    }
+    history.forEach(row=>entry(panel,row));
   }
   function render(desk, current, report) {
     node(root, 'h2', desk.heading);
     button(root, 'Reload records', () => load());
     if (report) node(root, 'p', report, 'notice ok');
+    const see = button(root,'Player requests',()=>app.briefing.go('requests'));
+    see.classList.add('rd-see');
     inbox(desk,current);
     for (const [title, rows] of [['Laboratory access',desk.access],['Projects and orders',desk.jobs]]) {
       node(root,'h3',title);
       if (!rows.length) node(root,'p','No records.');
       else {
         const list = node(root,'ul');
-        for (const line of rows) node(list,'li',line);
+        for (const line of rows) {
+          const item=node(list,'li',line);
+          if (rows===desk.jobs) item.dataset.job=line.split(' · ')[0];
+        }
       }
     }
     const notes = node(root,'details');
@@ -347,21 +353,29 @@ Warden.define('research', (app) => {
       }
     };
   }
-  async function load(report = '') {
+  async function load(report = '', decision = false) {
     if (!app.session()) return;
     reset();
     const current = epoch;
     loaded = true;
+    app.briefing?.research(undefined);
+    if (decision) node(queue,'p',report,'notice ok');
+    const checking=node(queue,'p','Checking research requests…');
     node(root,'p','Loading research records…');
     try {
       const {desk} = await request('wardenresearch');
       if (current !== epoch) return;
       root.replaceChildren();
-      render(desk,current,report);
+      checking.remove();
+      render(desk,current,decision ? '' : report);
+      app.briefing?.research(desk);
     } catch(error) {
       if (current !== epoch) return;
       root.replaceChildren();
-      if (report) node(root,'p',report);
+      queue.replaceChildren();
+      if (report) node(decision ? queue : root,'p',report);
+      node(queue,'p','Research requests unavailable. Refresh to retry.','notice');
+      app.briefing?.research(null);
       node(root,'p','Research service unavailable. '+error.message);
       button(root,'Retry read',()=>load());
     }
@@ -369,5 +383,6 @@ Warden.define('research', (app) => {
   document.addEventListener('warden:workspace', e => {
     if (e.detail === 'research' && !loaded) load();
   });
+  app.onRefresh?.(()=>load());
   app.onLock(reset);
 });

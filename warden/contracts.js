@@ -14,14 +14,9 @@ Warden.define('classifieds', (app) => {
 
     p = document.createElement('section');
     p.id = PANEL_ID;
-    p.className = 'panel hidden';
-    p.innerHTML = `<h2>Classified Purchase Requests</h2><div class="small" style="margin:-6px 0 12px">Approve deducts the listed price and records the item. Deny makes no financial change. Either decision keeps the listing off-market for at least six months.</div><div id="wcrResult" class="notice hidden"></div><div id="wcrCards"></div>`;
-    const host = document.getElementById('console');
-
-    if (host) {
-      const metrics = host.querySelector('.metrics');
-      metrics?.insertAdjacentElement('afterend', p);
-    }
+    p.className = 'hidden';
+    p.innerHTML = `<h2>Classified purchases</h2><div class="small" style="margin:-6px 0 12px">Approve deducts the listed price and records the item. Deny makes no financial change. Either decision keeps the listing off-market for at least six months. History covers the 20 latest classified decisions.</div><div id="wcrResult" class="notice hidden"></div><div id="wcrCards"></div>`;
+    document.getElementById('wcClassifiedHost').append(p);
     return p;
   }
 
@@ -44,19 +39,24 @@ Warden.define('classifieds', (app) => {
     const cards = p.querySelector('#wcrCards');
     const pending = Array.isArray(r.pending) ? r.pending : [];
     p.classList.remove('hidden');
-    if (!pending.length) {
-      cards.innerHTML = '<div class="wcr-empty">NO PENDING CLASSIFIED PURCHASE REQUESTS</div>';
-      return;
-    }
     cards.innerHTML =
       '<div class="wcr-grid">' +
       pending
         .map(
           (x) =>
-            `<article class="wcr-card" data-request="${esc(x.requestId)}"><div class="wcr-title">${esc(x.title)}</div><div class="wcr-price">${esc(x.price)}</div><div class="wcr-meta">REQUESTED BY ${esc(x.character)}${x.campaignDate ? ' // ' + esc(x.campaignDate) : ''}</div><div class="wcr-meta">${esc(x.category || '')}</div><div class="wcr-balance">PERSONAL BALANCE: <strong>${money(x.personalBalance)}</strong></div>${Number(x.personalBalance) < Number(x.numericPrice) ? '<div class="wcr-note" style="color:#c86655">INSUFFICIENT CASH // add cash first or deny.</div>' : ''}<div class="wcr-actions"><button class="btn mini primary" data-decision="approve">APPROVE</button><button class="btn mini danger" data-decision="deny">DENY</button></div></article>`,
+            `<article class="wcr-card" data-stage="Pending" data-kind="Classified" data-person="${esc(x.character)}" data-request="${esc(x.requestId)}"><div class="wcr-title">${esc(x.title)}</div><div class="wcr-price">${esc(x.price)}</div><div class="wcr-meta">REQUESTED BY ${esc(x.character)}${x.campaignDate ? ' // ' + esc(x.campaignDate) : ''}</div><div class="wcr-meta">${esc(x.category || '')}</div><div class="wcr-balance">PERSONAL BALANCE: <strong>${money(x.personalBalance)}</strong></div>${Number(x.personalBalance) < Number(x.numericPrice) ? '<div class="wcr-note" style="color:#c86655">INSUFFICIENT CASH // add cash first or deny.</div>' : ''}<div class="wcr-actions"><button class="btn mini primary" data-decision="approve">APPROVE</button><button class="btn mini danger" data-decision="deny">DENY</button></div></article>`,
         )
         .join('') +
       '</div>';
+    for (const row of Array.isArray(r.recent) ? r.recent : []) {
+      const stage = {APPROVED:'Approved', DENIED:'Declined'}[row.state];
+      if (!stage) continue;
+      const card = document.createElement('article');
+      card.className = 'wcr-card';
+      Object.assign(card.dataset,{stage, kind:'Classified',person:row.character,request:row.requestId});
+      card.textContent = [stage,row.character,row.title,row.price,row.campaignDate,row.requestId].filter(Boolean).join(' · ');
+      cards.append(card);
+    }
     cards
       .querySelectorAll('button[data-decision]')
       .forEach((btn) =>
@@ -98,7 +98,9 @@ Warden.define('classifieds', (app) => {
       return;
     }
     const verb = decision === 'approve' ? 'APPROVE' : 'DENY';
-    if (!confirm(verb + ' this classified request?')) return;
+    const card = [...panel().querySelectorAll('[data-request]')].find(c=>c.dataset.request===id);
+    if (!card || !confirm(verb + ' · ' + card.dataset.person + ' · ' + card.querySelector('.wcr-title').textContent +
+      (decision === 'approve' ? '\nDeduct ' + card.querySelector('.wcr-price').textContent + ' and award the item?' : '\nNo credits will be spent.'))) return;
     busy = true;
     document.querySelectorAll('#' + PANEL_ID + ' button[data-decision]').forEach((b) => (b.disabled = true));
     try {
