@@ -34,4 +34,18 @@ class SmokeTests(unittest.TestCase):
         items[0]["completion"]=101
         with self.assertRaises(ValueError):s.validate("shiprepairsfeed",data)
 
+    def test_research_feed_and_denials(self):
+        p=dict(ok=True,version=1,revision=0,access=[["LAB01","LAB02"]],free=["LAB01"],projects=[])
+        s.validate("researchfeed",p)
+        for change in [dict(internal="fixture"),dict(access=[["LAB09"]]),
+                       dict(projects=[dict(id="X01",days=56,state="Completed")])]:
+            with self.assertRaises(ValueError):
+                s.validate("researchfeed",{**p,**change})
+        for action in ("wardenresearch","wardenresearchpreview","wardenresearchcommit"):
+            denied=dict(ok=False,error="Warden authentication required.")
+            s.validate(action,denied)
+            for bad in [dict(ok=True),dict(error="Unknown action."),dict(desk={}),dict(ticket="fixture")]:
+                with self.assertRaises(ValueError):
+                    s.validate(action,{**denied,**bad})
+
 if __name__=="__main__":unittest.main()

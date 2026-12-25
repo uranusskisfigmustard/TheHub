@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Read-only public feeds and unauthenticated authorization rejection tests.
 
-No credential, mutating route, actual preview with a session, or response body is
-logged. These tests do not establish the installed version of private code.
+No credentials, session, action inputs or tickets are sent. The research commit
+route is checked only for mandatory denial with no payload. No body is logged. These tests do not establish the installed version of private code.
 """
+from pathlib import Path
 import argparse
 import concurrent.futures
 import html
@@ -12,12 +13,14 @@ import math
 import os
 import re
 import secrets
+import subprocess
 import urllib.parse
 import urllib.request
 
-PUBLIC=("jobsfeed","classifiedsfeed","contractfeed","statements","shiprepairsfeed")
+PUBLIC=("jobsfeed","classifiedsfeed","contractfeed","statements","shiprepairsfeed","researchfeed")
 WARDEN_REJECT=("wardenfeed","wardenrewardoptions","wardenpreview","wardensessionpreview",
-               "wardennpcportraitmanifest","wardenprogressionfeed","wardenshiprepairsget","gscsetup")
+               "wardennpcportraitmanifest","wardenprogressionfeed","wardenshiprepairsget","gscsetup",
+               "wardenresearch","wardenresearchpreview","wardenresearchcommit")
 BOARD_REJECT=("purchasebundle",)
 SHIP_IDS={"life-support","thruster-vector","long-range-sensors","cargo-handling","warp-core"}
 JOB_FIELDS={"Display","Sort Order","Job ID","Title","Employer","Pay","Work Type","Good Fit",
@@ -63,13 +66,30 @@ def numeric(value):return type(value) in (int,float) and math.isfinite(value)
 def validate(action,p):
     require(isinstance(p,dict) and type(p.get("ok")) is bool,action+": invalid envelope")
     if action in WARDEN_REJECT+BOARD_REJECT:
+        if action.startswith("wardenresearch"):
+            require(set(p)=={"ok","error"},action+": unexpected protected response fields")
         require(p["ok"] is False,action+": missing authentication rejection")
         require(re.search(r"(warden|board) authentication required|invalid warden session",str(p.get("error","")),re.I) is not None,
                 action+": expected explicit authentication rejection")
         require(not any(k in p for k in ("data","active","history","options","rows","contracts","catalogs")),action+": protected data exposed")
         return
     require(p["ok"] is True,action+": public feed not successful")
-    if action=="jobsfeed":
+    if action=="researchfeed":
+        # Run the exact player-side allowlist, dependency and range checks.
+        # Use stdin and a fixed script. Neither logs nor arguments carry a response body.
+        result=subprocess.run(["node","-e",r"""
+          const tree=require('./research.js');
+          const feed=JSON.parse(require('fs').readFileSync(0,'utf8'));
+          tree.apply(feed);
+          const labs=Object.values(tree.labs).filter(l=>l.access).map(l=>l.id);
+          const available=tree.data.filter(n=>n.status==='Available').map(n=>n.id);
+          console.log('Research access='+labs.join(',')+' free='+labs.filter(id=>tree.labs[id].free).join(',')+
+            ' eligible='+available.join(',')+' projects='+feed.projects.length+' revision='+feed.revision);
+        """],cwd=Path(__file__).resolve().parents[1],input=json.dumps(p,allow_nan=False),
+            capture_output=True,text=True,timeout=15)
+        require(result.returncode==0,"Research feed failed public schema or player eligibility checks")
+        print(result.stdout.strip(),flush=True)
+    elif action=="jobsfeed":
         rows=p.get("jobs")
         require(isinstance(rows,list),"Jobs feed rows missing")
         require(all(isinstance(row,dict) and set(row)<=JOB_FIELDS and row.get("Job ID") and row.get("Title") for row in rows),"Jobs public allowlist mismatch")
@@ -113,6 +133,6 @@ def main():
     actions=("shiprepairsfeed","wardenshiprepairsget") if args.ship_only else PUBLIC+WARDEN_REJECT+BOARD_REJECT
     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
         list(pool.map(check,actions))
-    print(f"PASS: {len(actions)} read-only/unauthenticated route checks; no mutation routes or credentials used.")
+    print(f"PASS: {len(actions)} read-only/unauthenticated route checks; no credentials, tickets or operation payloads sent.")
 
 if __name__=="__main__":main()

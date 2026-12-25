@@ -60,11 +60,18 @@ for(const width of [1280,390,320]){
   const buttons=el('tree').children.filter(x=>x.className==='tech');
   assert.equal(buttons.length,49);
   assert.equal(el('tree').children.find(x=>x.class==='edges').children.length,84);
-  assert.equal(el('labGrid').children.length,8);
+  const cards=el('labGrid').children;
+  assert.equal(cards.length,8);
+  assert.deepEqual(cards.map(c=>c.innerHTML.includes('class="lab-check"')),
+    [true,true,false,false,false,false,false,false]);
+  assert.match(cards[4].innerHTML,/Still needed · Materials Laboratory<\/p>/);
+  assert.doesNotMatch(cards[2].innerHTML,/Still needed/);
   for(const btn of buttons){
     const n=node(btn.id.slice(5));
     assert(n.x+236<=1200&&n.y+62<=1290);
     btn.click();
+    assert.equal((el('details').innerHTML.match(/class="lab-check"/g)||[]).length,
+      n.labs.filter(id=>labs[id].access).length);
     for(const t of [n.effect,n.name,n.days+'',n.cost.toLocaleString('en-US')+'cr',n.unit.toLocaleString('en-US')+'cr',...n.pre.map(p=>node(p).name),...n.labs.map(l=>labs[l].name)])assert(el('details').innerHTML.includes(t));
   }
   assert.equal(!!el('details').scrolled,width<=850);
@@ -74,6 +81,11 @@ for(const width of [1280,390,320]){
   el('labTab').onclick();assert(el('treeView').flags.hide);
   el('treeTab').onclick();assert(!el('treeView').flags.hide);
 }
+// Fee status never determines a lab check. Revocation must remove it on refresh.
+apply(fixture([], [all]));render();
+assert(el('labGrid').children.every(c=>c.innerHTML.includes('class="lab-check"')&&!c.innerHTML.includes('No-fee')));
+apply(fixture([], []));render();
+assert(el('labGrid').children.every(c=>!c.innerHTML.includes('class="lab-check"')));
 apply({...initial,projects:[{id:'B01',state:'Paused',days:2}]});render();
 const b=el('tree').children.find(x=>x.id==='node-B01');
 assert.match(b.innerHTML,/#ff771c.*meter.*40%/);b.click();assert.match(el('details').innerHTML,/Paused/);

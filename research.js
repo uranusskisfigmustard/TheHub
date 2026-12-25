@@ -78,8 +78,12 @@ const icons={
   data:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8m-8 4h5"/>'};
 const sv=(body,view='0 0 24 24')=>`<svg aria-hidden="true" viewBox="${view}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
 const ring=disc=>disc.length===1?colors[disc[0]]:`conic-gradient(${disc.map((x,i)=>`${colors[x]} ${i*100/disc.length}% ${(i+1)*100/disc.length}%`).join(',')})`;
+const goldCheck = sv('<path d="m5 12 4 4 10-10"/>');
+function labCheck(lab) {
+  return lab.access ? `<span class="lab-check" aria-hidden="true">${goldCheck}</span>` : '';
+}
 function glyph(n){
-  const indicator=n.status==='Locked'?`<span class="corner">${sv('<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/>')}</span>`:n.status==='Completed'?`<span class="corner" style="color:#ffdf38">${sv('<path d="m5 12 4 4 10-10"/>')}</span>`:'';
+  const indicator=n.status==='Locked'?`<span class="corner">${sv('<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/>')}</span>`:n.status==='Completed'?`<span class="corner" style="color:#ffdf38">${goldCheck}</span>`:'';
 return `<span class="nodeicon" style="--ring:${ring(n.disc)};--state:${stateColors[n.status]}"><span class="glyphbox">${sv(icons[n.icon])}</span>${indicator}</span>`}
 // Four tiers, grouped branches; all 84 approved edges are drawn behind the nodes.
 // Verified opening snapshot. Never use a partial feed to infer completed research.
@@ -209,7 +213,7 @@ panel.classList.remove('empty');
 panel.innerHTML=`<div class="detailtop">${glyph(n)}<div><small>${n.id} · Tier ${n.tier}</small><h2>${n.name}</h2><div class="status">${n.phase||n.status}</div></div><button class="close" id="closeDetail" aria-label="Close details">×</button></div>
 <div class="detailbody"><p class="effect">${n.effect}</p>
 <div class="detailstats"><div><span>Research · first unit included</span><strong>${fmt(n.cost)}</strong></div><div><span>Active research days</span><strong>${n.days}</strong></div><div><span>Additional unit</span><strong>${fmt(n.unit)}</strong></div><div><span>Progress</span><strong>${n.progress}/${n.days}</strong></div></div>
-<h3>Research prerequisites</h3>${n.pre.length?n.pre.map(p=>`<div class="requirement"><button data-node="${p}">${map[p].name}</button><small>${map[p].status==='Completed'?'Completed':'Not completed'}</small></div>`).join(''):'<div class="requirement">None</div>'}<h3>Required laboratories</h3>${n.labs.map(l=>`<div class="requirement"><span>${labs[l].name}</span><small class="${labs[l].access?'granted':''}">${labs[l].access?'Access granted':'Not granted'}</small></div>`).join('')}${extra[id]?`<h3>Additional costs / requirements</h3><p class="effect">${extra[id]}</p>`:''}<p class="note">First functional unit included after validated completion. ${n.status==='Available'?'Available for Warden review. ':n.split?'Joint laboratory access required. ':''}Discuss research requirements with the Warden.</p></div>`;
+<h3>Research prerequisites</h3>${n.pre.length?n.pre.map(p=>`<div class="requirement"><button data-node="${p}">${map[p].name}</button><small>${map[p].status==='Completed'?'Completed':'Not completed'}</small></div>`).join(''):'<div class="requirement">None</div>'}<h3>Required laboratories</h3>${n.labs.map(l=>`<div class="requirement"><span>${labs[l].name}</span><small class="${labs[l].access?'granted':''}">${labCheck(labs[l])}${labs[l].access?'Access granted':'Not granted'}</small></div>`).join('')}${extra[id]?`<h3>Additional costs / requirements</h3><p class="effect">${extra[id]}</p>`:''}<p class="note">First functional unit included after validated completion. ${n.status==='Available'?'Available for Warden review. ':n.split?'Joint laboratory access required. ':''}Discuss research requirements with the Warden.</p></div>`;
 panel.querySelector('#closeDetail').onclick=()=>{selected=null;
 panel.classList.add('empty');
 elById[id].focus();
@@ -225,8 +229,12 @@ for(const l of Object.values(labs)){
   let el=document.createElement('article');
 el.className='labcard';
 el.style.setProperty('--lab',l.disc.length===0?'linear-gradient(#a3a4a8,#a3a4a8)':l.disc.length===1?`linear-gradient(${ring(l.disc)},${ring(l.disc)})`:ring(l.disc));
-el.innerHTML=`<div class="labcode">${l.id}</div>
-<h3>${l.name}</h3><p>${l.desc}</p><div class="labprice">${fmt(l.price)} <small>· ${l.days} days setup</small></div><p>${l.pre.length?'Requires '+l.pre.map(x=>labs[x].name).join(' + '):'No laboratory prerequisites'}</p><div class="open">${l.access?(l.free?'No-fee access granted':'Access granted'):'Access not granted'}</div>`;
+const missing = l.pre.filter(id=>!labs[id].access);
+const needed = !l.access && missing.length
+  ? `<p class="lab-missing">Still needed · ${missing.map(id=>labs[id].name).join(' + ')}</p>`
+  : '';
+el.innerHTML=`<div class="labcode">${l.id}${labCheck(l)}</div>
+<h3>${l.name}</h3><p>${l.desc}</p><div class="labprice">${fmt(l.price)} <small>· ${l.days} days setup</small></div><p>${l.pre.length?'Requires '+l.pre.map(x=>labs[x].name).join(' + '):'No laboratory prerequisites'}</p><div class="open">${l.access?(l.free?'No-fee access granted':'Access granted'):'Access not granted'}</div>${needed}`;
 labGrid.append(el)}
 function tab(lab){document.getElementById('treeView').classList.toggle('hide',lab);
 document.getElementById('labView').classList.toggle('hide',!lab);

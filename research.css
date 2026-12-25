@@ -130,3 +130,10 @@ input[type=checkbox]{accent-color:#ffdf38}
 }
 .techname {display:block}
 .close {flex-shrink:0;min-width:32px;min-height:32px}
+
+.labcard .labcode {display:flex; align-items:center; justify-content:space-between; min-height:26px}
+.lab-check {display:inline-grid; place-items:center; color:var(--complete); background:#171a20; border-radius:6px; vertical-align:middle}
+.lab-check svg {width:26px; height:26px; stroke-width:3}
+.requirement .lab-check {margin-right:4px}
+.requirement .lab-check svg {width:16px; height:16px}
+.labcard .lab-missing {color:#f3c591; margin-top:6px}
