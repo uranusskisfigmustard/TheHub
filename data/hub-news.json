@@ -1,8 +1,77 @@
 {
   "schemaVersion": 1,
-  "asOf": "2237-358",
+  "asOf": "2237-359",
   "publicationMode": "warden-curated",
   "posts": [
+    {
+      "id": "hub-disc-20261209-sleep",
+      "visibility": "PUBLIC",
+      "date": "2237-359",
+      "category": "discussion",
+      "typeLabel": "COMMUNITY / HELP",
+      "title": "How do you sleep after a late shift?",
+      "source": "redlamp",
+      "summary": "How do you sleep after a late shift?",
+      "body": [
+        "Anyone got a trick for switching off after work? I can be exhausted and still lie there thinking about every little thing."
+      ],
+      "comments": []
+    },
+    {
+      "id": "hub-disc-20261209-skill",
+      "visibility": "PUBLIC",
+      "date": "2237-357",
+      "category": "discussion",
+      "typeLabel": "COMMUNITY / CHAT",
+      "title": "What should somebody have taught you?",
+      "source": "measuretwice",
+      "summary": "What should somebody have taught you?",
+      "body": [
+        "What's one skill you wish you'd picked up when you were younger? Doesn't have to be work-related."
+      ],
+      "comments": [
+        {
+          "by": "fieldjar",
+          "date": "2237-357",
+          "text": "Cooking without measuring everything."
+        },
+        {
+          "by": "redlamp",
+          "date": "2237-359",
+          "text": "How to say no without explaining why for ten minutes."
+        }
+      ]
+    },
+    {
+      "id": "hub-disc-20261209-food",
+      "visibility": "PUBLIC",
+      "date": "2237-355",
+      "category": "discussion",
+      "typeLabel": "COMMUNITY / DISCUSSION",
+      "title": "I'm getting tired of eating the same thing",
+      "source": "canteenqueue",
+      "summary": "I'm getting tired of eating the same thing",
+      "body": [
+        "If somebody could grow decent food somewhere in this system and ship it here, would it actually be cheaper? Or would transport eat up whatever we saved?"
+      ],
+      "comments": [
+        {
+          "by": "fieldjar",
+          "date": "2237-356",
+          "text": "Depends what you grow. Fresh greens aren't worth much if half of them spoil in transit."
+        },
+        {
+          "by": "quayrunner",
+          "date": "2237-357",
+          "text": "Return freight makes a difference. Empty ships cost money too."
+        },
+        {
+          "by": "patchwork",
+          "date": "2237-359",
+          "text": "I'd pay a bit extra for something with actual crunch."
+        }
+      ]
+    },
     {
       "id": "hub-disc-20261209-ship",
       "visibility": "PUBLIC",
@@ -96,26 +165,6 @@
       ]
     },
     {
-      "id": "hub-disc-20261209-skill",
-      "visibility": "PUBLIC",
-      "date": "2237-357",
-      "category": "discussion",
-      "typeLabel": "COMMUNITY / CHAT",
-      "title": "What should somebody have taught you?",
-      "source": "measuretwice",
-      "summary": "What should somebody have taught you?",
-      "body": [
-        "What's one skill you wish you'd picked up when you were younger? Doesn't have to be work-related."
-      ],
-      "comments": [
-        {
-          "by": "fieldjar",
-          "date": "2237-357",
-          "text": "Cooking without measuring everything."
-        }
-      ]
-    },
-    {
       "id": "hub-disc-20261209-luxury",
       "visibility": "PUBLIC",
       "date": "2237-356",
@@ -137,31 +186,6 @@
           "by": "patchwork",
           "date": "2237-357",
           "text": "Tools. yes i know. still tools."
-        }
-      ]
-    },
-    {
-      "id": "hub-disc-20261209-food",
-      "visibility": "PUBLIC",
-      "date": "2237-355",
-      "category": "discussion",
-      "typeLabel": "COMMUNITY / DISCUSSION",
-      "title": "I'm getting tired of eating the same thing",
-      "source": "canteenqueue",
-      "summary": "I'm getting tired of eating the same thing",
-      "body": [
-        "If somebody could grow decent food somewhere in this system and ship it here, would it actually be cheaper? Or would transport eat up whatever we saved?"
-      ],
-      "comments": [
-        {
-          "by": "fieldjar",
-          "date": "2237-356",
-          "text": "Depends what you grow. Fresh greens aren't worth much if half of them spoil in transit."
-        },
-        {
-          "by": "quayrunner",
-          "date": "2237-357",
-          "text": "Return freight makes a difference. Empty ships cost money too."
         }
       ]
     },
