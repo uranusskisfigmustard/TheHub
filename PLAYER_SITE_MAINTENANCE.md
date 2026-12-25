@@ -44,6 +44,9 @@ or deployment unless repository protections require its check to pass.
 
 `index.html` serves Home. Board opens `board.html` for Contracts. The older `#classifieds` entry still works. `contracts.html` is Contract Logs. The shared player header owns navigation only.
 
+Keep the route order in `player-routes.js`. Home, Board, Market, Crew, Projects and Reference use one row on desktop and two rows of three on phones. Each section opens its first page. The Projects group contains Ship Repairs and Research & Development.
+Home reads the public research and ship repair feeds without a character or session. Use `project-status.js` for both summaries and their detail pages. Keep research activity separate from proposals. Show an unavailable message for a failed feed and leave the other summary usable.
+
 - Keep the Home dropdown in surname order. The first-visit buttons use the same list. Match illustrations by character ID across scene changes. Greymore uses life support, Sobieski a decorative sidearm and Wright a microscope. These illustrations convey no inventory or campaign state.
 - Only `home.js` writes `thehub.home.character.v1`. A valid value is `john`, `prue` or `cassidy`. Selecting the blank entry clears it. Home tabs in the same browser profile share the choice. Blocked storage leaves an in-memory choice for the current page.
 - The preference personalizes already public material. It grants no access. On a shared device clear it before leaving. Only `research.js` may also read the choice. Show the requesting character and send the ID only on an explicit, Board-authenticated research request. Recheck the selection before sending. Keep the choice out of URLs, authentication, buyer defaults and all other controls. In particular, keep GSC and John separate. Purchase Board starts with no buyer, uses its own live catalog and preserves the existing approval and receipt workflow.
@@ -95,7 +98,7 @@ and groups. Check profile selection and browser history when changing its layout
 
 ## Shared equipment
 
-`equipment.html` is the Shared Equipment page under Gear & Market.
+`equipment.html` is the Shared Equipment page under Crew.
 `data/shared-equipment.json` is a curated player-facing snapshot of the
 Progression Ledger shared inventory. Update the ledger first, then republish
 the approved item names, quantities, unit prices and public notes in this JSON.

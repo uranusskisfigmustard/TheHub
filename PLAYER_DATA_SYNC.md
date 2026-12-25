@@ -4,7 +4,7 @@
 
 | Player view | Authority and delivery | Update and fallback |
 |---|---|---|
-| [Home](PLAYER_SITE_MAINTENANCE.md#home-and-buyer-isolation) | Latest approved scene bundle, dated personal statement snapshot, public clock and news, read-only contractfeed | Home stores a local choice for display and explicit R&D request attribution. No buyer, login or transaction state. Missing data stays unavailable. |
+| [Home](PLAYER_SITE_MAINTENANCE.md#home-and-buyer-isolation) | Latest approved scene bundle, dated personal statement snapshot, public clock and news, read-only contractfeed, researchfeed and shiprepairsfeed | Home stores a local choice for display and explicit R&D request attribution. No buyer, login or transaction state. Missing data stays unavailable. |
 | Contracts and classifieds | Approved board exports through jobsfeed and classifiedsfeed | Read on open and refresh. Validate rows before replacing saved lists. Empty live lists are valid. Cached lists cannot establish permission. Keep existing approved posting edits in board.js under review when a prior ID returns. |
 | Contract logs and submissions | Accepted work and history through contractfeed. Authenticated submissions have separate access checks. | Cache only a valid public portfolio. Label stale results. Never put corporate records or private submissions into this cache. |
 | Player statements | Verified three-character web export through statements POST and data/player-statements.json | Existing player-statements-refreshed event or manual dispatch. Require three distinct identities, one date and matching body headers. |

@@ -214,6 +214,8 @@ def check_home(root=ROOT):
             "Transaction code on Home")
     for asset in ("player-shell.js","hub-data.js","news-feed.js","statements.js","warden-api.js"):
         require(asset in home and home.index(asset)<home.index("home.js"),"Home dependency: "+asset)
+    require(all(asset in home and home.index(asset)<home.index("home.js")
+                for asset in ("project-status.js","research-catalog.js")), "Missing Home project dependency")
     scenes=lambda links: [f for f in links if f and f.startswith("between-sessions-data") and f.endswith(".js")]
     released=scenes(pages["between-sessions.html"])
     require(released and scenes(home)==released[-1:],"Home must use the latest approved scene bundle")

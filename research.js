@@ -39,36 +39,14 @@ return `<span class="nodeicon" style="--ring:${ring(n.disc)};--state:${stateColo
 // Verified opening snapshot. Never use a partial feed to infer completed research.
 const initial={ok:true,version:1,revision:0,access:[['LAB01','LAB02']],free:['LAB01','LAB02'],projects:[]};
 let selected=null, revision=0, live=false;
+const projectStatus=typeof module!=='undefined' && module.exports ? require('./project-status.js') : window.HubProjectStatus;
 function apply(feed) {
-  const check=ok=>{if(!ok)throw Error('Invalid research state')};
-  const exact=(o,list)=>o&&Object.keys(o).sort().join(',')===list;
-  check(exact(feed,'access,free,ok,projects,revision,version')&&feed.ok===true&&feed.version===1);
-  check(Number.isSafeInteger(feed.revision)&&feed.revision>=revision);
-  check(Array.isArray(feed.projects)&&Array.isArray(feed.access)&&Array.isArray(feed.free));
-  check(feed.access.every(a=>Array.isArray(a)&&a.every(i=>typeof i==='string'&&Object.hasOwn(labs,i))));
-  const access=new Set(feed.access.flat());
-  check(feed.free.every(i=>access.has(i)));
-  const jobs=new Map();
-  for(const p of feed.projects) {
-    check(exact(p,'days,id,state')&&typeof p.id==='string'&&Object.hasOwn(map,p.id)&&!jobs.has(p.id));
-    check(['Active','Paused','Blocked','Awaiting validation','Completed'].includes(p.state));
-    check(Number.isInteger(p.days)&&p.days>=0&&p.days<=map[p.id].days);
-    if(['Completed','Awaiting validation'].includes(p.state))check(p.days===map[p.id].days);
-    jobs.set(p.id,p);
-  }
-  const learned=id=>jobs.get(id)?.state==='Completed';
-  for(const id of jobs.keys())check(map[id].pre.every(learned));
+  const {access,nodes}=projectStatus.research(feed,catalog,revision);
   for(const l of Object.values(labs)) {
     l.access=access.has(l.id);
     l.free=feed.free.includes(l.id);
   }
-  for(const n of data) {
-    const job=jobs.get(n.id), joint=feed.access.some(a=>n.labs.every(i=>a.includes(i)));
-    n.split=!joint&&n.labs.every(i=>access.has(i));
-    n.status=learned(n.id)?'Completed':job?'In progress':joint&&n.pre.every(learned)?'Available':'Locked';
-    n.progress=job?.days||0;
-    n.phase=job&&job.state!=='Active'?job.state:'';
-  }
+  for(const n of nodes)Object.assign(map[n.id],n);
   revision=feed.revision;
 }
 // The saved Home character is attribution only. Board authorization is separate.

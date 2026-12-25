@@ -38,6 +38,8 @@ function mock() {
         ok: true,
         classifieds: [{ Title: 'Sample listing', Price: '10cr', Status: 'POSTED', Category: 'Tools' }],
       };
+    if (action === 'researchfeed')
+      return {ok:true,version:1,revision:0,access:[],free:[],projects:[]};
     if (action === 'contractfeed')
       return {
         ok: true,

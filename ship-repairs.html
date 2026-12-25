@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>The Hub — Ship Repairs</title>
-<link rel="stylesheet" href="player-shell.css?v=baa610bc680c358d">
+<link rel="stylesheet" href="player-shell.css?v=23bf14aceac649c5">
 <style>
 .ship-head{border-bottom:1px solid var(--line);padding:0 0 16px;margin-bottom:16px}
 .ship-kicker,.ship-label{font-size:.73rem;color:var(--muted);letter-spacing:.09em;text-transform:uppercase;font-weight:700}
@@ -29,7 +29,7 @@
 .ship-effect p{margin:4px 0 0}
 @media(max-width:600px){.ship-metrics{grid-template-columns:1fr}.ship-costs{gap:6px}.ship-item,.ship-metric{padding:11px}}
 </style>
-<link rel="stylesheet" href="hub-access.css?v=d6473277d34769f4">
+<link rel="stylesheet" href="hub-access.css?v=7d2b5579938039f2">
 </head>
 <body data-page="ship-repairs">
 <a class="hub-skip" href="#hubContent">Skip to content</a>
@@ -43,9 +43,10 @@
 <div id="repairRoot" aria-live="polite"></div>
 </section></main>
 <noscript><div class="hub-shell-fatal">JavaScript is required for the ship repair tracker.</div></noscript>
-<script src="player-routes.js?v=64e620342ed18cfc"></script>
+<script src="player-routes.js?v=cf348f05491e7381"></script>
 <script src="player-shell.js?v=e06b8b66e302d04c"></script>
 <script src="warden-api.js?v=149fe8e23030392c"></script>
+<script src="project-status.js?v=6d0519f6fa800a53"></script>
 <script type="application/json" id="repairData">{
   "asOf": "2237-353",
   "items": [
@@ -106,10 +107,7 @@
     root.replaceChildren();
     if(!live)root.append(el('p','ship-note','CACHED SNAPSHOT — live repair feed unavailable. Values may be outdated.'));
     const items=data.items;
-    if(!Array.isArray(items)||!items.length||new Set(items.map(r=>r.id)).size!==items.length||items.some(r=>!r.system||!r.status||!r.effect||!Number.isFinite(r.estimate)||r.estimate<=0||!Number.isFinite(r.completion)||r.completion<0||r.completion>100)) throw new Error('Invalid repair data');
-    const total=items.reduce((s,r)=>s+r.estimate,0);
-    const done=items.reduce((s,r)=>s+r.estimate*r.completion/100,0);
-    const percent=done/total*100;
+    const {total,done,percent}=window.HubProjectStatus.repairs(items);
     const metrics=el('div','ship-metrics'); metrics.append(metric('Restoration estimate',fmt(total)),metric('Remaining repair value',fmt(total-done)),metric('Overall completion',Number(percent.toFixed(1))+'%'));root.append(metrics);
     const overall=el('div','ship-overall');overall.append(el('div','ship-progress',items.filter(r=>r.completion===100).length+' of '+items.length+' items complete · Cost-weighted progress'),bar(percent,'Overall restoration completion'));root.append(overall);
     for(const r of items){

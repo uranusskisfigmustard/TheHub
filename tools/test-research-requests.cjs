@@ -39,7 +39,7 @@ async function exercise(width){
   }};
   vm.runInNewContext(source,{
     document:{getElementById:get,createElement:t=>new Element(t),createElementNS:(_,t)=>new Element(t),body:new Element('body')},
-    window:{HubResearchCatalog:catalog,HubApi:api,addEventListener:(k,f)=>handlers[k]=f},
+    window:{HubResearchCatalog:catalog,HubProjectStatus:require('../project-status.js'),HubApi:api,addEventListener:(k,f)=>handlers[k]=f},
     localStorage:{getItem:k=>prefs.get(k),setItem:(k,v)=>prefs.set(k,v)},crypto,innerWidth:width
   });
   await wait();

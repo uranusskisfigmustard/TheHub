@@ -79,7 +79,7 @@
       : 'Player console';
     $('feature').textContent = id ? story?.title || 'Between sessions' : 'Choose your character';
     $('summary').textContent = !id
-      ? 'See your scenes and personal account. This choice applies only to Home.'
+      ? 'Choose your character for scenes, statements and research requests. Purchases use a separate buyer.'
       : !story
         ? 'No current scene available here. Check Between Sessions for earlier records.'
         : period.label === 'M10 → M11' && Object.hasOwn(teasers, story.title)
@@ -171,6 +171,7 @@
   viewer.addEventListener('change', choose);
   window.addEventListener('pageshow', (e) => {
     if (e.persisted) {
+      projects();
       restore();
       render();
     }
@@ -242,7 +243,58 @@
       list.textContent = 'Active contracts unavailable. Check Contract Logs.';
     }
   }
+  // Only public read calls. Refresh independently so a failure in one service
+  // cannot hide the other project's progress or imply zero recorded work.
+  function meter(label, value, max, display) {
+    const block = text('div', '');
+    block.className = 'project-meter';
+    const line = text('div', label);
+    line.append(text('strong', display));
+    const bar = document.createElement('progress');
+    bar.setAttribute('aria-label', label);
+    bar.max = max;
+    bar.value = value;
+    block.append(line, bar);
+    return block;
+  }
+  function showRepairs(feed) {
+    const result = window.HubProjectStatus.shipSummary(feed);
+    const label = result.complete + ' of ' + result.count + ' systems complete';
+    const summary = result.partial.length ? result.partial.join(' · ') : label;
+    $('repairProgress').replaceChildren(
+      meter('Cost-weighted progress', result.percent, 100, result.percent + '%'),
+      text('p', summary + ' · As of ' + result.date),
+    );
+  }
+  function showResearch(feed) {
+    const { nodes } = window.HubProjectStatus.research(feed, window.HubResearchCatalog);
+    const active = nodes.filter(n => n.status === 'In progress');
+    const completed = nodes.filter(n => n.status === 'Completed').length;
+    const available = nodes.filter(n => n.status === 'Available').length;
+    const content = active.map(n => meter(n.name + ' · ' + (n.phase || 'Active'), n.progress, n.days,
+      n.progress + ' / ' + n.days + ' days'));
+    if (!active.length) content.push(text('strong', completed === nodes.length
+      ? 'All technologies completed' : 'No active research'));
+    content.push(text('p', completed + ' of ' + nodes.length + ' completed · ' + available + ' available for review'));
+    $('researchProgress').replaceChildren(...content);
+  }
+  let projectCycle = 0;
+  function projects() {
+    const cycle = ++projectCycle;
+    async function load(id, action, show, message) {
+      $(id).textContent = 'Checking progress…';
+      try {
+        const feed = await window.HubApi.requestOnce(action, {}, { timeoutMs: 15000 });
+        if (cycle === projectCycle) show(feed);
+      } catch {
+        if (cycle === projectCycle) $(id).textContent = message;
+      }
+    }
+    load('repairProgress', 'shiprepairsfeed', showRepairs, 'Live progress unavailable. Open Ship repairs for the last record.');
+    load('researchProgress', 'researchfeed', showResearch, 'Live progress unavailable. Open Research & development to refresh.');
+  }
   statements();
   news();
   commitments();
+  projects();
 })();

@@ -64,6 +64,15 @@ function fixtureTransport() {
     requestOnce: async (action, params) => {
       window.testCalls.push([action, params]);
       if (action === 'contractfeed') return { ok: true, active: [{ title: 'Fixture work' }], history: [] };
+      if (action === 'researchfeed') return {
+        ok: true, version: 1, revision: 1, access: [['LAB01','LAB02']], free: [],
+        projects: [{id:'B01',state:'Paused',days:2}],
+      };
+      if (action === 'shiprepairsfeed') return {ok:true,data:{
+        asOf:'2237-101',items:['life-support','thruster-vector','long-range-sensors','cargo-handling','warp-core'].map((id,i)=>({
+          id,system:'Fixture '+i,estimate:i?100:400,completion:i?0:50,status:'Fixture',effect:'Fixture',
+        })),
+      }};
       if (action === 'purchasebundle')
         return { ok: true, catalogs: { 'John Sobieski': catalog(47), JSCTWJC: catalog(89) } };
       throw Error('Forbidden call');
@@ -141,7 +150,7 @@ module.exports = async function exerciseHome(browser, width) {
       drawing: document.querySelector('.drawing:not([hidden])').naturalWidth,
     }));
     assert.ok(metrics.width <= width + 1, JSON.stringify(metrics));
-    assert.equal(metrics.nav, 5);
+    assert.equal(metrics.nav, 6);
     assert.ok(metrics.drawing > 0);
     return metrics;
   };
@@ -151,7 +160,16 @@ module.exports = async function exerciseHome(browser, width) {
   assert.ok(await first.isHidden('#amounts'));
   assert.equal(await first.getAttribute('[data-group-id=board]', 'href'), 'board.html');
   assert.equal(await first.getAttribute('a[href="board.html"].row', 'href'), 'board.html');
+  assert.deepEqual(await first.locator('.hub-primary-link').allTextContents(),
+    ['HOME','BOARD','MARKET','CREW','PROJECTS','REFERENCE']);
+  assert.equal(await first.locator('.hub-primary-link').evaluateAll(links =>
+    new Set(links.map(el=>el.getBoundingClientRect().top)).size), width <= 760 ? 2 : 1);
+  assert.match(await first.textContent('#summary'), /research requests/);
+  assert.equal(await first.locator('.links a[href="research.html"]').count(),1);
+  assert.equal(await first.locator('.links a[href="purchases.html"]').count(),1);
   await first.waitForSelector('#headlines a');
+  assert.match(await first.textContent('#repairProgress'), /25%/);
+  assert.match(await first.textContent('#researchProgress'), /Adaptive Dressing · Paused.*2 \/ 5 days/);
   assert.equal(await first.locator('#headlines a').count(), 1);
   assert.match(await first.textContent('#headlines'), /Visible post/);
   assert.equal(await first.textContent('#commitments'), 'Fixture work');
@@ -194,7 +212,7 @@ module.exports = async function exerciseHome(browser, width) {
     }
     await page.selectOption('#viewer', 'john');
     console.log('Home layout', width, await fit(page));
-    assert.deepEqual(await page.evaluate(() => window.testCalls), [['contractfeed', {}]]);
+    assert.deepEqual(await page.evaluate(() => window.testCalls), [['contractfeed', {}], ['shiprepairsfeed', {}], ['researchfeed', {}]]);
     // Set a synthetic Board session before entering the actual Purchase Board script.
     await page.evaluate(
       ([s, e]) => {

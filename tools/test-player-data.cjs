@@ -153,3 +153,39 @@ for (const file of ['hub-data.js', 'statements.js']) vm.runInContext(fs.readFile
   console.error(e);
   process.exitCode = 1;
 });
+
+// Public navigation and Active Projects use the same sources as the detail pages.
+{
+  const context = { window: {} };
+  vm.runInNewContext(fs.readFileSync('player-routes.js','utf8'),context);
+  const groups = JSON.parse(JSON.stringify(context.window.HubPlayerRoutes.groups));
+  assert.deepEqual(groups.map(g => [g.id,...g.pages.map(p => p.id)]), [
+    ['home','home'],['board','contracts','contract-logs','news'],['market','purchases','classifieds'],
+    ['crew','equipment','between-sessions','statements'],['projects','ship-repairs','research'],
+    ['reference','reference','contacts']
+  ]);
+  assert(groups.every(g=>g.defaultPage===g.pages[0].id));
+  const { research, shipSummary } = require('../project-status.js');
+  const catalog = require('../research-catalog.js');
+  const idle = {ok:true,version:1,revision:0,access:[['LAB01','LAB02']],free:['LAB01'],projects:[]};
+  assert.equal(research(idle,catalog).nodes.filter(n=>n.status==='Available').length,3);
+  for(const state of ['Active','Paused','Blocked','Awaiting validation','Completed']) {
+    const days = ['Awaiting validation','Completed'].includes(state) ? 5 : 2;
+    const result = research({...idle,projects:[{id:'B01',state,days}]},catalog).nodes[0];
+    assert.equal(result.status,state==='Completed'?'Completed':'In progress');
+    assert.equal(result.phase,state==='Active'?'':state);
+    assert.equal(result.progress,days);
+  }
+  assert.throws(()=>research({...idle,private:'forbidden'},catalog));
+  assert.throws(()=>research({...idle,projects:[{id:'X01',state:'Active',days:1}]},catalog));
+  const ids=['life-support','thruster-vector','long-range-sensors','cargo-handling','warp-core'];
+  const items=ids.map((id,i)=>({id,system:id,status:'Sample',effect:'Sample',estimate:i?10:40,completion:i?0:50}));
+  const summary=rows=>shipSummary({ok:true,data:{items:rows,asOf:'2237-001'}});
+  assert.equal(summary(items).percent,25);
+  assert.deepEqual(summary(items).partial,['life-support 50%']);
+  assert.equal(summary(items.map(r=>({...r,completion:100}))).complete,5);
+  assert.throws(()=>summary(items.slice(1)));
+  assert.throws(()=>summary([{...items[0],private:'forbidden'},...items.slice(1)]));
+  assert.throws(()=>summary([{...items[0],completion:101},...items.slice(1)]));
+  console.log('PASS: six route groups, defaults, research states, cost weighting and invalid feeds.');
+}
