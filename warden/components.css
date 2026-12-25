@@ -2649,3 +2649,9 @@ body[data-wc-workspace="session"] .wc-brief-actions,body[data-wc-workspace="dash
 #researchDesk :is(summary,li) {padding-block:6px}
 #researchDesk summary {cursor:pointer}
 #researchDesk .notice:empty {display:none}
+#researchDesk [hidden] {display:none!important}
+#researchDesk .rd-quote {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;padding:14px 16px;background:var(--bg);border:1px solid var(--line);border-radius:5px;color:var(--muted);font-size:.8rem}
+#researchDesk .rd-quote strong {display:block;margin-top:4px;font-size:1rem;color:var(--text);font-variant-numeric:tabular-nums}
+#researchDesk .rd-quote div:first-child strong {color:#ffdf38;font-size:1.15rem}
+#researchDesk .rd-allocation {margin:12px 0 4px}
+#researchDesk details summary {color:var(--accent)}
