@@ -2638,3 +2638,14 @@ body[data-wc-workspace="session"] .wc-brief-actions,body[data-wc-workspace="dash
   header .actions .btn {padding:5px 2px!important;letter-spacing:.03em!important}
 }
 #wcSourceIssues.wc-checking {color:var(--muted);background:var(--panel);border-color:var(--line)}
+
+#researchDesk {overflow-wrap:anywhere}
+#researchDesk .rd-fields {display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+#researchDesk label {display:grid;gap:6px;min-width:0;margin:10px 0}
+#researchDesk :is(input,select):not([type=checkbox]) {width:100%;min-width:0;max-width:100%;min-height:42px;background:#191c20;color:inherit;border:1px solid #727782;padding:8px}
+#researchDesk .rd-consent {display:flex;align-items:center}
+#researchDesk input[type=checkbox] {width:22px;flex:none}
+#researchDesk button {margin:4px;white-space:normal}
+#researchDesk :is(summary,li) {padding-block:6px}
+#researchDesk summary {cursor:pointer}
+#researchDesk .notice:empty {display:none}

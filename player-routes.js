@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const BUILD = '20261213-ship-repairs1';
+  const BUILD = '20261225-research1';
   const groups = [
     {
       id: 'home', label: 'HOME', defaultPage: 'home', pages: [
@@ -19,6 +19,7 @@
       id: 'market', label: 'GEAR & MARKET', defaultPage: 'equipment', pages: [
         { id: 'purchases', label: 'PURCHASE BOARD', href: 'purchases.html', summary: 'Player marketplace, qualification-gated purchases, and financing presentation.' },
         { id: 'classifieds', label: 'CLASSIFIEDS', href: 'classifieds.html', summary: 'Informal opportunities, jobs, rumors, requests, notices, and other non-Mission-Board leads.' },
+        { id: 'research', label: 'RESEARCH & DEVELOPMENT', href: 'research.html', summary: 'Technology paths, laboratory access and research progress.' },
         { id: 'equipment', label: 'SHARED EQUIPMENT', href: 'equipment.html', summary: 'Crew shared gear, quantities, market values, and resale estimates.' }
       ]
     },

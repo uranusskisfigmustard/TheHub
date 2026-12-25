@@ -13,6 +13,7 @@ Warden.start([
   'portraitGuard',
   'factions',
   'labels',
+  'research',
   'workspace',
   'managers',
   'evidence',

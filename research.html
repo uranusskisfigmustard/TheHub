@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>The Hub — Research &amp; Development</title>
+  <link rel="stylesheet" href="player-shell.css?v=baa610bc680c358d">
+  <link rel="stylesheet" href="research.css?v=4c3f6881d5a222f1">
+<link rel="stylesheet" href="hub-access.css?v=d6473277d34769f4">
+</head>
+<body data-page="research">
+<a class="hub-skip" href="#hubContent">Skip to content</a>
+  <div id="playerShell"></div>
+  <main id="hubContent" tabindex="-1">
+<header class="rd-heading">
+<div class="topline">
+<div>
+<div class="brand">The Hub / Research & Development</div>
+<h1>Technology tree</h1>
+<p class="muted">Explore research paths, laboratory requirements and production unlocks.</p>
+</div>
+<div class="rd-actions">
+<span class="preview" id="sync" role="status">Checking research status…</span>
+<button type="button" id="refresh">Refresh</button>
+</div>
+</div>
+<div class="stats">
+<div class="stat">
+<strong id="done">0 / 49</strong>
+<span>Technologies completed</span>
+</div>
+<div class="stat">
+<strong id="available">3</strong>
+<span>Available for review</span>
+</div>
+<div class="stat">
+<strong id="running">0</strong>
+<span>In progress</span>
+</div>
+<div class="stat">
+<strong id="access">2 / 8</strong>
+<span>Accessible laboratories</span>
+</div>
+</div>
+</header>
+<div class="rd-body">
+<div class="toolbar">
+<div class="tabs" role="tablist" aria-label="Research views">
+<button id="treeTab" role="tab" aria-selected="true" aria-controls="treeView">Technology tree</button>
+<button id="labTab" role="tab" aria-selected="false" aria-controls="labView">Laboratories</button>
+</div>
+<div class="searchbox" id="tools">
+<input type="search" id="search" aria-label="Find technology" placeholder="Find a technology or ID…">
+<label>
+<input id="allLines" type="checkbox" checked> Show all connections</label>
+</div>
+</div>
+<div class="legend" aria-label="Color legend">
+<div class="section">
+<b>Disciplines</b>
+<span>
+<i class="dot" style="background:var(--red)">
+</i>Biology / Medical</span>
+<span>
+<i class="dot" style="background:var(--green)">
+</i>Materials</span>
+<span>
+<i class="dot" style="background:var(--blue)">
+</i>Electronics</span>
+</div>
+<div class="section">
+<b>Research status</b>
+<span>
+<i class="dot" style="background:var(--locked)">
+</i>Locked</span>
+<span>
+<i class="dot" style="background:var(--available)">
+</i>Available</span>
+<span>
+<i class="dot" style="background:var(--active)">
+</i>In progress</span>
+<span>
+<i class="dot" style="background:var(--complete)">
+</i>Completed</span>
+</div>
+</div>
+<section id="treeView" role="tabpanel" aria-labelledby="treeTab">
+<div class="workspace">
+<div class="graphpane">
+<div class="graphhint">
+<span>Select any node to view its details and highlight its prerequisites.</span>
+<span id="searchResult" aria-live="polite">49 technologies · 84 connections</span>
+</div>
+<div class="scroll" tabindex="0" role="region" aria-label="Technology paths" id="graphScroll">
+<div class="tree" id="tree">
+</div>
+</div>
+</div>
+<aside class="details empty" id="details" aria-live="polite">
+<div class="detailbody">
+<h2 style="font-size:17px">Select a technology</h2>
+<p class="muted">Click a node to inspect its requirements, effects, research and production costs.</p>
+</div>
+</aside>
+</div>
+</section>
+<section class="labview hide" id="labView" role="tabpanel" aria-labelledby="labTab">
+<h2>Laboratory access</h2>
+<p class="labintro">Access applies only to authorized researchers. Prices cover equipment and commissioning. A laboratory does not confer ownership of a technology.</p>
+<div class="labgrid" id="labGrid">
+</div>
+</section>
+<p class="foot">Review only. Discuss inputs, eligibility and assignments at the table. Viewing a technology never spends credits or advances work. Knowledge unlocks recipes. Fitting, compatible equipment and clinical care remain separate. Equivalent effects do not stack.</p>
+</div>
+</main>
+<noscript>JavaScript is required to display research paths.</noscript>
+<script src="player-routes.js?v=64e620342ed18cfc"></script>
+<script src="player-shell.js?v=e06b8b66e302d04c"></script>
+<script src="warden-api.js?v=149fe8e23030392c"></script>
+<script src="research.js?v=e2903fab20f3cbe8"></script>
+</body></html>

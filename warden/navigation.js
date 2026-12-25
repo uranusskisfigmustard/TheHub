@@ -37,6 +37,7 @@ Warden.define('workspace', (app) => {
         npcs: 'NPC Operations',
         factions: 'Faction / Institution Operations',
         progression: 'Progression',
+        research: 'Research',
         session: 'Session Preparation & Close',
         reference: 'Player Reference Preview',
         admin: 'Audit / Corrections',
@@ -258,6 +259,7 @@ Warden.define('workspace', (app) => {
     'npcs',
     'factions',
     'progression',
+    'research',
     'session',
     'reference',
     'admin',
@@ -276,6 +278,7 @@ Warden.define('workspace', (app) => {
     npcs: 'world',
     factions: 'world',
     progression: 'campaign',
+    research: 'campaign',
     reference: 'campaign',
     admin: 'admin',
   };
@@ -286,6 +289,7 @@ Warden.define('workspace', (app) => {
     npcs: 'NPCs',
     factions: 'Factions',
     progression: 'Progression',
+    research: 'Research',
     reference: 'Player Reference',
     admin: 'Admin',
   };

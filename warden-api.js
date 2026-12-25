@@ -15,7 +15,8 @@
     'wardensubmissions','wardenpurchaseteststate','wardenpurchasetestpreview',
     'wardenpreview','wardensessionpreview','wardenprogressionpreview','wardennpcpreview',
     'wardenfactionpreview','wardenadjustpreview','gscsetup','gscpreview','gscboardpreview',
-    'gscsettlementpreview','shiprepairsfeed','wardenshiprepairsget'
+    'gscsettlementpreview','shiprepairsfeed','wardenshiprepairsget',
+    'researchfeed','wardenresearch','wardenresearchpreview'
   ]);
   function nonce() {
     const bytes = new Uint8Array(16);

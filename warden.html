@@ -9,10 +9,10 @@
 <link rel="stylesheet" href="warden/base.css?v=67e7046101f43e49">
 <link rel="stylesheet" href="warden-player-visual.css?v=a4ebb16e13954f87">
 <link rel="stylesheet" href="warden-performance.css?v=a43b4811d302e98e">
-<link rel="stylesheet" href="warden/components.css?v=c3b14724a9b02000">
+<link rel="stylesheet" href="warden/components.css?v=2f2bc8dc6cf8e019">
 <link rel="stylesheet" href="hub-access.css?v=d6473277d34769f4">
 <script defer src="hub-dialog.js?v=763100de750ec128"></script>
-<script defer src="warden-api.js?v=dde866c8757ce71a"></script>
+<script defer src="warden-api.js?v=149fe8e23030392c"></script>
 <script defer src="warden/runtime.js?v=efe2a9339a73dab5"></script>
 <script defer src="warden/console.js?v=fbda2d7c01606fba"></script>
 <script defer src="warden/corporate.js?v=b81a5698ec31110f"></script>
@@ -21,7 +21,8 @@
 <script defer src="warden/progression.js?v=e2310bf3adfd49e7"></script>
 <script defer src="warden/npcs.js?v=5b92420adae06bda"></script>
 <script defer src="warden/factions.js?v=1e5f275caaeed901"></script>
-<script defer src="warden/navigation.js?v=8423e9004a17334c"></script>
+<script defer src="warden/research.js?v=1a54e634eacf504b"></script>
+<script defer src="warden/navigation.js?v=4f354748e11bd33b"></script>
 <script defer src="warden/managers.js?v=2e7e9d9cca44d230"></script>
 <script defer src="warden/briefing.js?v=a1716beb2a13064e"></script>
 <script defer src="warden/dashboard.js?v=739591b663a74b26"></script>
@@ -30,7 +31,7 @@
 <script defer src="warden/between.js?v=20288bf6291bb1e8"></script>
 <script defer src="warden/admin.js?v=f502565bb5447082"></script>
 <script defer src="warden/connection.js?v=5654334fb23ba572"></script>
-<script defer src="warden/start.js?v=b2df1e68d2ee31f7"></script>
+<script defer src="warden/start.js?v=0ed2e0d91dd56976"></script>
 </head>
 <body>
 <a class="hub-skip" href="#hubContent">Skip to content</a>
@@ -50,6 +51,7 @@
   <button type="button" class="metric" data-wc-go="history"><span class="label">Recent closeouts</span><strong id="hc">—</strong></button>
   <button type="button" class="metric" data-wc-go="audit"><span class="label">Audit events</span><strong id="auc">—</strong></button>
 </div>
+<section id="researchDesk" data-workspaces="research" class="panel wc-workspace-hidden" aria-label="Research management"></section>
 <section id="wcLiveDashboard" data-workspaces="dashboard session" aria-label="Session briefing">
   <div class="wc-brief-heading">
     <div><span class="label" id="wcBriefDate">CAMPAIGN</span><h2>Session briefing</h2></div>
