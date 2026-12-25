@@ -167,7 +167,7 @@ panel.innerHTML=`<div class="detailtop">${glyph(n)}<div><small>${n.id} · Tier $
 panel.querySelector('#closeDetail').onclick=()=>{selected=null;
 panel.classList.add('empty');
 elById[id].focus();
-panel.innerHTML='<div class="detailbody"><h2 style="font-size:17px">Select a technology</h2><p class="muted">Click a node to inspect its requirements.</p></div>';
+panel.innerHTML='<div class="detailbody"><h2>Select a technology</h2><p class="muted">Click a node to inspect its requirements.</p></div>';
 renderHighlight()};
 panel.querySelectorAll('[data-node]').forEach(b=>b.onclick=()=>{select(b.dataset.node);
 if(innerWidth>850)elById[b.dataset.node].scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})});
