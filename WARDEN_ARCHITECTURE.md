@@ -10,7 +10,7 @@ Deferred script order is pinned in `tools/check-production.py`. The shared `hub-
 
 | Owner | Responsibilities and integration points |
 |---|---|
-| research.js | Campaign → Research. Authenticated, on-demand form descriptions rendered as text. Discard previews on edit, clear on lock, require reload and receipt checks after uncertain writes. Keep service implementation and data outside GitHub. |
+| research.js | Campaign → Research. Authenticated, on-demand forms. Start research uses the shared research-catalog.js prices, signed-in access list and one generated reference per draft. Match the service quote before enabling confirmation. Other actions retain their supplied fields. Discard previews on edit, clear on lock, require reload and receipt checks after uncertain writes. Keep service implementation and data outside GitHub. |
 | runtime.js and start.js | Registration, shared session and expiry, generation check, refresh and lock subscriptions, escaping, version checks, common manager preview tickets. Share identical allowlisted reads only during synchronous dispatch of one refresh. All service calls use HubApi.requestOnce. |
 | console.js and connection.js | Sign-in, lock, authoritative feed, audit, modal and transaction lifecycle, readiness and recovery. Dispatch warden:contract-open after the contract is selected. |
 | rewards.js and between.js | Structured amounts, conditional decisions, contractor, continuity, Contacts and Favors. Prepare reviewed fields before POST. Link Stress to confirmed closeouts and reverse confirmed steps on failure. On uncertain writes check audit before retrying. |

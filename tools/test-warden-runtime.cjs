@@ -103,3 +103,5 @@ function runtime() {
   console.error(e);
   process.exitCode = 1;
 });
+
+require('./test-research-start.cjs');
