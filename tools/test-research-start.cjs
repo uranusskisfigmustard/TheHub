@@ -36,6 +36,7 @@ const app = {
     const input=JSON.parse(params.input);
     requests.push({action,input});
     if (action==='wardenresearchcommit') return {ok:true,summary:'Fixture'};
+    if (input.op==='Review request') return {ok:true,summary:input.ref,ticket:'review'};
     const tracking='RD-'+input.code, n=catalog[tech.indexOf(input.tech)];
     return {ok:true,ticket:'fixture',summary:[
       input.op,tracking,n.id,n.name,'Spend '+(n.cost+Number(wrongPrice))+'cr',
@@ -102,6 +103,25 @@ function choose(form,select,value) {
   assert.equal(newLead.value,'');
   choose(next,newLead,'B');
   assert.deepEqual(newItem.children.map(n=>n.value),['',...tech.slice(1,3)]);
+  lock();
+  assert.equal(root.children.length,0);
+  desk.inbox=[['RQ-1','now','Pending','A','Idea','','Title','<b>plain text</b>','','',''],
+    ['RQ-2','now','Pending','B','Laboratory','LAB08','Lab','','LAB08',60000,'']];
+  enter({detail:'research'}); await wait();
+  const find=title=>root.querySelectorAll('button').find(x=>x.textContent===title);
+  assert(root.querySelectorAll('p').some(p=>p.textContent==='<b>plain text</b>'));
+  await find('Mark reviewed').onclick();
+  assert.equal(requests.at(-1).input.decision,'Reviewed');
+  const confirm=find('Confirm decision');
+  await Promise.all([confirm.onclick(),confirm.onclick()]);
+  assert.equal(requests.filter(x=>x.input.ref==='RQ-1').length,2);
+  assert.equal(requests.at(-1).action,'wardenresearchcommit');
+  await find('Approve request').onclick();
+  assert.equal(requests.at(-1).input.ref,'RQ-2');
+  assert.equal(requests.at(-1).input.decision,'Approved');
+  await find('Back').onclick();
+  await find('Decline').onclick();
+  assert.equal(requests.at(-1).input.decision,'Declined');
   lock();
   assert.equal(root.children.length,0);
   console.log('PASS: research selection, automatic price and reference, review, one commit and lock.');

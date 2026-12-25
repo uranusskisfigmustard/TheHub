@@ -105,3 +105,4 @@ function runtime() {
 });
 
 require('./test-research-start.cjs');
+require('./test-research-requests.cjs');

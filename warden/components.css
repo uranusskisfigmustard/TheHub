@@ -2655,3 +2655,7 @@ body[data-wc-workspace="session"] .wc-brief-actions,body[data-wc-workspace="dash
 #researchDesk .rd-quote div:first-child strong {color:#ffdf38;font-size:1.15rem}
 #researchDesk .rd-allocation {margin:12px 0 4px}
 #researchDesk details summary {color:var(--accent)}
+#researchDesk .rd-inbox article {border:1px solid var(--line); margin:10px 0; padding:14px}
+#researchDesk .rd-inbox h4 {margin:6px 0; font-size:1rem}
+#researchDesk .rd-inbox small {display:block; margin:8px 0; color:var(--muted)}
+#researchDesk .rd-idea {white-space:pre-wrap; max-height:16rem; overflow:auto}

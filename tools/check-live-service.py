@@ -22,6 +22,7 @@ WARDEN_REJECT=("wardenfeed","wardenrewardoptions","wardenpreview","wardensession
                "wardennpcportraitmanifest","wardenprogressionfeed","wardenshiprepairsget","gscsetup",
                "wardenresearch","wardenresearchpreview","wardenresearchcommit")
 BOARD_REJECT=("purchasebundle",)
+INBOX_REJECT=("researchrequest",)
 SHIP_IDS={"life-support","thruster-vector","long-range-sensors","cargo-handling","warp-core"}
 JOB_FIELDS={"Display","Sort Order","Job ID","Title","Employer","Pay","Work Type","Good Fit",
             "Preferred Skills","Required Skills","Qualification","Summary","Details"}
@@ -53,9 +54,11 @@ def decode_response(raw,rid):
     raise ValueError("Service response wrapper not decoded")
 
 def request(action):
-    require(action in PUBLIC+WARDEN_REJECT+BOARD_REJECT,"Route outside read-only smoke allowlist")
+    require(action in PUBLIC+WARDEN_REJECT+BOARD_REJECT+INBOX_REJECT,"Route outside read-only smoke allowlist")
     rid="post-smoke-"+secrets.token_hex(12)
-    body=urllib.parse.urlencode({"action":action,"requestId":rid}).encode()
+    params={"action":action,"requestId":rid}
+    if action=="researchfeed":params["inbox"]="1"
+    body=urllib.parse.urlencode(params).encode()
     with urllib.request.urlopen(urllib.request.Request(os.environ["SERVICE_URL"],data=body),timeout=40) as response:
         raw=response.read().decode()
     try:return decode_response(raw,rid)
@@ -65,8 +68,8 @@ def numeric(value):return type(value) in (int,float) and math.isfinite(value)
 
 def validate(action,p):
     require(isinstance(p,dict) and type(p.get("ok")) is bool,action+": invalid envelope")
-    if action in WARDEN_REJECT+BOARD_REJECT:
-        if action.startswith("wardenresearch"):
+    if action in WARDEN_REJECT+BOARD_REJECT+INBOX_REJECT:
+        if action.startswith("wardenresearch") or action in INBOX_REJECT:
             require(set(p)=={"ok","error"},action+": unexpected protected response fields")
         require(p["ok"] is False,action+": missing authentication rejection")
         require(re.search(r"(warden|board) authentication required|invalid warden session",str(p.get("error","")),re.I) is not None,
@@ -122,6 +125,14 @@ def validate(action,p):
 def check(action):
     from export_audit import audit
     payload=request(action)
+    if action=="researchfeed":
+        if "inbox" in payload:
+            flag=payload.pop("inbox")
+            require(type(flag) is int and flag==1,"Invalid research request capability")
+            check("researchrequest")
+            print("Request inbox enabled. Signed-out submission rejected.",flush=True)
+        else:
+            print("Request inbox unavailable. Legacy feed only.",flush=True)
     validate(action,payload)
     audit(action,payload)
     print(action+": PASS",flush=True)
@@ -133,6 +144,6 @@ def main():
     actions=("shiprepairsfeed","wardenshiprepairsget") if args.ship_only else PUBLIC+WARDEN_REJECT+BOARD_REJECT
     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
         list(pool.map(check,actions))
-    print(f"PASS: {len(actions)} read-only/unauthenticated route checks; no credentials, tickets or operation payloads sent.")
+    print(f"PASS: {len(actions)} read-only/unauthenticated base route checks; no credentials, tickets or operation payloads sent.")
 
 if __name__=="__main__":main()

@@ -1,4 +1,4 @@
-// Home is a read-only view. This key is never a buyer, account login or service parameter.
+// Home is a read-only view. R&D may display this choice for explicit requests. It never authorizes access or selects a buyer.
 (() => {
   'use strict';
   if (document.body.dataset.page !== 'home') return;

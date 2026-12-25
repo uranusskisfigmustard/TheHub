@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>The Hub — Research &amp; Development</title>
   <link rel="stylesheet" href="player-shell.css?v=baa610bc680c358d">
-  <link rel="stylesheet" href="research.css?v=37cbf6f71bd74324">
+  <link rel="stylesheet" href="research.css?v=f8d3d0d2ecb64a94">
 <link rel="stylesheet" href="hub-access.css?v=d6473277d34769f4">
 </head>
 <body data-page="research">
@@ -44,6 +44,36 @@
 </div>
 </header>
 <div class="rd-body">
+<div class="rq-bar" id="rqBar" hidden>
+  <div><strong id="rqCharacter"></strong> · <a href="index.html" id="rqHome">Change on Home</a>
+    <p id="rqHint" class="muted"></p>
+  </div>
+  <button type="button" id="rqIdea" class="rq-action">Suggest custom research</button>
+</div>
+<dialog id="rqDialog" aria-labelledby="rqHeading">
+  <form id="rqForm" autocomplete="off">
+    <div class="brand">Research &amp; development</div>
+    <h2 id="rqHeading"></h2>
+    <p id="rqBy"></p>
+    <p id="rqQuote"></p>
+    <fieldset id="rqFields">
+      <label for="rqName">Name</label>
+      <input id="rqName" maxlength="100" required placeholder="Give your idea a name">
+      <label for="rqDetails">Details</label>
+      <textarea id="rqDetails" maxlength="2000" rows="5" required placeholder="What should it do?"></textarea>
+    </fieldset>
+    <p class="muted" id="rqNote">Sent privately to the Warden. No credits spent or work started.</p>
+    <label id="rqAuth" hidden>Board access code
+      <input type="password" id="rqPin" autocomplete="current-password">
+    </label>
+    <p class="muted" id="rqRef"></p>
+    <p role="status" id="rqStatus"></p>
+    <div class="rd-actions">
+      <button type="submit" class="rq-action" id="rqSend">Send to Warden</button>
+      <button type="button" id="rqClose">Cancel</button>
+    </div>
+  </form>
+</dialog>
 <div class="toolbar">
 <div class="tabs" role="tablist" aria-label="Research views">
 <button id="treeTab" role="tab" aria-selected="true" aria-controls="treeView">Technology tree</button>
@@ -110,7 +140,7 @@
 <div class="labgrid" id="labGrid">
 </div>
 </section>
-<p class="foot">Review only. Discuss inputs, eligibility and assignments at the table. Viewing a technology never spends credits or advances work. Knowledge unlocks recipes. Fitting, compatible equipment and clinical care remain separate. Equivalent effects do not stack.</p>
+<p class="foot">Discuss inputs, eligibility and assignments at the table. Requests never spend credits or advance work. Knowledge unlocks recipes. Fitting, compatible equipment and clinical care remain separate. Equivalent effects do not stack.</p>
 </div>
 </main>
 <noscript>JavaScript is required to display research paths.</noscript>
@@ -118,5 +148,5 @@
 <script src="player-shell.js?v=e06b8b66e302d04c"></script>
 <script src="warden-api.js?v=149fe8e23030392c"></script>
 <script src="research-catalog.js?v=d40b010380e0eeb4"></script>
-<script src="research.js?v=6fb5624d87d8a688"></script>
+<script src="research.js?v=7de950b8a63a0216"></script>
 </body></html>

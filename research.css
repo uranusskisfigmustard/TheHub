@@ -147,3 +147,26 @@
 .requirement .lab-check {margin-right:4px}
 .requirement .lab-check svg {width:16px; height:16px}
 .labcard .lab-missing {color:#f3c591; margin-top:6px}
+
+/* Player requests inherit the site typeface, including dialog controls. */
+.rq-bar:not([hidden]) {display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between;
+  margin-bottom:16px; padding:12px 14px; border:1px solid var(--line); background:var(--panel); border-radius:4px}
+.rq-bar p, #rqRef, #rqNote {font-size:.76rem}
+.rq-bar a, #rqHeading, #rqStatus {color:var(--accent)}
+.rd-page .rq-action, #rqClose {min-height:44px; padding:9px 12px; font-weight:800; font-size:.8rem}
+.rd-page .rq-action {border-color:var(--accent); color:var(--accent); background:rgba(212,168,75,.09)}
+.rd-page .rq-action:hover {background:rgba(212,168,75,.2); color:var(--text)}
+.rd-page .rq-action:disabled {opacity:.55; cursor:default}
+.labcard .rq-action,.detailbody .rq-action {display:block; margin-top:12px; width:100%}
+#rqDialog {max-width:min(480px,94vw); width:100%; max-height:90dvh; overflow:auto; border:1px solid var(--line);
+  background:var(--panel); color:var(--text); padding:clamp(14px,4vw,24px); border-radius:5px; overflow-wrap:anywhere}
+#rqDialog::backdrop {background:#050607cb}
+#rqDialog .brand {font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
+#rqHeading {margin:4px 0 0; font-size:1.15rem}
+#rqDialog p, #rqDialog .rd-actions {margin-top:10px}
+#rqQuote {white-space:pre-line; padding:10px; background:var(--panel-2)}
+#rqFields {border:none; padding:0; margin:0; min-width:0}
+#rqDialog label {display:block; margin:12px 0 4px; font-weight:700}
+#rqDialog [hidden] {display:none}
+#rqDialog input,#rqDialog textarea {display:block; width:100%; padding:10px; background:var(--bg); color:var(--text);
+  font:inherit; font-weight:400; font-size:1rem; border:1px solid var(--line); border-radius:3px; resize:vertical}

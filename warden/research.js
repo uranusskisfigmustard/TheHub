@@ -162,10 +162,70 @@ Warden.define('research', (app) => {
       }
     };
   }
+  // Private player text is always rendered as text, including history and receipts.
+  function inbox(desk,current) {
+    if (desk.inboxError) node(root,'p',desk.inboxError,'notice');
+    if (!Array.isArray(desk.inbox)) return;
+    const pending = desk.inbox.filter(r=>r[2]==='Pending');
+    const history = desk.inbox.filter(r=>r[2]!=='Pending');
+    const panel = node(root,'section','','rd-inbox');
+    node(panel,'h3','Player requests · '+pending.length+' pending');
+    if (pending.length) node(panel,'p','Decisions update the inbox only. Verify the sender, funding and facility terms before a separate start or purchase.');
+    function entry(parent,row) {
+      const [ref,stamp,stage,person,kind,target,name,details,modules,cost,days]=row;
+      const card=node(parent,'article');
+      node(card,'strong',person+' · '+kind);
+      node(card,'h4',(target?target+' · ':'')+name);
+      if (details) node(card,'p',details,'rd-idea');
+      if (modules) node(card,'p','Missing modules · '+modules);
+      if (cost!=='') node(card,'p',Number(cost).toLocaleString('en-US')+'cr'+(days?' · '+days+' active days':''));
+      node(card,'small',stage+' · '+ref+' · '+stamp);
+      if (stage!=='Pending') return;
+      const controls=node(card,'div');
+      const msg=node(card,'p','','notice');
+      msg.setAttribute('role','status');
+      let busy=false;
+      function choices() {
+        controls.replaceChildren();
+        const idea=kind==='Idea';
+        button(controls,idea?'Mark reviewed':'Approve request',()=>review(idea?'Reviewed':'Approved'));
+        button(controls,'Decline',()=>review('Declined'));
+      }
+      async function review(decision,ticket) {
+        if (busy||!app.session()||current!==epoch) return;
+        busy=true;
+        controls.replaceChildren();
+        msg.textContent=ticket?'Saving decision…':'Checking request…';
+        try {
+          const input=JSON.stringify({op:'Review request',ref,decision});
+          const result=await request(ticket?'wardenresearchcommit':'wardenresearchpreview',{input,ticket});
+          if (current!==epoch) return;
+          if (ticket) return load(result.summary);
+          if (!result.ticket||!result.summary) throw Error('Preview unavailable. Reload records.');
+          msg.textContent=result.summary;
+          button(controls,'Confirm decision',()=>review(decision,result.ticket));
+          button(controls,'Back',()=>{msg.textContent='';choices();});
+        } catch(error) {
+          if (current!==epoch) return;
+          msg.textContent=error.message;
+          if (ticket) button(controls,'Check records',()=>load());
+          else choices();
+        } finally {busy=false;}
+      }
+      choices();
+    }
+    pending.forEach(row=>entry(panel,row));
+    if (history.length) {
+      const prior=node(panel,'details');
+      node(prior,'summary','Past decisions · '+history.length);
+      history.forEach(row=>entry(prior,row));
+    }
+  }
   function render(desk, current, report) {
     node(root, 'h2', desk.heading);
     button(root, 'Reload records', () => load());
     if (report) node(root, 'p', report, 'notice ok');
+    inbox(desk,current);
     for (const [title, rows] of [['Laboratory access',desk.access],['Projects and orders',desk.jobs]]) {
       node(root,'h3',title);
       if (!rows.length) node(root,'p','No records.');

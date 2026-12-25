@@ -218,6 +218,10 @@ def check_home(root=ROOT):
     released=scenes(pages["between-sessions.html"])
     require(released and scenes(home)==released[-1:],"Home must use the latest approved scene bundle")
     for file in {ref for refs in pages.values() for ref in refs if ref and ref.endswith(".js") and ref!="home.js"}:
+        if file=="research.js":
+            require(all(file not in refs for page,refs in pages.items() if page!="research.html"),
+                    "Research attribution must remain isolated from buyers")
+            continue
         require("thehub.home.character" not in (root/file).read_text(encoding="utf-8"),
                 "Unexpected Home preference reader: "+file)
 

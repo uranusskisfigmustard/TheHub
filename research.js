@@ -71,18 +71,188 @@ function apply(feed) {
   }
   revision=feed.revision;
 }
+// The saved Home character is attribution only. Board authorization is separate.
+const rqPeople={prue:'Prudence Greymore',john:'John Sobieski',cassidy:'Cassidy Wright'};
+const rqKey='thehub.home.character.v1';
+const rqEl=id=>document.getElementById('rq'+id);
+let rqReady=false, rqDraft=null, rqSending=false;
+function requester(){
+  try {
+    const id=localStorage.getItem(rqKey);
+    return Object.hasOwn(rqPeople,id)?id:'';
+  } catch {return '';}
+}
+function rqBusy(){return data.some(n=>n.status==='In progress');}
+function labPackage(id) {
+  const needed=new Set();
+  function add(code) {
+    if(labs[code].access||needed.has(code))return;
+    labs[code].pre.forEach(add);
+    needed.add(code);
+  }
+  add(id);
+  const modules=[...needed].sort();
+  return {modules,cost:modules.reduce((sum,k)=>sum+labs[k].price,0)};
+}
+function rqAccess(force=false){
+  try {
+    const key='mothership_hub_board_session_v1';
+    const expiry=Number(localStorage.getItem('mothership_hub_board_session_expiry_v1'));
+    if(!force&&expiry>Date.now()+5000)return localStorage.getItem(key)||'';
+  } catch {}
+  return '';
+}
+function rqAskPin(show) {
+  rqEl('Auth').hidden=!show;
+  rqEl('Pin').required=show;
+  rqEl('Pin').disabled=!show;
+  rqEl('Pin').value='';
+}
+function rqBar(){
+  rqEl('Bar').hidden=!rqReady;
+  if(!rqReady)return;
+  const id=requester();
+  rqEl('Character').textContent=id?'Requesting as '+rqPeople[id]:'Select a character to send requests';
+  rqEl('Home').textContent=id?'Change on Home':'Choose on Home';
+  rqEl('Idea').disabled=!id;
+  rqEl('Hint').textContent=rqBusy()
+    ?'Research is open. Lab requests and custom ideas are still welcome.'
+    :'Select an available technology, request a laboratory or send the Warden an idea.';
+}
+function rqAction(parent,kind,id) {
+  if(!rqReady||!requester())return;
+  const btn=document.createElement('button');
+  btn.className='rq-action';
+  btn.type='button';
+  btn.textContent=kind==='Technology'?'Request research':'Request laboratory';
+  btn.onclick=()=>rqOpen(kind,id);
+  parent.append(btn);
+}
+function rqOpen(kind,target='') {
+  const character=requester(), idea=kind==='Idea';
+  if(!rqReady||!character||rqSending)return;
+  const draft={character,kind,target};
+  let heading='Suggest custom research', quote='Describe the effect you have in mind. The Warden will review it as a proposal.';
+  if(kind==='Technology') {
+    const n=map[target];
+    if(rqBusy()||n.status!=='Available')return;
+    heading=n.name;
+    draft.cost=n.cost;
+    draft.days=n.days;
+    quote=fmt(n.cost)+' · '+n.days+' active days · First unit included';
+  } else if(kind==='Laboratory') {
+    const pack=labPackage(target);
+    if(!pack.modules.length)return;
+    heading=labs[target].name;
+    draft.cost=pack.cost;
+    draft.modules=pack.modules.join(', ');
+    quote='Total '+fmt(pack.cost)+' · Existing access counts.\n'+pack.modules.map(k=>labs[k].name+' · '+fmt(labs[k].price)).join('\n');
+  }
+  draft.ref='RQ-'+Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+  rqDraft=draft;
+  rqEl('Heading').textContent=heading;
+  rqEl('By').textContent='From '+rqPeople[character];
+  rqEl('Quote').textContent=quote;
+  rqEl('Fields').hidden=rqEl('Fields').disabled=!idea;
+  rqEl('Name').value=rqEl('Details').value=rqEl('Status').textContent='';
+  rqEl('Ref').textContent=draft.ref;
+  rqEl('Send').hidden=rqEl('Send').disabled=false;
+  rqEl('Close').textContent='Cancel';
+  rqAskPin(!rqAccess());
+  rqEl('Dialog').showModal();
+}
+async function rqSubmit(e) {
+  e.preventDefault();
+  const draft=rqDraft;
+  if(!draft||rqSending||!rqReady)return;
+  const valid=()=>rqDraft===draft&&requester()===draft.character&&rqReady;
+  const message=rqEl('Status');
+  if(!valid()){message.textContent='Home selection changed. Reopen the request.';return;}
+  if(draft.kind==='Idea') {
+    draft.title=rqEl('Name').value.trim();
+    draft.details=rqEl('Details').value.trim();
+    if(!draft.title||!draft.details){message.textContent='Enter a name and details.';return;}
+  }
+  rqSending=rqEl('Send').disabled=rqEl('Fields').disabled=rqEl('Close').disabled=true;
+  message.textContent='Sending…';
+  try {
+    let session=rqEl('Auth').hidden?rqAccess():'';
+    if(!session){
+      const pin=rqEl('Pin').value.trim();
+      rqAskPin(true);
+      if(!pin){message.textContent='Enter the Board access code.';return;}
+      const auth=await window.HubApi.requestOnce('authenticate',{pin},{timeoutMs:30000});
+      if(!valid())return;
+      if(!auth?.ok||!auth.authenticated||!auth.sessionToken||!(auth.expiresAtMs>Date.now())){
+        message.textContent='Check your Board access code.';return;
+      }
+      session=auth.sessionToken;
+      try {
+        localStorage.setItem('mothership_hub_board_session_v1',session);
+        localStorage.setItem('mothership_hub_board_session_expiry_v1',String(auth.expiresAtMs));
+      } catch {}
+      rqAskPin(false);
+    }
+    if(!valid())return;
+    const r=await window.HubApi.requestOnce('researchrequest',{...draft,session},{timeoutMs:60000});
+    if(!valid())return;
+    if(!r?.ok){
+      if(/authentication required|invalid board session/i.test(r?.error||''))rqAskPin(true);
+      message.textContent=r?.error||'Request unavailable. Refresh and try again.';
+      return;
+    }
+    if(r.ref!==draft.ref)throw Error('Receipt mismatch');
+    rqDraft=null;
+    rqEl('Send').hidden=true;
+    rqEl('Close').textContent='Done';
+    message.textContent='Sent to the Warden. Keep the tracking number above.';
+    rqEl('Fields').hidden=true;
+    rqEl('Name').value=rqEl('Details').value='';
+  } catch {
+    if(valid())message.textContent='Could not confirm. Check with the Warden or retry with this tracking number.';
+  } finally {
+    rqSending=rqEl('Close').disabled=rqEl('Send').disabled=false;
+    rqEl('Fields').disabled=rqEl('Fields').hidden;
+    if(!rqDraft&&rqEl('Dialog').open)rqEl('Close').focus();
+  }
+}
+function rqInit(){
+  rqEl('Idea').onclick=()=>rqOpen('Idea');
+  rqEl('Close').onclick=()=>rqEl('Dialog').close();
+  rqEl('Dialog').oncancel=e=>{if(rqSending)e.preventDefault();};
+  rqEl('Dialog').onclose=()=>{
+    rqDraft=null;
+    rqEl('Name').value=rqEl('Details').value=rqEl('Pin').value='';
+  };
+  rqEl('Form').onsubmit=rqSubmit;
+  const changed=()=>{
+    if(rqEl('Dialog').open)rqEl('Dialog').close();
+    rqDraft=null;
+    rqBar();
+    render();
+  };
+  window.addEventListener('storage',e=>{if(!e.key||e.key===rqKey)changed();});
+  window.addEventListener('pageshow',e=>{if(e.persisted){changed();refresh();}});
+}
+
 async function refresh() {
   const button=document.getElementById('refresh'),label=document.getElementById('sync');
   if(button.disabled)return;
   button.disabled=true;
   label.textContent=live?'Refreshing…':'25 Dec 2026 snapshot · checking for updates';
   try {
-    const feed=await window.HubApi.requestOnce('researchfeed',{},{timeoutMs:15000});
+    const response=await window.HubApi.requestOnce('researchfeed',{inbox:'1'},{timeoutMs:25000});
+    const {inbox,...feed}=response;
     apply(feed);
     live=true;
+    rqReady=inbox===1;
+    rqBar();
     render();
     label.textContent='Synced · '+new Date().toLocaleTimeString();
   } catch(e) {
+    rqReady=false;
+    rqBar();
+    render();
     label.textContent=live?'Refresh failed · last synced view':'Live status unavailable · 25 Dec 2026 snapshot';
   } finally {button.disabled=false}
 }
@@ -164,6 +334,7 @@ panel.innerHTML=`<div class="detailtop">${glyph(n)}<div><small>${n.id} · Tier $
 <div class="detailbody"><p class="effect">${n.effect}</p>
 <div class="detailstats"><div><span>Research · first unit included</span><strong>${fmt(n.cost)}</strong></div><div><span>Active research days</span><strong>${n.days}</strong></div><div><span>Additional unit</span><strong>${fmt(n.unit)}</strong></div><div><span>Progress</span><strong>${n.progress}/${n.days}</strong></div></div>
 <h3>Research prerequisites</h3>${n.pre.length?n.pre.map(p=>`<div class="requirement"><button data-node="${p}">${map[p].name}</button><small>${map[p].status==='Completed'?'Completed':'Not completed'}</small></div>`).join(''):'<div class="requirement">None</div>'}<h3>Required laboratories</h3>${n.labs.map(l=>`<div class="requirement"><span>${labs[l].name}</span><small class="${labs[l].access?'granted':''}">${labCheck(labs[l])}${labs[l].access?'Access granted':'Not granted'}</small></div>`).join('')}${extra[id]?`<h3>Additional costs / requirements</h3><p class="effect">${extra[id]}</p>`:''}<p class="note">First functional unit included after validated completion. ${n.status==='Available'?'Available for Warden review. ':n.split?'Joint laboratory access required. ':''}Discuss research requirements with the Warden.</p></div>`;
+if(n.status==='Available'&&!rqBusy())rqAction(panel.querySelector('.detailbody'),'Technology',n.id);
 panel.querySelector('#closeDetail').onclick=()=>{selected=null;
 panel.classList.add('empty');
 elById[id].focus();
@@ -185,6 +356,7 @@ const needed = !l.access && missing.length
   : '';
 el.innerHTML=`<div class="labcode">${l.id}${labCheck(l)}</div>
 <h3>${l.name}</h3><p>${l.desc}</p><div class="labprice">${fmt(l.price)} <small>· ${l.days} days setup</small></div><p>${l.pre.length?'Requires '+l.pre.map(x=>labs[x].name).join(' + '):'No laboratory prerequisites'}</p><div class="open">${l.access?(l.free?'No-fee access granted':'Access granted'):'Access not granted'}</div>${needed}`;
+if(!l.access)rqAction(el,'Laboratory',l.id);
 labGrid.append(el)}
 function tab(lab){document.getElementById('treeView').classList.toggle('hide',lab);
 document.getElementById('labView').classList.toggle('hide',!lab);
@@ -219,9 +391,10 @@ document.body.dataset.availableCount=data.filter(n=>n.status==='Available').leng
 
 }
 if(typeof module!=='undefined'&&module.exports) {
-  module.exports={data,labs,apply,initial,render,glyph,ring};
+  module.exports={data,labs,apply,initial,render,glyph,ring,labPackage,rqBusy,requester};
   return;
 }
+rqInit();
 apply(initial);
 render();
 document.getElementById('refresh').onclick=refresh;
