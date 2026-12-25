@@ -197,7 +197,22 @@ Warden.define('progression', (app) => {
     const p = document.createElement('section');
     p.id = 'progressionManager';
     p.className = 'panel';
-    p.innerHTML = `<div class="proghead"><div><h2 style="margin-bottom:4px">Progression Manager</h2><div class="small">Current progression authority across existing ledgers. New training and credentials only use existing CANON registries.</div></div><div class="actions"><button id="progTraining" class="btn primary" disabled>START TRAINING</button><button id="progCredential" class="btn primary" disabled>ISSUE CREDENTIAL</button></div></div><div id="progStatus" class="small" style="margin-top:8px">Backend 7.0+ required.</div><div id="progCharacters" class="progcards"></div><div class="progsections"><div class="progcard"><div class="label">INSTITUTIONAL EVIDENCE / ACCESS</div><div id="progRep"></div></div><div class="progcard"><div class="label">SHIP PROGRESSION</div><div id="progShip"></div></div></div><div class="progcard" style="margin-top:10px"><div class="label">RECENT PROGRESSION ACTIONS</div><div id="progHistory"></div></div>`;
+    p.innerHTML = `
+      <div id="progStatus" class="small" role="status">Checking progression records…</div>
+      <div data-workspaces="progression">
+        <h2>Progression</h2><div id="progCharacters" class="progcards"></div>
+        <div class="progcard"><div class="label">Ship progression</div><div id="progShip"></div></div>
+        <div class="progcard"><div class="label">Recent progression actions</div><div id="progHistory"></div></div>
+      </div>
+      <div data-workspaces="training">
+        <div class="proghead"><h2>Training</h2><button id="progTraining" class="btn primary" disabled>Start training</button></div>
+        <div id="wcTrainingList"></div><button type="button" class="btn" data-wc-go="session">Session management →</button>
+      </div>
+      <div data-workspaces="credentials">
+        <div class="proghead"><h2>Credentials</h2><button id="progCredential" class="btn primary" disabled>Issue credential</button></div>
+        <div id="wcCredentialList"></div>
+      </div>
+      <div data-workspaces="reputation"><h2>Reputation</h2><div class="progcard"><div class="label">Institutional evidence / access</div><div id="progRep"></div></div></div>`;
     anchor.parentElement.insertBefore(p, anchor);
     const m = document.createElement('div');
     m.id = 'progModal';
@@ -328,6 +343,11 @@ Warden.define('progression', (app) => {
   function render() {
     const f = S.feed;
     if (!f) return;
+    const rows = (items, fields, empty) => Array.isArray(items)
+      ? items.map(row=>'<p class="progcard">'+esc(fields.map(k=>row[k]).filter(Boolean).join(' · '))+'</p>').join('') || empty
+      : 'Records unavailable.';
+    $('wcTrainingList').innerHTML = rows(f.activeTraining,['character','skill','status','timeRemaining','requirement'],'No active training.');
+    $('wcCredentialList').innerHTML = rows(f.legal,['holder','name','status'],'No credentials recorded.');
     $('progCharacters').innerHTML = (f.characters || [])
       .map((c) => {
         const skills =
@@ -379,22 +399,31 @@ Warden.define('progression', (app) => {
       .querySelectorAll('[data-pundo]')
       .forEach((b) => (b.onclick = () => undo(b.dataset.pundo)));
   }
+  let revision=0;
+  function clearRecords() {
+    for (const id of ['wcTrainingList','wcCredentialList','progCharacters','progRep','progHistory','progShip']) $(id).replaceChildren();
+    $('progTraining').disabled = $('progCredential').disabled = true;
+  }
   async function load() {
-    if (S.loading || !app.session()) return;
+    if (!app.session()) return;
+    const current=++revision;
     S.loading = true;
     try {
       const r = await app.request('wardenprogressionfeed', { session: app.session() });
+      if (current!==revision) return;
       if (!r?.ok) throw new Error(r?.error || 'Progression feed unavailable.');
       S.feed = r;
       S.ready = app.atLeast(r.serviceVersion, '7.0');
       $('progTraining').disabled = !S.ready;
       $('progCredential').disabled = !S.ready;
       $('progStatus').textContent = S.ready
-        ? `BACKEND ${r.serviceVersion} // WARDEN ${r.wardenVersion} // ${r.skillCatalog.length} CANON skills // ${r.credentialCatalog.length} catalog credentials`
+        ? ''
         : 'Backend 7.0+ required.';
       render();
       app.evidence.improve();
     } catch (e) {
+      if (current!==revision) return;
+      clearRecords();
       S.ready = false;
       $('progTraining').disabled = true;
       $('progCredential').disabled = true;
@@ -407,6 +436,9 @@ Warden.define('progression', (app) => {
   app.onRefresh(() => load());
   app.onLock(() => {
     close();
+    ++revision;
+    clearRecords();
+    $('progStatus').textContent = '';
     S.feed = null;
     S.current = null;
     S.preview = null;

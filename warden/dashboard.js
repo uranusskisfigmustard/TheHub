@@ -90,7 +90,11 @@ Warden.define('dashboard', (app) => {
     <div id="wcContextRail" class="wc-context-rail"><span class="wc-context-label">CONTEXT</span><span id="wcContextMain" class="wc-context-main">NO ACTIVE RECORD</span></div>
     <button type="button" id="wcSystemHealth" class="wc-health" aria-controls="wcDiagnostics">SYSTEM CHECK</button>
     <div id="wcRecent" class="wc-recent"><span class="wc-recent-label">RECENT</span><span class="wc-recent-empty">NONE THIS SESSION</span></div>`;
-    header.appendChild(bar);
+    header.querySelector('.top').append(bar);
+    $('wcRecentBox').append($('wcRecent'));
+    $('wardenWorkspaceTitle').after($('wcContextRail'));
+    $('wcDiagnostics').before($('wcSystemHealth'));
+    document.addEventListener('warden:workspace', renderContext);
     $('wcSystemHealth').addEventListener('click', () => app.briefing.go('health'));
     const q = $('wcGlobalSearch');
     q.addEventListener('keydown', (e) => {
@@ -178,6 +182,7 @@ Warden.define('dashboard', (app) => {
     const host = $('wcContextMain');
     if (!host) return;
     const c = STATE.currentContext;
+    $('wcContextRail').hidden = !c || c.workspace !== app.workspace.current();
     if (!c) {
       host.textContent = 'NO ACTIVE RECORD';
       return;

@@ -14,12 +14,11 @@ Warden.define('workspace', (app) => {
       [document.querySelector('#console > .metrics'), 'dashboard'],
       [$('sessionClosePanel'), 'session'],
       [panelOf('cards'), 'contracts'],
-      [$('wardenClassifiedRequestsPanel'), 'contracts'],
       [panelOf('history'), 'contracts'],
-      [$('progressionManager'), 'progression'],
+      [$('progressionManager'), 'progression training credentials reputation'],
       [$('npcManager'), 'npcs'],
       [$('factionManager'), 'factions'],
-      [$('wardenAdjustPanel'), 'admin'],
+      [$('wardenAdjustPanel'), 'corrections'],
       [panelOf('audit'), 'admin'],
     ];
     map.forEach(([el, keys]) => {
@@ -30,19 +29,7 @@ Warden.define('workspace', (app) => {
   }
 
   function workspaceLabel(key) {
-    return (
-      {
-        dashboard: 'Live Dashboard',
-        contracts: 'Contract Administration',
-        npcs: 'NPC Operations',
-        factions: 'Faction / Institution Operations',
-        progression: 'Progression',
-        research: 'Research',
-        session: 'Session Preparation & Close',
-        reference: 'Player Reference Preview',
-        admin: 'Audit / Corrections',
-      }[key] || key
-    );
+    return WORKSPACE_LABEL[key] || key;
   }
 
   function ensureWorkspaceTitle() {
@@ -219,11 +206,6 @@ Warden.define('workspace', (app) => {
     makeSubhistory(progHistory, 'RECENT PROGRESSION ACTIONS');
   }
 
-  function updateHeaderCopy() {
-    const sub = document.querySelector('header .sub');
-    if (sub) sub.textContent = 'Private campaign administration // live-session workspace';
-  }
-
   function applyEnhancements() {
     if (applying) return;
     applying = true;
@@ -237,7 +219,6 @@ Warden.define('workspace', (app) => {
       collapseManagerHistories();
       enhanceNpcDetail();
       enhanceFactionDetail();
-      updateHeaderCopy();
       syncAuthVisibility();
     } finally {
       applying = false;
@@ -253,46 +234,43 @@ Warden.define('workspace', (app) => {
     $('wardenWorkspaceNav').classList.add('hidden');
   });
   app.onDetail(({ kind }) => (kind === 'npc' ? enhanceNpcDetail() : enhanceFactionDetail()));
-  const ORDER = [
-    'dashboard',
-    'contracts',
-    'npcs',
-    'factions',
-    'progression',
-    'research',
-    'session',
-    'reference',
-    'admin',
-  ];
-  const GROUPS = [
-    { key: 'dashboard', label: 'Dashboard', defaultWorkspace: 'dashboard' },
-    { key: 'operations', label: 'Operations', defaultWorkspace: 'contracts' },
-    { key: 'world', label: 'World', defaultWorkspace: 'npcs' },
-    { key: 'campaign', label: 'Campaign', defaultWorkspace: 'progression' },
-    { key: 'admin', label: 'Admin', defaultWorkspace: 'admin' },
-  ];
-  const WORKSPACE_GROUP = {
-    dashboard: 'dashboard',
-    contracts: 'operations',
-    session: 'operations',
-    npcs: 'world',
-    factions: 'world',
-    progression: 'campaign',
-    research: 'campaign',
-    reference: 'campaign',
-    admin: 'admin',
+  const groups = {
+    Dashboard: {dashboard: 'Live Dashboard'},
+    Operations: {contracts: 'Contracts', requests: 'Player Requests', session: 'Session Management'},
+    Crew: {progression: 'Progression', training: 'Training', credentials: 'Credentials', reputation: 'Reputation'},
+    Projects: {research: 'Research & Development', repairs: 'Ship Repairs'},
+    World: {npcs: 'NPCs', factions: 'Factions & Institutions', reference: 'Player Reference'},
+    Admin: {admin: 'Audit Trail', corrections: 'Corrections', tests: 'Purchase Testing', diagnostics: 'System Diagnostics'},
   };
-  const WORKSPACE_LABEL = {
-    dashboard: 'Dashboard',
-    contracts: 'Contracts',
-    session: 'Session',
-    npcs: 'NPCs',
-    factions: 'Factions',
-    progression: 'Progression',
-    research: 'Research',
-    reference: 'Player Reference',
-    admin: 'Admin',
-  };
+  const WORKSPACE_LABEL = Object.assign({}, ...Object.values(groups));
+  const ORDER = Object.keys(WORKSPACE_LABEL);
+  const WORKSPACE_GROUP = {};
+  const GROUPS = Object.entries(groups).map(([label, pages]) => {
+    const key = label.toLowerCase();
+    for (const page of Object.keys(pages)) WORKSPACE_GROUP[page] = key;
+    return {key, label, defaultWorkspace: Object.keys(pages)[0]};
+  });
+  let counts = {};
+  function badge(button, key, label) {
+    const n = counts[key];
+    const show = n === null || n > 0;
+    let mark = button.querySelector('.wc-badge');
+    if (!show) {
+      mark?.remove();
+      button.removeAttribute('aria-label');
+      return;
+    }
+    if (!mark) {
+      mark = document.createElement('span');
+      mark.className = 'wc-badge';
+      mark.setAttribute('aria-hidden','true');
+      button.append(mark);
+    }
+    mark.textContent = n === null ? '?' : n;
+    mark.classList.toggle('wc-unknown', n === null);
+    const meaning = key === 'admin' ? 'critical alerts' : ['operations','requests'].includes(key) ? 'pending requests' : 'milestones';
+    button.setAttribute('aria-label', label + ', ' + (n === null ? meaning + ' unavailable' : n + ' ' + meaning));
+  }
   function renderPrimary(primary, activeGroup) {
     GROUPS.forEach((group) => {
       let button = primary.querySelector(`[data-wc-group="${group.key}"]`);
@@ -308,6 +286,7 @@ Warden.define('workspace', (app) => {
         });
         primary.appendChild(button);
       }
+      badge(button,group.key,group.label);
       const active = group.key === activeGroup;
       if (button.classList.contains('active') !== active) button.classList.toggle('active', active);
       button.setAttribute('aria-current', active ? 'page' : 'false');
@@ -315,8 +294,10 @@ Warden.define('workspace', (app) => {
   }
   function renderSecondary(secondary, workspace, activeGroup) {
     const keys = ORDER.filter(
-      (key) => WORKSPACE_GROUP[key] === activeGroup && !['dashboard', 'admin'].includes(key),
+      (key) => WORKSPACE_GROUP[key] === activeGroup && key !== 'dashboard',
     );
+    secondary.style.setProperty('--sections',keys.length || 1);
+    secondary.classList.toggle('wc-four',keys.length === 4);
     const wanted = new Set(keys);
     [...secondary.children].forEach((child) => {
       if (!wanted.has(child.dataset.wcWorkspace)) child.remove();
@@ -345,6 +326,7 @@ Warden.define('workspace', (app) => {
         }
         count.textContent = $('ac').textContent;
       }
+      badge(button,key,WORKSPACE_LABEL[key]);
       const active = key === workspace;
       if (button.classList.contains('active') !== active) button.classList.toggle('active', active);
       button.setAttribute('aria-current', active ? 'page' : 'false');
@@ -357,5 +339,5 @@ Warden.define('workspace', (app) => {
   }
   applyEnhancements();
   renderNavigation();
-  return { set: setWorkspace, current: () => currentWorkspace };
+  return { badges(value) { counts = value; renderNavigation(); }, set: setWorkspace, current: () => currentWorkspace };
 });

@@ -7,11 +7,13 @@ const catalog = require('../research-catalog.js');
 class Element {
   constructor(tag) {
     this.tag = tag;
+    this.dataset = {};
     this.children = [];
     this.value = '';
     this.classList = {add(){}};
   }
   setAttribute(key,value) { this[key]=value; }
+  remove() {}
   append(child) { this.children.push(child); }
   replaceChildren() { this.children=[]; }
   all() { return [this,...this.children.flatMap(c=>c.all())]; }
@@ -26,7 +28,7 @@ const desk = {
     {key:'owner',choices:['A','B','Crew','GSC']}
   ]]]
 };
-const root = new Element('main'), requests = [];
+const queue = new Element('section'), root = new Element('main'), requests = [];
 let enter, lock, wrongPrice = false;
 const app = {
   session:()=> 'fixture',
@@ -47,7 +49,7 @@ const app = {
 vm.runInNewContext(fs.readFileSync('warden/research.js','utf8'), {
   window:{HubResearchCatalog:catalog},crypto,
   Warden:{define:(_,factory)=>factory(app)},
-  document:{getElementById:()=>root,createElement:t=>new Element(t),addEventListener:(_,fn)=>{enter=fn;}}
+  document:{getElementById:id=>id==='rdQueue'?queue:root,createElement:t=>new Element(t),addEventListener:(_,fn)=>{enter=fn;}}
 });
 const wait = () => new Promise(resolve=>setImmediate(resolve));
 function openForm() {
@@ -108,8 +110,9 @@ function choose(form,select,value) {
   desk.inbox=[['RQ-1','now','Pending','A','Idea','','Title','<b>plain text</b>','','',''],
     ['RQ-2','now','Pending','B','Laboratory','LAB08','Lab','','LAB08',60000,'']];
   enter({detail:'research'}); await wait();
-  const find=title=>root.querySelectorAll('button').find(x=>x.textContent===title);
-  assert(root.querySelectorAll('p').some(p=>p.textContent==='<b>plain text</b>'));
+  const find=title=>queue.querySelectorAll('button').find(x=>x.textContent===title);
+  assert(queue.querySelectorAll('p').some(p=>p.textContent==='<b>plain text</b>'));
+  assert.equal(queue.querySelector('article').dataset.kind,'Idea');
   await find('Mark reviewed').onclick();
   assert.equal(requests.at(-1).input.decision,'Reviewed');
   const confirm=find('Confirm decision');
@@ -124,5 +127,6 @@ function choose(form,select,value) {
   assert.equal(requests.at(-1).input.decision,'Declined');
   lock();
   assert.equal(root.children.length,0);
+  assert.equal(queue.children.length,0);
   console.log('PASS: research selection, automatic price and reference, review, one commit and lock.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

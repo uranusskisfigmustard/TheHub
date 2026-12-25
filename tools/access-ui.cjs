@@ -315,20 +315,30 @@ async function run(browser, width, height) {
     ['session', 'operations'],
     ['npcs', 'world'],
     ['factions', 'world'],
-    ['progression', 'campaign'],
-    ['reference', 'campaign'],
+    ['requests', 'operations'],
+    ['progression', 'crew'],
+    ['training', 'crew'],
+    ['credentials', 'crew'],
+    ['reputation', 'crew'],
+    ['research', 'projects'],
+    ['repairs', 'projects'],
+    ['reference', 'world'],
+    ['corrections', 'admin'],
+    ['tests', 'admin'],
+    ['diagnostics', 'admin'],
     ['admin', 'admin'],
   ]) {
     await page.click('[data-wc-group=' + group + ']');
-    if (key !== 'admin') await page.click('button[data-wc-workspace=' + key + ']');
+    await page.click('button[data-wc-workspace=' + key + ']');
     await inspect(page, 'wc-' + key);
     const buttons = {
       contracts: ['[data-r="0"]'],
       session: ['#openSessionClose'],
       npcs: ['.wc-npc-action'],
       factions: ['.wc-fac-action'],
-      progression: ['#progTraining', '#progCredential'],
-      admin: ['#openAdjustment'],
+      training: ['#progTraining'],
+      credentials: ['#progCredential'],
+      corrections: ['#openAdjustment'],
     };
     for (const trigger of buttons[key] || []) await dialog(page, 'wc-' + trigger, trigger);
   }
@@ -350,7 +360,9 @@ async function run(browser, width, height) {
       ].map(([w, h]) => run(browser, w, h)),
     );
     for (const outcome of outcomes) if (outcome.status === 'rejected') throw outcome.reason;
-    assert.equal(results.length, 102);
+    // 43 screens per viewport, including all 16 secondary workspaces.
+    for (const width of [320,640,1280])
+      assert.equal(results.filter(r => r.name.startsWith(width + '-')).length, 43);
     const failures = results.filter(
       (s) =>
         s.overflow > 1 ||

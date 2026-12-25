@@ -42,7 +42,7 @@ Warden.define('purchase', (app) => {
     const panel = document.createElement('section');
     panel.id = 'wardenPurchaseTestPanel';
     panel.className = 'panel';
-    panel.dataset.workspaces = 'admin';
+    panel.dataset.workspaces = 'tests';
     const anchor = $('wardenAdjustPanel') || $('audit')?.closest('.panel') || consoleEl.lastElementChild;
     if (anchor && anchor.parentElement === consoleEl) consoleEl.insertBefore(panel, anchor);
     else consoleEl.appendChild(panel);
@@ -54,7 +54,7 @@ Warden.define('purchase', (app) => {
     const panel = $('wardenPurchaseTestPanel');
     if (!panel) return;
     const active = app.workspace.current();
-    panel.classList.toggle('wc-workspace-hidden', active !== 'admin');
+    panel.classList.toggle('wc-workspace-hidden', active !== 'tests');
   }
 
   function setNotice(message, kind = '') {
@@ -254,7 +254,7 @@ Warden.define('purchase', (app) => {
   installPanel();
   document.addEventListener('warden:workspace', ({ detail }) => {
     syncVisibility();
-    if (detail === 'admin' && app.session()) loadState();
+    if (detail === 'tests' && app.session()) loadState();
   });
   app.onLock(() => {
     previewToken = '';
