@@ -1,8 +1,49 @@
 {
   "schemaVersion": 1,
-  "asOf": "2237-359",
+  "asOf": "2237-360",
   "publicationMode": "warden-curated",
   "posts": [
+    {
+      "id": "hub-ghost-20261226-compare",
+      "visibility": "PUBLIC",
+      "date": "2237-360",
+      "category": "discussion",
+      "typeLabel": "FREIGHT / DISCUSSION",
+      "title": "Compare notes before selling?",
+      "source": "packetreader",
+      "summary": "A discussion proposes comparing salvage records.",
+      "body": [
+        "With the stories going around, would anyone who actually comes across something keep the original recovery records? Not just the object.",
+        "Might be worth getting people together to compare what they know, if there is enough interest."
+      ],
+      "comments": [
+        {
+          "by": "tenderwatch",
+          "date": "2237-360",
+          "text": "Would be interesting to see if any of the stories line up. No idea if anyone's got anything to show yet."
+        }
+      ]
+    },
+    {
+      "id": "hub-disc-20261209-mug",
+      "visibility": "PUBLIC",
+      "date": "2237-360",
+      "category": "discussion",
+      "typeLabel": "COMMUNITY / CHAT",
+      "title": "The communal mug problem",
+      "source": "patchwork",
+      "summary": "The communal mug problem",
+      "body": [
+        "If you borrow a mug and wash it, put it back where you found it. That's all. That's the post."
+      ],
+      "comments": [
+        {
+          "by": "canteenqueue",
+          "date": "2237-360",
+          "text": "the person who takes mine apparently collects them"
+        }
+      ]
+    },
     {
       "id": "hub-disc-20261209-sleep",
       "visibility": "PUBLIC",
@@ -15,7 +56,38 @@
       "body": [
         "Anyone got a trick for switching off after work? I can be exhausted and still lie there thinking about every little thing."
       ],
-      "comments": []
+      "comments": [
+        {
+          "by": "nightwalk",
+          "date": "2237-360",
+          "text": "Same routine regardless of when I finish."
+        }
+      ]
+    },
+    {
+      "id": "hub-disc-20261209-ship",
+      "visibility": "PUBLIC",
+      "date": "2237-358",
+      "category": "discussion",
+      "typeLabel": "TRAVEL / DISCUSSION",
+      "title": "Buying a ship versus keeping one running",
+      "source": "bootsonthedeck",
+      "summary": "Buying a ship versus keeping one running",
+      "body": [
+        "Everybody talks about how much a ship costs. Nobody ever talks about how much money you've got to make each month just to keep the damn thing."
+      ],
+      "comments": [
+        {
+          "by": "dockrat",
+          "date": "2237-358",
+          "text": "I'd rather have a boring ship with parts I can get than something fancy."
+        },
+        {
+          "by": "oldhands42",
+          "date": "2237-360",
+          "text": "The expensive part is having it sit around while you're waiting for something to arrive."
+        }
+      ]
     },
     {
       "id": "hub-disc-20261209-skill",
@@ -39,6 +111,71 @@
           "by": "redlamp",
           "date": "2237-359",
           "text": "How to say no without explaining why for ten minutes."
+        },
+        {
+          "by": "oldhands42",
+          "date": "2237-360",
+          "text": "Sewing. would have saved me a fortune."
+        }
+      ]
+    },
+    {
+      "id": "hub-disc-20261209-luxury",
+      "visibility": "PUBLIC",
+      "date": "2237-356",
+      "category": "discussion",
+      "typeLabel": "COMMUNITY / CHAT",
+      "title": "One luxury, 100,000cr",
+      "source": "bootsonthedeck",
+      "summary": "One luxury, 100,000cr",
+      "body": [
+        "If you suddenly had 100,000cr to spend on something purely for yourself, what would you buy? No paying bills, that's cheating."
+      ],
+      "comments": [
+        {
+          "by": "nightwalk",
+          "date": "2237-356",
+          "text": "A bed I can stretch out in."
+        },
+        {
+          "by": "patchwork",
+          "date": "2237-357",
+          "text": "Tools. yes i know. still tools."
+        },
+        {
+          "by": "coldhands",
+          "date": "2237-360",
+          "text": "A room nobody else has a key to."
+        }
+      ]
+    },
+    {
+      "id": "hub-disc-20261209-clothes",
+      "visibility": "PUBLIC",
+      "date": "2237-353",
+      "category": "discussion",
+      "typeLabel": "COMMUNITY / CHAT",
+      "title": "Work clothes on a first date?",
+      "source": "late_lift",
+      "summary": "Work clothes on a first date?",
+      "body": [
+        "Serious question. If you're meeting somebody right after a shift, do you need to change first? Assume you're clean."
+      ],
+      "comments": [
+        {
+          "by": "same_hall",
+          "date": "2237-353",
+          "text": "Clean matters a lot more than fashionable."
+        },
+        {
+          "by": "bootsonthedeck",
+          "date": "2237-355",
+          "text": "depends whether the boots are coming too"
+        },
+        {
+          "by": "late_lift",
+          "date": "2237-360",
+          "text": "okay fair. boots off the table."
         }
       ]
     },
@@ -69,26 +206,6 @@
           "by": "patchwork",
           "date": "2237-359",
           "text": "I'd pay a bit extra for something with actual crunch."
-        }
-      ]
-    },
-    {
-      "id": "hub-disc-20261209-ship",
-      "visibility": "PUBLIC",
-      "date": "2237-358",
-      "category": "discussion",
-      "typeLabel": "TRAVEL / DISCUSSION",
-      "title": "Buying a ship versus keeping one running",
-      "source": "bootsonthedeck",
-      "summary": "Buying a ship versus keeping one running",
-      "body": [
-        "Everybody talks about how much a ship costs. Nobody ever talks about how much money you've got to make each month just to keep the damn thing."
-      ],
-      "comments": [
-        {
-          "by": "dockrat",
-          "date": "2237-358",
-          "text": "I'd rather have a boring ship with parts I can get than something fancy."
         }
       ]
     },
@@ -161,31 +278,6 @@
           "by": "canteenqueue",
           "date": "2237-358",
           "text": "okay this is making me want to reorganize the kitchen instead of going to work"
-        }
-      ]
-    },
-    {
-      "id": "hub-disc-20261209-luxury",
-      "visibility": "PUBLIC",
-      "date": "2237-356",
-      "category": "discussion",
-      "typeLabel": "COMMUNITY / CHAT",
-      "title": "One luxury, 100,000cr",
-      "source": "bootsonthedeck",
-      "summary": "One luxury, 100,000cr",
-      "body": [
-        "If you suddenly had 100,000cr to spend on something purely for yourself, what would you buy? No paying bills, that's cheating."
-      ],
-      "comments": [
-        {
-          "by": "nightwalk",
-          "date": "2237-356",
-          "text": "A bed I can stretch out in."
-        },
-        {
-          "by": "patchwork",
-          "date": "2237-357",
-          "text": "Tools. yes i know. still tools."
         }
       ]
     },
@@ -293,31 +385,6 @@
           "by": "canteenqueue",
           "date": "2237-356",
           "text": "a message that just says 'made it' can be worth a lot"
-        }
-      ]
-    },
-    {
-      "id": "hub-disc-20261209-clothes",
-      "visibility": "PUBLIC",
-      "date": "2237-353",
-      "category": "discussion",
-      "typeLabel": "COMMUNITY / CHAT",
-      "title": "Work clothes on a first date?",
-      "source": "late_lift",
-      "summary": "Work clothes on a first date?",
-      "body": [
-        "Serious question. If you're meeting somebody right after a shift, do you need to change first? Assume you're clean."
-      ],
-      "comments": [
-        {
-          "by": "same_hall",
-          "date": "2237-353",
-          "text": "Clean matters a lot more than fashionable."
-        },
-        {
-          "by": "bootsonthedeck",
-          "date": "2237-355",
-          "text": "depends whether the boots are coming too"
         }
       ]
     },
