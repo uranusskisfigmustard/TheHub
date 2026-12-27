@@ -34,6 +34,16 @@ window.BETWEEN_SESSION_PERIODS["m10-m11-2237-353"] = {
             "“I don't intend to be crawling around inside this thing five years from now trying to remember what I did.”",
             "Mirek is curious about your own experience with industrial equipment and mechanical repair. “What sort of stuff do people usually bring you to fix? Luca's mentioned some of the work you do, but I haven't really had a chance to talk to you about it.”"
           ]
+        },
+        {
+          "title": "Settling In",
+          "paragraphs": [
+            "Luca sends the three of you a message inviting you to stop by for dinner. When you arrive, you find Astrid sitting at the table looking through the requirements for a mathematics course she's interested in taking. She's been having some trouble finding somewhere to study, though. “It's not too bad during the day when everyone's out, but I don't get much done once people start getting back.”",
+            "Zuzana suggests asking one of the women she's gotten to know in the barracks whose daughter is also taking some courses. She's been spending some of her afternoons with a few of the other residents. Hawa had been trying to arrange for someone to be available throughout the day, but Zuzana would rather everyone go about their business. “I'm perfectly capable of getting myself something to eat. It's getting around that's a pain in the ass.”",
+            "During dinner, Kiran asks Stefanos why some of the pumps aboard the ship have two motors when others only have one. The two spend some time discussing the different pumps and what they're used for before Eleni reminds Stefanos that his food's getting cold.",
+            "Rukmini asks Eleni how much she spent on groceries. Now that everyone's received their first week's pay, she's trying to get a better idea of what their regular expenses are going to be and how much they might be able to put aside for better accommodations.",
+            "As everyone finishes eating, a woman stops by to pick up a pair of pants Anika had been mending for her. Zuzana introduces her to Astrid and asks about her daughter. The woman mentions that her daughter usually studies with a few other students elsewhere in the Hub and offers to put the two of them in touch. Astrid spends the next few minutes asking her about the courses her daughter's taking. Before the woman leaves, Zuzana asks if they're still getting together tomorrow afternoon."
+          ]
         }
       ]
     },
@@ -47,6 +57,16 @@ window.BETWEEN_SESSION_PERIODS["m10-m11-2237-353"] = {
             "There haven't been any particularly significant developments. The eye-like structure is still present, and the researchers have been recording its movements throughout the day. They haven't observed anything that would suggest it's developed a means of hearing.",
             "One of the researchers brings up the experiment you conducted with the maze. “I'd be interested in seeing how it responds to a different maze. I'm still trying to wrap my head around how that smaller portion knew where it was going.”",
             "The researchers ask if there are any particular experiments you'd like them to conduct or observations you'd like them to make while you're away. They're also happy to leave some of the testing until you're available to participate."
+          ]
+        },
+        {
+          "title": "Settling In",
+          "paragraphs": [
+            "Luca sends the three of you a message inviting you to stop by for dinner. When you arrive, you find Astrid sitting at the table looking through the requirements for a mathematics course she's interested in taking. She's been having some trouble finding somewhere to study, though. “It's not too bad during the day when everyone's out, but I don't get much done once people start getting back.”",
+            "Zuzana suggests asking one of the women she's gotten to know in the barracks whose daughter is also taking some courses. She's been spending some of her afternoons with a few of the other residents. Hawa had been trying to arrange for someone to be available throughout the day, but Zuzana would rather everyone go about their business. “I'm perfectly capable of getting myself something to eat. It's getting around that's a pain in the ass.”",
+            "During dinner, Kiran asks Stefanos why some of the pumps aboard the ship have two motors when others only have one. The two spend some time discussing the different pumps and what they're used for before Eleni reminds Stefanos that his food's getting cold.",
+            "Rukmini asks Eleni how much she spent on groceries. Now that everyone's received their first week's pay, she's trying to get a better idea of what their regular expenses are going to be and how much they might be able to put aside for better accommodations.",
+            "As everyone finishes eating, a woman stops by to pick up a pair of pants Anika had been mending for her. Zuzana introduces her to Astrid and asks about her daughter. The woman mentions that her daughter usually studies with a few other students elsewhere in the Hub and offers to put the two of them in touch. Astrid spends the next few minutes asking her about the courses her daughter's taking. Before the woman leaves, Zuzana asks if they're still getting together tomorrow afternoon."
           ]
         }
       ]
@@ -63,6 +83,16 @@ window.BETWEEN_SESSION_PERIODS["m10-m11-2237-353"] = {
             "Nadira and Rukmini discuss how they're going to keep track of the equipment, materials and parts that the repair crew will need. Nadira suggests keeping a running inventory so they know what they have on hand before ordering anything.",
             "Mirek seems quite pleased to be working again. “It's been a while since anyone's asked me to work on anything bigger than a piece of equipment Pavel dragged back with him.” “Most of it worked when we were done with it,” Pavel interjects. “Most of it,” Mirek repeats.",
             "Before everyone gets started, Mirek asks if there's anything in particular you want them to know about the ship or how you'd like things to be run."
+          ]
+        },
+        {
+          "title": "Settling In",
+          "paragraphs": [
+            "Luca sends the three of you a message inviting you to stop by for dinner. When you arrive, you find Astrid sitting at the table looking through the requirements for a mathematics course she's interested in taking. She's been having some trouble finding somewhere to study, though. “It's not too bad during the day when everyone's out, but I don't get much done once people start getting back.”",
+            "Zuzana suggests asking one of the women she's gotten to know in the barracks whose daughter is also taking some courses. She's been spending some of her afternoons with a few of the other residents. Hawa had been trying to arrange for someone to be available throughout the day, but Zuzana would rather everyone go about their business. “I'm perfectly capable of getting myself something to eat. It's getting around that's a pain in the ass.”",
+            "During dinner, Kiran asks Stefanos why some of the pumps aboard the ship have two motors when others only have one. The two spend some time discussing the different pumps and what they're used for before Eleni reminds Stefanos that his food's getting cold.",
+            "Rukmini asks Eleni how much she spent on groceries. Now that everyone's received their first week's pay, she's trying to get a better idea of what their regular expenses are going to be and how much they might be able to put aside for better accommodations.",
+            "As everyone finishes eating, a woman stops by to pick up a pair of pants Anika had been mending for her. Zuzana introduces her to Astrid and asks about her daughter. The woman mentions that her daughter usually studies with a few other students elsewhere in the Hub and offers to put the two of them in touch. Astrid spends the next few minutes asking her about the courses her daughter's taking. Before the woman leaves, Zuzana asks if they're still getting together tomorrow afternoon."
           ]
         }
       ]
