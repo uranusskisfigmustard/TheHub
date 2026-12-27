@@ -1,8 +1,28 @@
 {
   "schemaVersion": 1,
-  "asOf": "2237-360",
+  "asOf": "2237-361",
   "publicationMode": "warden-curated",
   "posts": [
+    {
+      "id": "hub-disc-20261209-bulk",
+      "visibility": "PUBLIC",
+      "date": "2237-361",
+      "category": "discussion",
+      "typeLabel": "WORK / DISCUSSION",
+      "title": "How many middlemen are we paying?",
+      "source": "quayrunner",
+      "summary": "How many middlemen are we paying?",
+      "body": [
+        "Has anybody tried getting a few small businesses together to buy supplies in bulk? Seems ridiculous that we're all paying retail for the same stuff."
+      ],
+      "comments": [
+        {
+          "by": "patchwork",
+          "date": "2237-361",
+          "text": "Someone still has to store the order and split it up."
+        }
+      ]
+    },
     {
       "id": "hub-ghost-20261226-compare",
       "visibility": "PUBLIC",
@@ -21,6 +41,11 @@
           "by": "tenderwatch",
           "date": "2237-360",
           "text": "Would be interesting to see if any of the stories line up. No idea if anyone's got anything to show yet."
+        },
+        {
+          "by": "dockrat",
+          "date": "2237-361",
+          "text": "a little show and tell for salvagers? i'd stop by if someone ever puts one together."
         }
       ]
     },
@@ -41,6 +66,11 @@
           "by": "canteenqueue",
           "date": "2237-360",
           "text": "the person who takes mine apparently collects them"
+        },
+        {
+          "by": "late_lift",
+          "date": "2237-361",
+          "text": "Put your name underneath it."
         }
       ]
     },
@@ -61,6 +91,11 @@
           "by": "nightwalk",
           "date": "2237-360",
           "text": "Same routine regardless of when I finish."
+        },
+        {
+          "by": "canteenqueue",
+          "date": "2237-361",
+          "text": "eat first. i sleep terribly hungry."
         }
       ]
     },
