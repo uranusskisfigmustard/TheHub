@@ -1,8 +1,63 @@
 {
   "schemaVersion": 1,
-  "asOf": "2237-361",
+  "asOf": "2237-362",
   "publicationMode": "warden-curated",
   "posts": [
+    {
+      "id": "hub-disc-20261209-noise",
+      "visibility": "PUBLIC",
+      "date": "2237-362",
+      "category": "discussion",
+      "typeLabel": "COMMUNITY / CHAT",
+      "title": "A quiet hour",
+      "source": "nightwalk",
+      "summary": "A quiet hour",
+      "body": [
+        "What's the most annoying everyday noise? Mine is a rattling vent that stops the second you try to work out where it's coming from."
+      ],
+      "comments": [
+        {
+          "by": "late_lift",
+          "date": "2237-362",
+          "text": "Someone watching a video without headphones."
+        }
+      ]
+    },
+    {
+      "id": "hub-disc-20261209-food",
+      "visibility": "PUBLIC",
+      "date": "2237-355",
+      "category": "discussion",
+      "typeLabel": "COMMUNITY / DISCUSSION",
+      "title": "I'm getting tired of eating the same thing",
+      "source": "canteenqueue",
+      "summary": "I'm getting tired of eating the same thing",
+      "body": [
+        "If somebody could grow decent food somewhere in this system and ship it here, would it actually be cheaper? Or would transport eat up whatever we saved?"
+      ],
+      "comments": [
+        {
+          "by": "fieldjar",
+          "date": "2237-356",
+          "text": "Depends what you grow. Fresh greens aren't worth much if half of them spoil in transit."
+        },
+        {
+          "by": "quayrunner",
+          "date": "2237-357",
+          "text": "Return freight makes a difference. Empty ships cost money too."
+        },
+        {
+          "by": "patchwork",
+          "date": "2237-359",
+          "text": "I'd pay a bit extra for something with actual crunch."
+        },
+        {
+          "by": "canteenqueue",
+          "date": "2237-362",
+          "text": "that's basically my whole argument."
+        }
+      ]
+    },
     {
       "id": "hub-disc-20261209-bulk",
       "visibility": "PUBLIC",
@@ -211,36 +266,6 @@
           "by": "late_lift",
           "date": "2237-360",
           "text": "okay fair. boots off the table."
-        }
-      ]
-    },
-    {
-      "id": "hub-disc-20261209-food",
-      "visibility": "PUBLIC",
-      "date": "2237-355",
-      "category": "discussion",
-      "typeLabel": "COMMUNITY / DISCUSSION",
-      "title": "I'm getting tired of eating the same thing",
-      "source": "canteenqueue",
-      "summary": "I'm getting tired of eating the same thing",
-      "body": [
-        "If somebody could grow decent food somewhere in this system and ship it here, would it actually be cheaper? Or would transport eat up whatever we saved?"
-      ],
-      "comments": [
-        {
-          "by": "fieldjar",
-          "date": "2237-356",
-          "text": "Depends what you grow. Fresh greens aren't worth much if half of them spoil in transit."
-        },
-        {
-          "by": "quayrunner",
-          "date": "2237-357",
-          "text": "Return freight makes a difference. Empty ships cost money too."
-        },
-        {
-          "by": "patchwork",
-          "date": "2237-359",
-          "text": "I'd pay a bit extra for something with actual crunch."
         }
       ]
     },
