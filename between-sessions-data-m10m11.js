@@ -67,6 +67,21 @@ window.BETWEEN_SESSION_PERIODS["m10-m11-2237-353"] = {
           ]
         },
         {
+          "title": "The Breath of Another",
+          "paragraphs": [
+            "You receive a message from one of the researchers at the lab. Apparently there was an incident in which one of the researchers failed to follow proper procedure while working with a chemical reagent. He inhaled some of its vapor, resulting in extensive damage to both lungs.",
+            "In reviewing the security footage, they're able to see the organism extend several smaller appendages into the locking mechanism of its enclosure. It manages to open the enclosure, makes its way over to the researcher and a portion of it enters his mouth.",
+            "When medical personnel arrived, they attempted to remove the organism. It appeared to resist their efforts, affixing itself more firmly to the researcher. They stopped when they realized that it was somehow sustaining his respiratory functions.",
+            "You receive a follow-up message later in the day. Included are several medical scans and a short video of the researcher.",
+            "He's sitting upright in a hospital bed. There's a small fleshy tube protruding from one of his nostrils that appears to expand and contract at regular intervals.",
+            "“I have to think…” he pauses for a few seconds, “…about when to talk. I can't control when I breathe anymore.”",
+            "In reviewing the scans, you're able to see that the organism has developed a series of structures throughout both lungs. These appear to be performing the functions that the damaged lung tissue is no longer capable of.",
+            "You're told that both the researcher and the organism are presently stable.",
+            "Of some concern to the researchers is how the organism knew to intervene. They've also inspected the locking mechanism and found no evidence of damage. They're beginning to wonder if the organism has been capable of leaving its enclosure for some time.",
+            "They're curious to hear your thoughts on the matter."
+          ]
+        },
+        {
           "title": "Settling In",
           "paragraphs": [
             "Luca sends the three of you a message inviting you to stop by for dinner. When you arrive, you find Astrid sitting at the table looking through the requirements for a mathematics course she's interested in taking. She's been having some trouble finding somewhere to study, though. “It's not too bad during the day when everyone's out, but I don't get much done once people start getting back.”",
