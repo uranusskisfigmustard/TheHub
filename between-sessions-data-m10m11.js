@@ -67,6 +67,16 @@ window.BETWEEN_SESSION_PERIODS["m10-m11-2237-353"] = {
           ]
         },
         {
+          "title": "Settling In",
+          "paragraphs": [
+            "Luca sends the three of you a message inviting you to stop by for dinner. When you arrive, you find Astrid sitting at the table looking through the requirements for a mathematics course she's interested in taking. She's been having some trouble finding somewhere to study, though. “It's not too bad during the day when everyone's out, but I don't get much done once people start getting back.”",
+            "Zuzana suggests asking one of the women she's gotten to know in the barracks whose daughter is also taking some courses. She's been spending some of her afternoons with a few of the other residents. Hawa had been trying to arrange for someone to be available throughout the day, but Zuzana would rather everyone go about their business. “I'm perfectly capable of getting myself something to eat. It's getting around that's a pain in the ass.”",
+            "During dinner, Kiran asks Stefanos why some of the pumps aboard the ship have two motors when others only have one. The two spend some time discussing the different pumps and what they're used for before Eleni reminds Stefanos that his food's getting cold.",
+            "Rukmini asks Eleni how much she spent on groceries. Now that everyone's received their first week's pay, she's trying to get a better idea of what their regular expenses are going to be and how much they might be able to put aside for better accommodations.",
+            "As everyone finishes eating, a woman stops by to pick up a pair of pants Anika had been mending for her. Zuzana introduces her to Astrid and asks about her daughter. The woman mentions that her daughter usually studies with a few other students elsewhere in the Hub and offers to put the two of them in touch. Astrid spends the next few minutes asking her about the courses her daughter's taking. Before the woman leaves, Zuzana asks if they're still getting together tomorrow afternoon."
+          ]
+        },
+        {
           "title": "The Breath of Another",
           "paragraphs": [
             "You receive a message from one of the researchers at the lab. Apparently there was an incident in which one of the researchers failed to follow proper procedure while working with a chemical reagent. He inhaled some of its vapor, resulting in extensive damage to both lungs.",
@@ -79,16 +89,6 @@ window.BETWEEN_SESSION_PERIODS["m10-m11-2237-353"] = {
             "You're told that both the researcher and the organism are presently stable.",
             "Of some concern to the researchers is how the organism knew to intervene. They've also inspected the locking mechanism and found no evidence of damage. They're beginning to wonder if the organism has been capable of leaving its enclosure for some time.",
             "They're curious to hear your thoughts on the matter."
-          ]
-        },
-        {
-          "title": "Settling In",
-          "paragraphs": [
-            "Luca sends the three of you a message inviting you to stop by for dinner. When you arrive, you find Astrid sitting at the table looking through the requirements for a mathematics course she's interested in taking. She's been having some trouble finding somewhere to study, though. “It's not too bad during the day when everyone's out, but I don't get much done once people start getting back.”",
-            "Zuzana suggests asking one of the women she's gotten to know in the barracks whose daughter is also taking some courses. She's been spending some of her afternoons with a few of the other residents. Hawa had been trying to arrange for someone to be available throughout the day, but Zuzana would rather everyone go about their business. “I'm perfectly capable of getting myself something to eat. It's getting around that's a pain in the ass.”",
-            "During dinner, Kiran asks Stefanos why some of the pumps aboard the ship have two motors when others only have one. The two spend some time discussing the different pumps and what they're used for before Eleni reminds Stefanos that his food's getting cold.",
-            "Rukmini asks Eleni how much she spent on groceries. Now that everyone's received their first week's pay, she's trying to get a better idea of what their regular expenses are going to be and how much they might be able to put aside for better accommodations.",
-            "As everyone finishes eating, a woman stops by to pick up a pair of pants Anika had been mending for her. Zuzana introduces her to Astrid and asks about her daughter. The woman mentions that her daughter usually studies with a few other students elsewhere in the Hub and offers to put the two of them in touch. Astrid spends the next few minutes asking her about the courses her daughter's taking. Before the woman leaves, Zuzana asks if they're still getting together tomorrow afternoon."
           ]
         }
       ]
