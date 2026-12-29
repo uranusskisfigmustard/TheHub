@@ -1,8 +1,77 @@
 {
   "schemaVersion": 1,
-  "asOf": "2237-362",
+  "asOf": "2237-363",
   "publicationMode": "warden-curated",
   "posts": [
+    {
+      "id": "hub-disc-20261209-games",
+      "visibility": "PUBLIC",
+      "date": "2237-363",
+      "category": "discussion",
+      "typeLabel": "COMMUNITY / CHAT",
+      "title": "Games for people with no table",
+      "source": "same_hall",
+      "summary": "Games for people with no table",
+      "body": [
+        "What games can you play with a couple of friends when there's barely room for three chairs?"
+      ],
+      "comments": []
+    },
+    {
+      "id": "hub-disc-20261209-bulk",
+      "visibility": "PUBLIC",
+      "date": "2237-361",
+      "category": "discussion",
+      "typeLabel": "WORK / DISCUSSION",
+      "title": "How many middlemen are we paying?",
+      "source": "quayrunner",
+      "summary": "How many middlemen are we paying?",
+      "body": [
+        "Has anybody tried getting a few small businesses together to buy supplies in bulk? Seems ridiculous that we're all paying retail for the same stuff."
+      ],
+      "comments": [
+        {
+          "by": "patchwork",
+          "date": "2237-361",
+          "text": "Someone still has to store the order and split it up."
+        },
+        {
+          "by": "dockrat",
+          "date": "2237-363",
+          "text": "And deal with the person who pays late."
+        }
+      ]
+    },
+    {
+      "id": "hub-disc-20261209-sleep",
+      "visibility": "PUBLIC",
+      "date": "2237-359",
+      "category": "discussion",
+      "typeLabel": "COMMUNITY / HELP",
+      "title": "How do you sleep after a late shift?",
+      "source": "redlamp",
+      "summary": "How do you sleep after a late shift?",
+      "body": [
+        "Anyone got a trick for switching off after work? I can be exhausted and still lie there thinking about every little thing."
+      ],
+      "comments": [
+        {
+          "by": "nightwalk",
+          "date": "2237-360",
+          "text": "Same routine regardless of when I finish."
+        },
+        {
+          "by": "canteenqueue",
+          "date": "2237-361",
+          "text": "eat first. i sleep terribly hungry."
+        },
+        {
+          "by": "redlamp",
+          "date": "2237-363",
+          "text": "Trying the routine thing. thanks."
+        }
+      ]
+    },
     {
       "id": "hub-disc-20261209-noise",
       "visibility": "PUBLIC",
@@ -59,26 +128,6 @@
       ]
     },
     {
-      "id": "hub-disc-20261209-bulk",
-      "visibility": "PUBLIC",
-      "date": "2237-361",
-      "category": "discussion",
-      "typeLabel": "WORK / DISCUSSION",
-      "title": "How many middlemen are we paying?",
-      "source": "quayrunner",
-      "summary": "How many middlemen are we paying?",
-      "body": [
-        "Has anybody tried getting a few small businesses together to buy supplies in bulk? Seems ridiculous that we're all paying retail for the same stuff."
-      ],
-      "comments": [
-        {
-          "by": "patchwork",
-          "date": "2237-361",
-          "text": "Someone still has to store the order and split it up."
-        }
-      ]
-    },
-    {
       "id": "hub-ghost-20261226-compare",
       "visibility": "PUBLIC",
       "date": "2237-360",
@@ -126,31 +175,6 @@
           "by": "late_lift",
           "date": "2237-361",
           "text": "Put your name underneath it."
-        }
-      ]
-    },
-    {
-      "id": "hub-disc-20261209-sleep",
-      "visibility": "PUBLIC",
-      "date": "2237-359",
-      "category": "discussion",
-      "typeLabel": "COMMUNITY / HELP",
-      "title": "How do you sleep after a late shift?",
-      "source": "redlamp",
-      "summary": "How do you sleep after a late shift?",
-      "body": [
-        "Anyone got a trick for switching off after work? I can be exhausted and still lie there thinking about every little thing."
-      ],
-      "comments": [
-        {
-          "by": "nightwalk",
-          "date": "2237-360",
-          "text": "Same routine regardless of when I finish."
-        },
-        {
-          "by": "canteenqueue",
-          "date": "2237-361",
-          "text": "eat first. i sleep terribly hungry."
         }
       ]
     },
