@@ -1,8 +1,28 @@
 {
   "schemaVersion": 1,
-  "asOf": "2237-363",
+  "asOf": "2237-364",
   "publicationMode": "warden-curated",
   "posts": [
+    {
+      "id": "hub-disc-20261209-science",
+      "visibility": "PUBLIC",
+      "date": "2237-364",
+      "category": "discussion",
+      "typeLabel": "SCIENCE / DISCUSSION",
+      "title": "Who owns the discovery?",
+      "source": "fieldjar",
+      "summary": "Who owns the discovery?",
+      "body": [
+        "If a company pays for an expedition and a scientist discovers a new species, who gets to name it? Can the company stop them from publishing their research?"
+      ],
+      "comments": [
+        {
+          "by": "coldhands",
+          "date": "2237-364",
+          "text": "I'd read the contract before getting on the ship."
+        }
+      ]
+    },
     {
       "id": "hub-disc-20261209-games",
       "visibility": "PUBLIC",
@@ -15,7 +35,38 @@
       "body": [
         "What games can you play with a couple of friends when there's barely room for three chairs?"
       ],
-      "comments": []
+      "comments": [
+        {
+          "by": "bootsonthedeck",
+          "date": "2237-364",
+          "text": "cards on a crate"
+        }
+      ]
+    },
+    {
+      "id": "hub-disc-20261209-noise",
+      "visibility": "PUBLIC",
+      "date": "2237-362",
+      "category": "discussion",
+      "typeLabel": "COMMUNITY / CHAT",
+      "title": "A quiet hour",
+      "source": "nightwalk",
+      "summary": "A quiet hour",
+      "body": [
+        "What's the most annoying everyday noise? Mine is a rattling vent that stops the second you try to work out where it's coming from."
+      ],
+      "comments": [
+        {
+          "by": "late_lift",
+          "date": "2237-362",
+          "text": "Someone watching a video without headphones."
+        },
+        {
+          "by": "oldhands42",
+          "date": "2237-364",
+          "text": "People tapping a wrench against something while thinking."
+        }
+      ]
     },
     {
       "id": "hub-disc-20261209-bulk",
@@ -39,6 +90,41 @@
           "by": "dockrat",
           "date": "2237-363",
           "text": "And deal with the person who pays late."
+        },
+        {
+          "by": "canteenqueue",
+          "date": "2237-364",
+          "text": "I'd do it for things I use every week, not something I might need once."
+        }
+      ]
+    },
+    {
+      "id": "hub-disc-20261209-mug",
+      "visibility": "PUBLIC",
+      "date": "2237-360",
+      "category": "discussion",
+      "typeLabel": "COMMUNITY / CHAT",
+      "title": "The communal mug problem",
+      "source": "patchwork",
+      "summary": "The communal mug problem",
+      "body": [
+        "If you borrow a mug and wash it, put it back where you found it. That's all. That's the post."
+      ],
+      "comments": [
+        {
+          "by": "canteenqueue",
+          "date": "2237-360",
+          "text": "the person who takes mine apparently collects them"
+        },
+        {
+          "by": "late_lift",
+          "date": "2237-361",
+          "text": "Put your name underneath it."
+        },
+        {
+          "by": "patchwork",
+          "date": "2237-364",
+          "text": "I DID"
         }
       ]
     },
@@ -69,26 +155,6 @@
           "by": "redlamp",
           "date": "2237-363",
           "text": "Trying the routine thing. thanks."
-        }
-      ]
-    },
-    {
-      "id": "hub-disc-20261209-noise",
-      "visibility": "PUBLIC",
-      "date": "2237-362",
-      "category": "discussion",
-      "typeLabel": "COMMUNITY / CHAT",
-      "title": "A quiet hour",
-      "source": "nightwalk",
-      "summary": "A quiet hour",
-      "body": [
-        "What's the most annoying everyday noise? Mine is a rattling vent that stops the second you try to work out where it's coming from."
-      ],
-      "comments": [
-        {
-          "by": "late_lift",
-          "date": "2237-362",
-          "text": "Someone watching a video without headphones."
         }
       ]
     },
@@ -150,31 +216,6 @@
           "by": "dockrat",
           "date": "2237-361",
           "text": "a little show and tell for salvagers? i'd stop by if someone ever puts one together."
-        }
-      ]
-    },
-    {
-      "id": "hub-disc-20261209-mug",
-      "visibility": "PUBLIC",
-      "date": "2237-360",
-      "category": "discussion",
-      "typeLabel": "COMMUNITY / CHAT",
-      "title": "The communal mug problem",
-      "source": "patchwork",
-      "summary": "The communal mug problem",
-      "body": [
-        "If you borrow a mug and wash it, put it back where you found it. That's all. That's the post."
-      ],
-      "comments": [
-        {
-          "by": "canteenqueue",
-          "date": "2237-360",
-          "text": "the person who takes mine apparently collects them"
-        },
-        {
-          "by": "late_lift",
-          "date": "2237-361",
-          "text": "Put your name underneath it."
         }
       ]
     },
