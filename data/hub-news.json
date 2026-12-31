@@ -1,8 +1,28 @@
 {
   "schemaVersion": 1,
-  "asOf": "2237-364",
+  "asOf": "2237-365",
   "publicationMode": "warden-curated",
   "posts": [
+    {
+      "id": "hub-disc-20261209-repair",
+      "visibility": "PUBLIC",
+      "date": "2237-365",
+      "category": "discussion",
+      "typeLabel": "COMMUNITY / CHAT",
+      "title": "Things worth repairing yourself",
+      "source": "oldhands42",
+      "summary": "Things worth repairing yourself",
+      "body": [
+        "What's one thing you'd never pay someone to fix? Mine's a loose handle. I draw the line at anything that can electrocute me."
+      ],
+      "comments": [
+        {
+          "by": "patchwork",
+          "date": "2237-365",
+          "text": "buttons. people throw out good clothes over buttons"
+        }
+      ]
+    },
     {
       "id": "hub-disc-20261209-science",
       "visibility": "PUBLIC",
@@ -20,6 +40,11 @@
           "by": "coldhands",
           "date": "2237-364",
           "text": "I'd read the contract before getting on the ship."
+        },
+        {
+          "by": "measuretwice",
+          "date": "2237-365",
+          "text": "Naming it and owning something are not the same question."
         }
       ]
     },
@@ -40,6 +65,41 @@
           "by": "bootsonthedeck",
           "date": "2237-364",
           "text": "cards on a crate"
+        },
+        {
+          "by": "canteenqueue",
+          "date": "2237-365",
+          "text": "guess the song from the first two notes. warning: gets loud."
+        }
+      ]
+    },
+    {
+      "id": "hub-disc-20261209-ship",
+      "visibility": "PUBLIC",
+      "date": "2237-358",
+      "category": "discussion",
+      "typeLabel": "TRAVEL / DISCUSSION",
+      "title": "Buying a ship versus keeping one running",
+      "source": "bootsonthedeck",
+      "summary": "Buying a ship versus keeping one running",
+      "body": [
+        "Everybody talks about how much a ship costs. Nobody ever talks about how much money you've got to make each month just to keep the damn thing."
+      ],
+      "comments": [
+        {
+          "by": "dockrat",
+          "date": "2237-358",
+          "text": "I'd rather have a boring ship with parts I can get than something fancy."
+        },
+        {
+          "by": "oldhands42",
+          "date": "2237-360",
+          "text": "The expensive part is having it sit around while you're waiting for something to arrive."
+        },
+        {
+          "by": "bootsonthedeck",
+          "date": "2237-365",
+          "text": "yeah but it would be YOUR expensive problem."
         }
       ]
     },
@@ -216,31 +276,6 @@
           "by": "dockrat",
           "date": "2237-361",
           "text": "a little show and tell for salvagers? i'd stop by if someone ever puts one together."
-        }
-      ]
-    },
-    {
-      "id": "hub-disc-20261209-ship",
-      "visibility": "PUBLIC",
-      "date": "2237-358",
-      "category": "discussion",
-      "typeLabel": "TRAVEL / DISCUSSION",
-      "title": "Buying a ship versus keeping one running",
-      "source": "bootsonthedeck",
-      "summary": "Buying a ship versus keeping one running",
-      "body": [
-        "Everybody talks about how much a ship costs. Nobody ever talks about how much money you've got to make each month just to keep the damn thing."
-      ],
-      "comments": [
-        {
-          "by": "dockrat",
-          "date": "2237-358",
-          "text": "I'd rather have a boring ship with parts I can get than something fancy."
-        },
-        {
-          "by": "oldhands42",
-          "date": "2237-360",
-          "text": "The expensive part is having it sit around while you're waiting for something to arrive."
         }
       ]
     },
