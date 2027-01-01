@@ -127,17 +127,6 @@ window.BETWEEN_SESSION_PERIODS["m10-m11-2237-353"] = {
             "Rukmini asks Eleni how much she spent on groceries. Now that everyone's received their first week's pay, she's trying to get a better idea of what their regular expenses are going to be and how much they might be able to put aside for better accommodations.",
             "As everyone finishes eating, a woman stops by to pick up a pair of pants Anika had been mending for her. Zuzana introduces her to Astrid and asks about her daughter. The woman mentions that her daughter usually studies with a few other students elsewhere in the Hub and offers to put the two of them in touch. Astrid spends the next few minutes asking her about the courses her daughter's taking. Before the woman leaves, Zuzana asks if they're still getting together tomorrow afternoon."
           ]
-        },
-        {
-          "title": "Special Delivery",
-          "paragraphs": [
-            "Maris brings John a job involving a shipping container that’s mysteriously appeared at the port. According to the manifest, the container is being returned from KB37, where it’s scheduled to be sent. The courier who went to inspect it hasn’t been seen since.",
-            "Nera, the receiving manager, suspects someone’s playing a practical joke on her. John asks to see the surveillance footage. Sure enough, the container appears out of thin air. It takes several minutes to do so.",
-            "While looking through the contents of the container, John notices the sound of his footsteps has changed. Looking down, he finds he’s walking on concrete. There’s plumbing running along the ceiling. It occurs to him that he should have reached the other end of the container quite some time ago. He hears someone calling for help.",
-            "John finds the missing courier pinned beneath a panel. Concerned that lifting it might crush the man, he radios Nera to ask if she knows where hatch B-07 is located. She does. It’s in another room some fifty to a hundred meters away. John can see it directly behind the courier.",
-            "He makes his way back out of the shipping container, follows Nera’s directions and opens the hatch. With considerably better access to the panel, John is able to free the courier. Before leaving, John takes the opportunity to inspect the exterior of the shipping container. He even checks underneath it.",
-            "John contacts Tovan Rusk to discuss the security implications of his discovery and requests 5% in royalties should anyone figure out how to use it to transport freight. Tovan agrees to pass the information along."
-          ]
         }
       ]
     }
