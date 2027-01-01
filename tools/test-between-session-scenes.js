@@ -66,7 +66,7 @@ assert.deepEqual(Object.keys(latest.characters).sort(), ['cassidy', 'john', 'pru
 const shared = latest.characters.john.scenes[0];
 for (const pc of ['john', 'prue', 'cassidy']) {
   const scenes = latest.characters[pc].scenes;
-  assert.equal(scenes.length, 2);
+  assert.equal(scenes.length, pc === 'john' ? 3 : 2);
   assert.equal(scenes[0].title, 'Home Again');
   assert.equal(scenes[0].paragraphs.length, 3);
   assert.equal(JSON.stringify(scenes[0]), JSON.stringify(shared));
@@ -90,6 +90,19 @@ assert.match(johnNew.paragraphs[0], /Bonjour, John/);
 assert.match(johnNew.paragraphs[2], /licenses recognized outside the Hub/);
 assert.match(johnNew.paragraphs[3], /Merci, John/);
 console.log('PASS: approved John-only Needing Connections scene.');
+
+const interview = latest.characters.john.scenes[2];
+assert.equal(interview.title, 'An Unconventional Interview');
+assert.equal(interview.paragraphs.length, 6);
+assert.match(interview.paragraphs[0], /Deepwell Transfer Yard 4/);
+assert.ok(interview.paragraphs[5].endsWith('he’s interviewing her for a job.'));
+for (const record of Object.values(periods)) {
+  for (const [pc, entry] of Object.entries(record.characters)) {
+    const copies = entry.scenes.filter(scene => scene.title === interview.title).length;
+    assert.equal(copies, record === latest && pc === 'john' ? 1 : 0);
+  }
+}
+console.log('PASS: An Unconventional Interview closes John’s M9 to M10 scenes.');
 
 const cassidyNew = latest.characters.cassidy.scenes[1];
 assert.equal(cassidyNew.title, 'More Questions Than Answers');

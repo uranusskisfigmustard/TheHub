@@ -46,6 +46,17 @@ window.BETWEEN_SESSION_PERIODS["m9-m10-2237-340"] = {
             "“Having the money for it isn't the problem. The permits you have are issued by the Hub. Some of these suppliers require licenses recognized outside the Hub, and even with those, we'd need to find someone willing to sell to us.” She asks if any of the people you've worked with might have connections with licensed suppliers or know what we'd need to do to obtain the appropriate licenses. “If you can introduce me to a few people, I can start looking into it. It'd be nice to have people contacting us when they have something to sell rather than having to go looking for it ourselves, non?”",
             "Before you leave, she thanks you again for paying for her training. “Merci, John. I'm really enjoying it.”"
           ]
+        },
+        {
+          "title": "An Unconventional Interview",
+          "paragraphs": [
+            "John receives a rather unexpected delivery at his office. There’s a black line drawn across the manifest. After checking the crate for explosives, John opens it to find three cases large enough to accommodate rifles. Each is marked Deepwell Transfer Yard 4 / D.K.",
+            "John takes the opportunity to put on some armor before loading the crate onto his mule amongst several other boxes. Along the way, he notices a woman following him. Every so often she stops to look at her phablet.",
+            "Upon confronting her, John learns that she’s been by his office several times over the past week trying to get ahold of him. John restrains her arms behind her back and secures her to the mule. She’s understandably embarrassed by the situation and asks if she can walk alongside him instead. John declines.",
+            "As it turns out, she and two of her associates are looking for work. She’d be willing to give John a percentage of their earnings if he could find them some general labor. John suggests she consider working for him directly.",
+            "The two spend the remainder of the trip discussing employment opportunities, compensation and the training John would be willing to pay for following a probationary period. They agree to arrange a more formal interview with all three of them once John’s finished making his delivery.",
+            "Upon arriving at Deepwell Transfer Yard 4, an armed guard asks John about the woman secured to his mule. John explains that he considers her a potential security threat and that he’s interviewing her for a job."
+          ]
         }
       ]
     },
