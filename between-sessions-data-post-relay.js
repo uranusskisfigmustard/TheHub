@@ -57,6 +57,17 @@ window.BETWEEN_SESSION_PERIODS["post-relay-2237-325"] = {
             "\"John, you've picked a hell of a time to ask.\" He explains that his ship is still operational, but the damage from the carrier recovery hasn't been repaired. \"I'm not saying no. You've done good work with me. But I'm not letting anyone learn at the controls while I'm still trying to put her right. I can't afford to break anything else.\"",
             "He's willing to teach you once the repairs are finished. He doesn't have a date or a price yet, and he'll want the training fee paid in full before the first lesson. \"When she's ready, I'll let you know. Then we can talk numbers.\""
           ]
+        },
+        {
+          "title": "Special Delivery",
+          "paragraphs": [
+            "Maris brings John a job involving a shipping container that’s mysteriously appeared at the port. According to the manifest, the container is being returned from KB37, where it’s scheduled to be sent. The courier who went to inspect it hasn’t been seen since.",
+            "Nera, the receiving manager, suspects someone’s playing a practical joke on her. John asks to see the surveillance footage. Sure enough, the container appears out of thin air. It takes several minutes to do so.",
+            "While looking through the contents of the container, John notices the sound of his footsteps has changed. Looking down, he finds he’s walking on concrete. There’s plumbing running along the ceiling. It occurs to him that he should have reached the other end of the container quite some time ago. He hears someone calling for help.",
+            "John finds the missing courier pinned beneath a panel. Concerned that lifting it might crush the man, he radios Nera to ask if she knows where hatch B-07 is located. She does. It’s in another room some fifty to a hundred meters away. John can see it directly behind the courier.",
+            "He makes his way back out of the shipping container, follows Nera’s directions and opens the hatch. With considerably better access to the panel, John is able to free the courier. Before leaving, John takes the opportunity to inspect the exterior of the shipping container. He even checks underneath it.",
+            "John contacts Tovan Rusk to discuss the security implications of his discovery and requests 5% in royalties should anyone figure out how to use it to transport freight. Tovan agrees to pass the information along."
+          ]
         }
       ]
     },
