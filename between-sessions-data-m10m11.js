@@ -127,6 +127,18 @@ window.BETWEEN_SESSION_PERIODS["m10-m11-2237-353"] = {
             "Rukmini asks Eleni how much she spent on groceries. Now that everyone's received their first week's pay, she's trying to get a better idea of what their regular expenses are going to be and how much they might be able to put aside for better accommodations.",
             "As everyone finishes eating, a woman stops by to pick up a pair of pants Anika had been mending for her. Zuzana introduces her to Astrid and asks about her daughter. The woman mentions that her daughter usually studies with a few other students elsewhere in the Hub and offers to put the two of them in touch. Astrid spends the next few minutes asking her about the courses her daughter's taking. Before the woman leaves, Zuzana asks if they're still getting together tomorrow afternoon."
           ]
+        },
+        {
+          "title": "Looking for Blythe",
+          "paragraphs": [
+            "John receives a rather unsettling message from Blythe. Something’s happened and she has to leave. Should anyone come looking for her, she’d appreciate it if he’d tell them he doesn’t know where she is. She apologizes. John is unable to get ahold of her.",
+            "He stops by her quarters and speaks with one of her neighbors who’s become friends with Blythe. She’d seen her the previous evening and, as far as she could tell, Blythe had been in a particularly good mood.",
+            "At Hydroponics, John learns that Blythe had excused herself partway through her shift. He’s given an opportunity to review the surveillance footage and watches as Blythe goes about her work. At some point something catches her attention. Her demeanor changes considerably and she pulls out her phablet. John checks the time. He’s watching her send him the message. She leaves through one of the service entrances. Nobody follows her.",
+            "Unable to find any indication that Blythe’s left the Hub, John gets ahold of Luca. Having spent a considerable amount of time avoiding detection himself, John’s hoping he might have some suggestions as to where she’d go. Luca suggests she’d likely stay somewhere she was familiar with.",
+            "Upon returning to Hydroponics, John overhears two men and a woman questioning one of the lab technicians about Blythe. They’re particularly interested in her relationship with John. How long they’ve known one another, how close they are and whether or not John has a history of violence.",
+            "John makes his way into the service passages behind Hydroponics. Eventually, he comes across an access panel to one of the ventilation ducts that someone’s propped open with a gardening tool. He finds Blythe unconscious, curled up in a corner. Her cheeks are stained with tears. John checks her over for injuries and manages to rouse her.",
+            "“John, please don’t let them take me.”"
+          ]
         }
       ]
     }

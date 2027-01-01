@@ -119,3 +119,25 @@ assert.match(prueNew.paragraphs[0], /We'll talk later\. -Pella/);
 assert.match(prueNew.paragraphs[1], /stabbed one of them with a fork/);
 assert.match(prueNew.paragraphs[2], /What made you think that was something you needed to do\?/);
 console.log('PASS: approved Prudence-only We Need to Talk scene; all three PCs have shared and individual scenes.');
+
+vm.runInNewContext(fs.readFileSync('between-sessions-data-m10m11.js', 'utf8'), context, { timeout: 2000 });
+const m10m11 = periods['m10-m11-2237-353'];
+assert.equal(m10m11.label, 'M10 → M11');
+const johnM10Scenes = m10m11.characters.john.scenes;
+assert.deepEqual(Array.from(johnM10Scenes, s => s.title),
+  ['Moving Day', 'The First Day', 'Settling In', 'Looking for Blythe']);
+const searchParagraphs = johnM10Scenes[3].paragraphs;
+assert.equal(searchParagraphs.length, 7);
+assert.match(searchParagraphs[2], /He’s watching her send him the message\./);
+assert.equal(searchParagraphs[6], '“John, please don’t let them take me.”');
+for (const paragraph of searchParagraphs) {
+  assert.ok(paragraph.trim());
+  assert.doesNotMatch(paragraph, /WARDEN-ONLY|WARDEN NOTE|PROV\/|SUPERSEDED|DO NOT PUBLISH|APPROVED REPLACEMENT/i);
+}
+for (const record of Object.values(periods)) {
+  for (const [pc, entry] of Object.entries(record.characters)) {
+    const copies = entry.scenes.filter(scene => scene.title === 'Looking for Blythe').length;
+    assert.equal(copies, record === m10m11 && pc === 'john' ? 1 : 0);
+  }
+}
+console.log('PASS: Looking for Blythe closes John’s M10 to M11 scenes.');
