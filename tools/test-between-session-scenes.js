@@ -141,3 +141,22 @@ for (const record of Object.values(periods)) {
   }
 }
 console.log('PASS: Looking for Blythe closes John’s M10 to M11 scenes.');
+
+const salvageScenes = prior.characters.john.scenes;
+assert.deepEqual(Array.from(salvageScenes, s => s.title),
+  ['Another Beginning', 'The Stalled Transfer', 'Finders Keepers']);
+const salvageParagraphs = salvageScenes[2].paragraphs;
+assert.equal(salvageParagraphs.length, 8);
+assert.ok(salvageParagraphs[1].includes('Pwudence, youw my onwy hope.'));
+assert.equal(salvageParagraphs[7], 'John loosens his grip enough to allow her to breathe. He doesn’t let go.');
+for (const paragraph of salvageParagraphs) {
+  assert.ok(paragraph.trim());
+  assert.doesNotMatch(paragraph, /WARDEN-ONLY|WARDEN NOTE|PROV\/|SUPERSEDED|DO NOT PUBLISH|APPROVED REPLACEMENT/i);
+}
+for (const record of Object.values(periods)) {
+  for (const [pc, entry] of Object.entries(record.characters)) {
+    const copies = entry.scenes.filter(scene => scene.title === 'Finders Keepers').length;
+    assert.equal(copies, record === prior && pc === 'john' ? 1 : 0);
+  }
+}
+console.log('PASS: Finders Keepers closes John’s M7 to M8 scenes.');

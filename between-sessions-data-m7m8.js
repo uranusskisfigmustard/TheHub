@@ -32,6 +32,19 @@ window.BETWEEN_SESSION_PERIODS["m7-m8"] = {
             "She picks up her things and glances back toward the cart. “I swear, everything here comes down to credits. Need something fixed, need a little help, need to get from one place to another…” She shakes her head, disgusted. “There’s always somebody waiting to charge you for it. Hell, my punishment is probably going to be a fine.”",
             "Maris looks at you again. “I appreciate you giving me the work, John. And you didn’t have to give me that much.”"
           ]
+        },
+        {
+          "title": "Finders Keepers",
+          "paragraphs": [
+            "Nizar contacts John to see if he’d be interested in accompanying him on a salvage job. He’s come across a rather expensive looking freighter drifting through space and, as far as he can tell, nobody’s aboard. John and Nizar’s engineer, Li Wei, make their way aboard the freighter. While investigating the cause of the ship’s rather erratic behavior, John makes an interesting discovery. He’s fairly certain he knows who the ship belongs to.",
+            "John sends Prue a message asking her to take the job inspecting the Marrowell shuttle and stall Levent for as long as possible. He’s currently in the process of salvaging his ship. “Pwudence, youw my onwy hope.”",
+            "With some assistance from Nizar, John manages to arrest the ship’s rotation. The two vessels are tethered together and begin making their way back to the Hub. Li spends some time working on the thrusters and manages to get the freighter operational again. Unfortunately, Levent’s managed to get his shuttle operational as well.",
+            "Upon being informed that Levent would like his ship back, John takes a seat at the weapons station and aims the freighter’s railgun at the shuttle. Levent cautions him that he’d be killing his hostages along with his crew. John’s been unable to get ahold of Prue.",
+            "John and Nizar decide to make a run for it. John manages to turn the freighter around and accelerate away from the shuttle. Nizar has considerably more difficulty performing the same maneuver. The two ships are still tethered together. Several minutes later, they receive a distress call from Levent.",
+            "John’s willing to go back and retrieve them provided Levent releases his hostages. Following some negotiation, a single individual makes her way from the shuttle to Nizar’s ship. “We have a Prudence Greymore onboard. Says she’s the only hostage.”",
+            "Upon being reunited with Prue, John wraps his arms around her and begins to cry. “John! John! Can’t breathe! I’m absolutely fine! Levent and his crew were good to me, aside from tranqing me. They even gave me coffee.”",
+            "John loosens his grip enough to allow her to breathe. He doesn’t let go."
+          ]
         }
       ]
     }
