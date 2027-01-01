@@ -9,6 +9,24 @@ spec=importlib.util.spec_from_file_location("smoke",Path(__file__).with_name("ch
 s=importlib.util.module_from_spec(spec);spec.loader.exec_module(s)
 
 class SmokeTests(unittest.TestCase):
+    def test_gsc_setup_requires_warden_denial_without_setup_data(self):
+        denied = dict(ok=False, error="Warden authentication required.")
+        s.validate("gscsetup", denied)
+        s.validate("gscsetup", dict(ok=False, error="Invalid Warden session."))
+        for change in [dict(ok=True), dict(error="Board authentication required."),
+                       dict(error="Unknown submission-service action."), dict(error=None),
+                       dict(skills=[]), dict(contractorId="fixture"), dict(session="fixture")]:
+            with self.assertRaises(ValueError):
+                s.validate("gscsetup", {**denied, **change})
+
+    def test_gsc_setup_never_logs_service_details(self):
+        for message, reason in [("fixture is not defined", "missing service function"),
+                                ("Unknown fixture action.", "route unavailable"),
+                                ("fixture", "unrecognized rejection")]:
+            with self.assertRaisesRegex(ValueError, reason) as result:
+                s.validate("gscsetup", dict(ok=False,error=message))
+            self.assertNotIn("fixture", str(result.exception))
+
     def test_wrapper_preserves_newline_and_rejects_wrong_id(self):
         raw='window.top.postMessage('+json.dumps({"source":"mothership-contract-service-post","requestId":"r","payload":{"ok":True,"text":"one\ntwo"}})+', "*");'
         self.assertEqual(s.decode_response(raw,"r")["text"],"one\ntwo")

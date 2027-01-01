@@ -66,8 +66,32 @@ def request(action):
 
 def numeric(value):return type(value) in (int,float) and math.isfinite(value)
 
+def check_gsc_denial(p):
+    # Report only fixed categories. Never log a service response or session.
+    require(p["ok"] is False, "gscsetup: missing authentication rejection")
+    require(set(p) == {"ok","error"}, "gscsetup: unexpected protected response fields")
+    error = p["error"]
+    require(isinstance(error, str), "gscsetup: malformed error")
+    if error in ("Warden authentication required.", "Invalid Warden session."):
+        return
+    reasons = (
+        (r"gscsetup_ is not (?:defined|a function)", "setup handler missing"),
+        (r"verifywardensession_ is not (?:defined|a function)", "session verifier missing"),
+        (r"unknown .*action|unsupported .*action|unknown route", "route unavailable"),
+        (r"is not defined|is not a function|cannot find function", "missing service function"),
+        (r"not configured|configuration", "service configuration error"),
+        (r"unexpected token|syntaxerror|cannot read propert", "service runtime error"),
+        (r"limit exceeded|too many times|timeout|temporarily unavailable", "service unavailable"),
+        (r"session|authentication|permission|unauthori[sz]ed|access denied", "unexpected access error"),
+    )
+    category = next((label for pattern,label in reasons if re.search(pattern,error,re.I)),
+                    "unrecognized rejection")
+    raise ValueError("gscsetup: " + category)
+
 def validate(action,p):
     require(isinstance(p,dict) and type(p.get("ok")) is bool,action+": invalid envelope")
+    if action == "gscsetup":
+        return check_gsc_denial(p)
     if action in WARDEN_REJECT+BOARD_REJECT+INBOX_REJECT:
         if action.startswith("wardenresearch") or action in INBOX_REJECT:
             require(set(p)=={"ok","error"},action+": unexpected protected response fields")
