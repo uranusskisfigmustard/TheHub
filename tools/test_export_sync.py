@@ -39,12 +39,34 @@ class Exports(unittest.TestCase):
                        lambda r:r[1].update(asOf='2237-366'),lambda r:r[1].update(private='not public'),
                        lambda r:r[0].update(character='Other'),lambda r:r[1].update(statementText='truncated'),
                        lambda r:r.append(dict(r[2],key='cassidy-wright')),
-                       lambda r:r.__setitem__(0,fixture('2237-101')['statements'][0])]:
+                       lambda r:r[0].update(asOf='2237-101')]:
             sample=fixture()
             damage(sample['statements'])
             with self.assertRaises(ValueError):
                 sync.stage('player',lambda:sample,self.path)
             self.assertEqual(self.path.read_text(),self.saved)
+
+    def test_independent_dates_and_reordered_rows(self):
+        sample = fixture()
+        sample['statements'][0] = fixture('2237-105')['statements'][0]
+        sample['statements'].reverse()
+        fetch = Mock(return_value=sample)
+        self.assertEqual(sync.stage('player', fetch, self.path), 'UPDATED')
+        saved = json.loads(self.path.read_text())['statements']
+        self.assertEqual({r['key']: r['asOf'] for r in saved},
+                         dict(john='2237-105', prue='2237-100', cassidy='2237-100'))
+        self.assertEqual(sync.stage('player', fetch, self.path), 'MATCH')
+        sample['statements'][2] = fixture('2237-102')['statements'][1]
+        self.assertEqual(sync.stage('player', fetch, self.path), 'UPDATED')
+
+    def test_one_rollback_rejects_whole_update_even_if_others_advance(self):
+        for index, key in enumerate(('john', 'prue', 'cassidy')):
+            with self.subTest(key=key):
+                sample = fixture('2237-105')
+                sample['statements'][index] = fixture('2237-099')['statements'][index]
+                with self.assertRaisesRegex(ValueError, 'newer statement for ' + key):
+                    sync.stage('player', lambda: sample, self.path)
+                self.assertEqual(self.path.read_text(), self.saved)
 
     def test_regression_and_error_markers(self):
         for sample in [fixture('2237-099'),fixture(label='#REF!'),fixture(label='#ERROR!')]:

@@ -61,7 +61,6 @@ def parse(payload, group):
         check(set(rows) == {'business'}, 'Business statement unavailable')
         return {'ok': True, 'statement': rows['business']}
     check(set(rows) == PC, 'Missing player statement')
-    check(len({row['asOf'] for row in rows.values()}) == 1, 'Mixed player export dates')
     return {'ok': True, 'statements': [rows[k] for k in sorted(rows)], 'count': len(rows)}
 
 def equivalent(a, b):
@@ -91,11 +90,13 @@ def candidate(group, payload, previous, date='', digest=''):
         check(isinstance(digest, str) and
               hashlib.sha256(row['statementText'].encode('utf8')).hexdigest() == digest.lower(),
               'Business verification hash mismatch')
-        old_date = previous['statement']['asOf']
+        check(date >= previous['statement']['asOf'], 'Refusing to replace a newer statement export')
     else:
-        old_date = max(x['asOf'] for x in previous['statements'])
-        date = outgoing['statements'][0]['asOf']
-    check(date >= old_date, 'Refusing to replace a newer statement export')
+        saved = parse(previous, 'player')
+        dates = {row['key']: row['asOf'] for row in saved['statements']}
+        for row in outgoing['statements']:
+            check(row['asOf'] >= dates[row['key']],
+                  f"Refusing to replace a newer statement for {row['key']}")
     return outgoing
 
 def stage(group, fetch, path, date='', digest='', dry_run=False):

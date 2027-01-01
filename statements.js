@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const BUILD = '20261220-validated-exports';
+  const BUILD = '20270101-player-dates';
 
   const esc = value => String(value ?? '')
     .replaceAll('&', '&amp;')
@@ -60,8 +60,7 @@
   function personalBatch(items) {
     if (!Array.isArray(items) || items.length !== players.length) throw Error('Incomplete roster.');
     const batch = items.map(validated);
-    if (!players.every(key => batch.some(row => row.key === key)) ||
-        batch.some(row => row.asOf !== batch[0].asOf)) throw Error('Invalid roster.');
+    if (!players.every(key => batch.some(row => row.key === key))) throw Error('Invalid roster.');
     return batch;
   }
 
@@ -138,13 +137,13 @@
     const stale = 'CACHED / STALE';
     const snapshot = 'SNAPSHOT / MAY BE STALE';
 
-    // The three personal statements form one export. GSC publishes independently.
+    // Validate the full roster before changing any row. Each account has its own date.
     function accept(items, label, corporate = false) {
       const expected = corporate ? ['business'] : players;
       if (items.length !== expected.length) return false;
       const batch = corporate ? items.map(validated) : personalBatch(items);
       if (!expected.every(key => batch.some(row => row.key === key))) return false;
-      if (batch.some(row => row.asOf !== batch[0].asOf || rows[row.key]?.asOf > row.asOf)) return false;
+      if (batch.some(row => rows[row.key]?.asOf > row.asOf)) return false;
       for (const row of batch) {
         const old = rows[row.key];
         if (old?.asOf === row.asOf && old.wasLive && label === snapshot) {
