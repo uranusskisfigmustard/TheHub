@@ -20,11 +20,11 @@ assert.equal(period.dates, '2237-325 → 2237-340');
 assert.equal(period.dateLabel, period.dates);
 
 const expected = {
-  john: ['The Last Step', 'Community, Work, and Equipment', 'Learning to Fly'],
+  john: ['The Last Step', 'Community, Work, and Equipment', 'Learning to Fly', 'Special Delivery'],
   prue: ['Seeking Help', 'Checking In'],
   cassidy: ['The Water Test', 'A Fair Exchange']
 };
-const expectedCounts = { john: [2,4,3], prue: [4,6], cassidy: [2,3] };
+const expectedCounts = { john: [2,4,3,6], prue: [4,6], cassidy: [2,3] };
 let sceneCount = 0;
 for (const [pc, titles] of Object.entries(expected)) {
   const character = period.characters[pc];
@@ -40,10 +40,12 @@ for (const [pc, titles] of Object.entries(expected)) {
     sceneCount++;
   });
 }
-assert.equal(sceneCount, 7);
+assert.equal(sceneCount, 8);
 const { john, prue, cassidy } = period.characters;
 assert.match(john.scenes[0].paragraphs[0], /smiling\. “The response finally came back,”/);
 assert.match(john.scenes[0].paragraphs[1], /something\. “Once that’s done/);
+assert.match(john.scenes[3].paragraphs[3], /hatch B-07/);
+assert.ok(john.scenes[3].paragraphs[5].endsWith('Tovan agrees to pass the information along.'));
 assert.ok(prue.scenes[1].paragraphs.some(x => x.includes('Nobody comes to mind at the moment')));
 assert.ok(!prue.scenes.some(s => /Keeping Watch/.test(s.title)), 'Superseded draft must not appear');
 assert.match(cassidy.scenes[1].paragraphs[1], /Carie Murie/);
@@ -52,7 +54,7 @@ const page = fs.readFileSync('between-sessions.html', 'utf8');
 assert.ok(page.includes('between-sessions-data-post-relay.js'), 'Player page must load the published source');
 assert.ok(page.indexOf('between-sessions-data-m7m8.js') < page.indexOf('between-sessions-data-post-relay.js'));
 assert.ok(page.indexOf('between-sessions-data-post-relay.js') < page.indexOf('src="between-sessions.js'));
-console.log('PASS: all seven current approved PC scenes, correct paragraphs, source order, and Warden-only exclusion.');
+console.log('PASS: all eight approved M8 to M9 scenes, correct paragraphs, source order, and Warden-only exclusion.');
 
 vm.runInNewContext(fs.readFileSync('between-sessions-data-m9m10.js', 'utf8'), context, { timeout: 2000 });
 const latest = periods['m9-m10-2237-340'];
