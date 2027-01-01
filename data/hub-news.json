@@ -1,8 +1,28 @@
 {
   "schemaVersion": 1,
-  "asOf": "2237-365",
+  "asOf": "2238-001",
   "publicationMode": "warden-curated",
   "posts": [
+    {
+      "id": "hub-disc-20261209-music",
+      "visibility": "PUBLIC",
+      "date": "2238-001",
+      "category": "discussion",
+      "typeLabel": "COMMUNITY / CHAT",
+      "title": "Music while working?",
+      "source": "bootsonthedeck",
+      "summary": "Music while working?",
+      "body": [
+        "Do you work better with something playing in the background or does it just get on your nerves?"
+      ],
+      "comments": [
+        {
+          "by": "redlamp",
+          "date": "2238-001",
+          "text": "Depends on the job. I want to hear what the machine is doing."
+        }
+      ]
+    },
     {
       "id": "hub-disc-20261209-repair",
       "visibility": "PUBLIC",
